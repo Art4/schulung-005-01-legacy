@@ -1,5 +1,9 @@
 <?php
 
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use Theater\Http\Request;
+
 require __DIR__ . '/http.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/view.php';
