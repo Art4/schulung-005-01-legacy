@@ -1,6 +1,6 @@
 # Raise to PHPStan Level 4
 
-Status: ready-for-agent
+Status: done
 Blocked by: 12, 13
 
 Search words: PHPStan Level 4, PHPStan
@@ -12,3 +12,7 @@ Raise static analysis to PHPStan level 4 after dead code is removed. Level 4 wai
 ## Comments
 
 Delivered on branch `refactor/11-phpstan-safety-net-l2-l4` (`phpstan.neon` level 4). See ticket 11.
+
+### Merged
+
+Delivered on branch `refactor/11-phpstan-safety-net-l2-l4`, merged into `main` (local ff-only).

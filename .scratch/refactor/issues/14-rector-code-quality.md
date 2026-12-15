@@ -1,6 +1,6 @@
 # Introduce Rector: Code Quality Set
 
-Status: ready-for-agent
+Status: done
 
 Search words: Rector: Code Quality Set, Rector
 
@@ -11,3 +11,7 @@ Enable and fully apply Rector's code-quality rule set (including early-return st
 ## Comments
 
 Delivered on branch `refactor/11-phpstan-safety-net-l2-l4` (`rector.php` code-quality set enabled; dry-run clean). See ticket 11.
+
+### Merged
+
+Delivered on branch `refactor/11-phpstan-safety-net-l2-l4`, merged into `main` (local ff-only).

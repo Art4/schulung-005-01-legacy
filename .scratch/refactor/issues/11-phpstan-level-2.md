@@ -1,6 +1,6 @@
 # Raise to PHPStan Level 2
 
-Status: ready-for-agent
+Status: done
 
 Search words: PHPStan Level 2, PHPStan
 
@@ -31,3 +31,7 @@ Delivers tickets **11, 12, 15** (PHPStan level 1→4) and **13, 14** (Rector dea
 **Checks (Docker):** rector dry-run — OK; phpstan — OK level 4; phpunit — OK (1 test); php-cs-fixer — OK.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/11-phpstan-safety-net-l2-l4`; set `Status: done` on tickets 11–15 when merged.
+
+### Merged
+
+Delivered on branch `refactor/11-phpstan-safety-net-l2-l4`, merged into `main` (local ff-only).

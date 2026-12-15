@@ -1,6 +1,6 @@
 # Raise to PHPStan Level 3
 
-Status: ready-for-agent
+Status: done
 Blocked by: 11
 
 Search words: PHPStan Level 3, PHPStan
@@ -12,3 +12,7 @@ Raise static analysis to PHPStan level 3 (property access on unknown types, etc.
 ## Comments
 
 Delivered on branch `refactor/11-phpstan-safety-net-l2-l4` with ticket 11 (level raised to 4 on that branch). See ticket 11 comments for checks and merge steps.
+
+### Merged
+
+Delivered on branch `refactor/11-phpstan-safety-net-l2-l4`, merged into `main` (local ff-only).
