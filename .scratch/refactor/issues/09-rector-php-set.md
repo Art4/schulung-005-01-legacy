@@ -8,3 +8,45 @@ Search words: Rector: PHP Set, Rector
 Adopt Rector with its PHP-version rule set up to the project's declared PHP floor (`^8.5`), so safe mechanical upgrades and later Rector sets (dead code, code quality, type coverage) have a gate. Rector runs after PHPStan and PHP CS Fixer are in place.
 
 **Merge request will contain:** `rector/rector` as a dev dependency, `rector.php` configuring the PHP set up to PHP 8.5, and one merge request per PHP version level applying Rector's changes while keeping PHPStan green via baseline shrinking. Does not change `require.php` or `config.platform.php`.
+
+## Comments
+
+### Plan
+
+What changes and where
+- Add `rector/rector` `^2` to `composer.json` / `composer.lock` (Composer via Docker `composer:2` image).
+- Add `rector.php` at repo root with paths `src/Theater` and `tests/Unit` (aligned with PHPStan scope). First part uses `->withPhpSets(php80: true)`; later parts raise the ceiling through PHP 8.5 via `withPhpSets(php81: true)` … `php85: true`, then replace with parameterless `->withPhpSets()` once all levels are applied.
+- Run Rector for the active set; one commit holds only Rector’s diffs.
+
+Slices
+1. `composer.json`, `composer.lock`, `rector.php` (PHP 8.0 set enabled).
+2. Rector `process` output for the PHP 8.0 set.
+
+Done when (this part)
+- `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/rector process --dry-run` reports no remaining changes for the configured set (PHP 8.0).
+- `docker compose run --rm app php vendor/bin/phpstan analyse` exits 0.
+- `docker compose run --rm app php vendor/bin/phpunit --configuration phpunit.xml.dist` stays green.
+- `docker compose run --rm app php vendor/bin/php-cs-fixer check --config=.php-cs-fixer.dist.php --using-cache=no` reports zero fixable files.
+
+Decisions
+- Scope matches PHPStan paths; legacy `src/*.php` scripts stay out of Rector until a structural ticket maps them.
+
+This merge request
+- Part 1: adoption plus PHP **8.0** level only. PHP **8.1–8.5** sets still need separate branches (dry-run shows one file would change at each higher level on current code).
+
+Branch
+`refactor/09-rector-php-set`
+
+### Handover
+
+<!-- continuous-refactoring:comment -->
+
+Prepared branch for Driver review (no remote forge; branch unmerged per Driver).
+
+Branch `refactor/09-rector-php-set` delivers **part 1** of ticket 09 (Rector adoption + PHP 8.0 set applied).
+
+**Checks (Docker):** `rector process --dry-run` — no changes at PHP 8.0 set; `phpstan analyse` — OK; `phpunit` — OK (1 test); `php-cs-fixer check --using-cache=no` — zero fixable files.
+
+**Stays on ticket:** raise `rector.php` through PHP 8.1–8.5 sets and apply each level (one prepared branch per level or sequential parts).
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/09-rector-php-set`; keep `Status: ready-for-agent` until PHP 8.5 set is fully applied, then `Status: done`.
