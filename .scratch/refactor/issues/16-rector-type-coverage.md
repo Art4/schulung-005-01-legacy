@@ -1,6 +1,6 @@
 # Introduce Rector: Type Coverage Set
 
-Status: ready-for-agent
+Status: done
 
 Search words: Rector: Type Coverage Set, Rector
 
@@ -24,3 +24,7 @@ Enable Rector type-coverage level 1 on `src/Theater` and `tests/Unit`, fully app
 Prepared branch for Driver review (branch unmerged per Driver).
 
 **Checks (Docker):** rector dry-run — OK; type coverage level 1 enabled in config.
+
+### Merged
+
+Branch `refactor/16-17-type-coverage-phpstan-l5` merged into `main` (local ff-only).
