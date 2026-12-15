@@ -55,3 +55,30 @@ Branch `refactor/09-rector-php-set` delivers **part 1** of ticket 09 (Rector ado
 
 Branch `refactor/09-rector-php-set` (PHP 8.0 part) merged into `main` (local ff-only). Ticket stays open for PHP 8.1–8.5 levels.
 
+### Plan (part 2 — PHP 8.1)
+
+What changes and where
+- `rector.php`: set `->withPhpSets(php81: true)` (Rector allows only one version target; it applies all rules up to 8.1, including those already applied at 8.0).
+- Run `vendor/bin/rector process`; one commit holds config plus Rector’s diffs only.
+
+Done when (this part)
+- `docker compose run --rm app php vendor/bin/rector process --dry-run` reports no remaining changes for the PHP 8.1 set.
+- `phpstan analyse`, `phpunit`, `php-cs-fixer check --using-cache=no` stay green.
+
+Branch
+`refactor/09-rector-php-set-php81`
+
+### Handover
+
+<!-- continuous-refactoring:comment -->
+
+Prepared branch for Driver review (no remote forge; branch unmerged per Driver).
+
+Branch `refactor/09-rector-php-set-php81` delivers **part 2** of ticket 09 (PHP **8.1** set applied).
+
+**Checks (Docker):** `rector process --dry-run` — no changes at PHP 8.1 set; `phpstan analyse` — OK; `phpunit` — OK (1 test); `php-cs-fixer check --using-cache=no` — zero fixable files.
+
+**Stays on ticket:** raise `rector.php` through PHP 8.2–8.5 sets and apply each level (one prepared branch per level).
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/09-rector-php-set-php81`; keep `Status: ready-for-agent` until PHP 8.5 set is fully applied, then `Status: done`.
+
