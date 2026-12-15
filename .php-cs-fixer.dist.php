@@ -39,7 +39,6 @@ return (new Config())
         'phpdoc_types' => true,
         'phpdoc_scalar' => true,
         'single_quote' => true,
-        'method_argument_space' => false, // Not yet: 8 files
         'whitespace_after_comma_in_array' => false, // Not yet: 8 files
         'braces_position' => false, // Not yet: 9 files
         'array_syntax' => false, // Not yet: 10 files

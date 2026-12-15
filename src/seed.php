@@ -14,10 +14,10 @@ if (PHP_VERSION_ID < 70400 || !extension_loaded('pdo_sqlite') || !extension_load
 
 $reset = false;
 $wochen = 16;
-foreach (array_slice($argv,1) as $arg) {
+foreach (array_slice($argv, 1) as $arg) {
     if ($arg === '--reset') {
         $reset = true;
-    } elseif (preg_match('/^--wochen=([0-9]{1,3})$/D',$arg,$match) && (int) $match[1] >= 1 && (int) $match[1] <= 104) {
+    } elseif (preg_match('/^--wochen=([0-9]{1,3})$/D', $arg, $match) && (int) $match[1] >= 1 && (int) $match[1] <= 104) {
         $wochen = (int) $match[1];
     } else {
         fwrite(STDERR, "Aufruf: bin/seed [--reset] [--wochen=1..104]\n");
@@ -153,19 +153,22 @@ function spielbetrieb($db, $wochen)
     $termine = array(array('09:30','10:45'),array('13:00','14:15'),array('16:30','17:45'));
     for ($w = 0; $w < $wochen; $w++) {
         for ($tag = 0; $tag < 6; $tag++) {
-            $day = gmdate('Y-m-d',strtotime('2026-11-23 UTC') + 86400 * ($w * 7 + $tag));
+            $day = gmdate('Y-m-d', strtotime('2026-11-23 UTC') + 86400 * ($w * 7 + $tag));
             foreach ($termine as $folge => $zeit) {
                 for ($i = 0; $i < 6; $i++) {
                     $id = 1000 + $w * 108 + $tag * 18 + $folge * 6 + $i;
                     $prod = ($i + $tag + $w) % 6;
                     $art = $folge == 2 && $i < 3 ? 'T' : ($folge == 0 ? 'L' : 'R');
                     $status = (($w + $tag + $i + $folge) % 7 == 0) ? 'V' : 'B';
-                    fixtureRehearsal($db,array($id,$betiteln[$prod] . ' · ' . $nummern[($tag + $folge + $i) % 6],
-                        $prod + 1,$day,$zeit[0],$zeit[1],$i + 1,$status,$art),
-                        $art == 'T' ? array('setup' => 'Bühnenfassung','fog' => (int) ($i == 2 && $tag == 4)) : array());
+                    fixtureRehearsal(
+                        $db,
+                        array($id,$betiteln[$prod] . ' · ' . $nummern[($tag + $folge + $i) % 6],
+                            $prod + 1,$day,$zeit[0],$zeit[1],$i + 1,$status,$art),
+                        $art == 'T' ? array('setup' => 'Bühnenfassung','fog' => (int) ($i == 2 && $tag == 4)) : array(),
+                    );
                     $p = ($i * 2 + $w + $tag) % 12;
-                    fixtureInsert($db,'slot',array(100000 + $id * 2,$id,'Erster Durchlauf',null,$personen[$p],null,0,45,0,0));
-                    fixtureInsert($db,'slot',array(100001 + $id * 2,$id,'Zweiter Durchlauf',null,$personen[($p + 1) % 12],null,30,70,0,0));
+                    fixtureInsert($db, 'slot', array(100000 + $id * 2,$id,'Erster Durchlauf',null,$personen[$p],null,0,45,0,0));
+                    fixtureInsert($db, 'slot', array(100001 + $id * 2,$id,'Zweiter Durchlauf',null,$personen[($p + 1) % 12],null,30,70,0,0));
                 }
             }
         }
@@ -192,7 +195,7 @@ try {
         }
         $db->exec(file_get_contents(__DIR__ . '/schema.sql'));
         spielwoche($db);
-        spielbetrieb($db,$wochen);
+        spielbetrieb($db, $wochen);
         $db->exec('PRAGMA user_version=1');
         return true;
     });

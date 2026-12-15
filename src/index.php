@@ -17,20 +17,20 @@ function dispatch(Request $request)
     $path = $request->path();
     $method = $request->method();
     $paths = array('/', '/brett', '/disposition', '/besetzung', '/raumplan', '/aenderungen');
-    if (!in_array($path,$paths,true)) {
+    if (!in_array($path, $paths, true)) {
         return new Response('Seite nicht gefunden.', 404);
     }
-    if ($method != 'GET' && ($method != 'POST' || !in_array($path,array('/disposition','/besetzung'),true))) {
-        return new Response('Methode nicht erlaubt.',405,array('Allow' => in_array($path,array('/disposition','/besetzung'),true) ? 'GET, POST' : 'GET'));
+    if ($method != 'GET' && ($method != 'POST' || !in_array($path, array('/disposition','/besetzung'), true))) {
+        return new Response('Methode nicht erlaubt.', 405, array('Allow' => in_array($path, array('/disposition','/besetzung'), true) ? 'GET, POST' : 'GET'));
     }
     if ($path == '/') { return Response::redirect('/brett'); }
 
-    $day = kalender(val($request->query(),'day'));
-    $id = (int) val($request->query(),'id');
+    $day = kalender(val($request->query(), 'day'));
+    $id = (int) val($request->query(), 'id');
     if ($path == '/brett') {
         ob_start();
         require __DIR__ . '/brett.php';
-        return new Response(seite('Schwarzes Brett',ob_get_clean(),$day));
+        return new Response(seite('Schwarzes Brett', ob_get_clean(), $day));
     }
     $d = theaterDb();
     if ($path == '/raumplan') {
@@ -50,28 +50,28 @@ function dispatch(Request $request)
 
     $controller = $path == '/disposition' ? new DispositionController($d) : new BesetzungController($d);
     $show = $path == '/disposition' ? 'listeAction' : 'indexAction';
-    if ($method == 'GET') { return new Response($controller->$show($day,$id)); }
+    if ($method == 'GET') { return new Response($controller->$show($day, $id)); }
 
     $form = $request->form();
-    if (!hash_equals($_SESSION['token'],val($form,'token'))) { return new Response('Formular erneut öffnen und absenden.',403); }
-    $op = val($form,'op');
+    if (!hash_equals($_SESSION['token'], val($form, 'token'))) { return new Response('Formular erneut öffnen und absenden.', 403); }
+    $op = val($form, 'op');
     $actions = $path == '/disposition' ? array(
         'buchen' => 'terminAction','speichern' => 'terminAction','absagen' => 'terminAction','wieder' => 'terminAction',
         'einsatz' => 'aufrufAction','aufnahme' => 'aufrufAction','nachbestellen' => 'aufrufAction','gruppen_ausnahme' => 'aufrufAction',
         'aushang' => 'tagAction','zusatz' => 'tagAction','gast' => 'tagAction','mitglied' => 'tagAction',
     ) : array('abdeckung' => 'wechselAction','uebernehmen' => 'wechselAction','aufheben' => 'wechselAction');
-    if (!isset($actions[$op])) { return new Response('Unbekannter Vorgang.',400); }
+    if (!isset($actions[$op])) { return new Response('Unbekannter Vorgang.', 400); }
     $action = $actions[$op];
-    $returnDay = kalender(val($form,'return_day'));
+    $returnDay = kalender(val($form, 'return_day'));
     try {
-        $id = schreibe($d, function () use ($controller,$action,$form) {
+        $id = schreibe($d, function () use ($controller, $action, $form) {
             return $controller->$action($form);
         });
     } catch (DispoFehler $e) {
-        return new Response($controller->$show($returnDay,(int) val($form,'id'),$e->getMessage()),422);
+        return new Response($controller->$show($returnDay, (int) val($form, 'id'), $e->getMessage()), 422);
     }
-    if ($path == '/disposition' && $id) { $returnDay = termin($d,$id)['day']; }
-    return Response::redirect(linkTo($path,$returnDay,$id));
+    if ($path == '/disposition' && $id) { $returnDay = termin($d, $id)['day']; }
+    return Response::redirect(linkTo($path, $returnDay, $id));
 }
 
 $request = new Request($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET, $_POST);

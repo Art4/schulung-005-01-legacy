@@ -57,8 +57,11 @@ function aufruf($d, $s)
     if (one($d, 'SELECT 1 FROM frozen WHERE rehearsal=?', array($s['rehearsal']))) {
         return q($d, 'SELECT person FROM called WHERE slot=?', array($s['id']))->fetchAll(PDO::FETCH_COLUMN);
     }
-    return q($d, 'SELECT person FROM member WHERE troupe=? AND person NOT IN (SELECT person FROM exclusion WHERE slot=?)',
-        array($s['troupe'], $s['id']))->fetchAll(PDO::FETCH_COLUMN);
+    return q(
+        $d,
+        'SELECT person FROM member WHERE troupe=? AND person NOT IN (SELECT person FROM exclusion WHERE slot=?)',
+        array($s['troupe'], $s['id']),
+    )->fetchAll(PDO::FETCH_COLUMN);
 }
 
 function nummern($d, $r)
@@ -66,10 +69,13 @@ function nummern($d, $r)
     $p = band($r);
     $l = array();
     $m = array();
-    $sx = q($d, 'SELECT s.*, coalesce(c.person, CASE WHEN NOT EXISTS (
+    $sx = q(
+        $d,
+        'SELECT s.*, coalesce(c.person, CASE WHEN NOT EXISTS (
             SELECT 1 FROM frozen_role f WHERE f.rehearsal=s.rehearsal AND f.role=s.role) THEN rr.active END) AS cast FROM slot s LEFT JOIN role rr ON rr.id=s.role
         LEFT JOIN cover c ON c.role=s.role AND c.rehearsal=s.rehearsal WHERE s.rehearsal=? ORDER BY s.id',
-        array($r['id']));
+        array($r['id']),
+    );
     $lng = sprache($d, $r);
     while ($s = $sx->fetch()) {
         if ($s['recorded']) { continue; }
@@ -89,8 +95,11 @@ function nummern($d, $r)
             if ($s['role']) {
                 $k = $n . '/' . $s['role'];
                 if (!isset($m[$k]) || $a < $m[$k][1]) {
-                    $v = one($d, 'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
-                        array($s['role'],$n,$lng));
+                    $v = one(
+                        $d,
+                        'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
+                        array($s['role'],$n,$lng),
+                    );
                     $m[$k] = array($n, $a, $v ? $v['mask'] : 0);
                 }
             }
@@ -121,17 +130,23 @@ function raus($d, $r, $grund)
     if ($r['status'] == 'B') {
         foreach (nummern($d, $r) as $o) {
             if (one($d, 'SELECT guest FROM person WHERE id=? AND guest=1', array($o[0]))) {
-                q($d, 'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)
+                q(
+                    $d,
+                    'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)
                     ON CONFLICT(rehearsal,person,a,b) DO UPDATE SET release=NULL',
-                    array($r['id'],$o[0],$o[1],$o[2]));
+                    array($r['id'],$o[0],$o[1],$o[2]),
+                );
             }
         }
     }
     q($d, 'INSERT OR IGNORE INTO cover SELECT DISTINCT s.rehearsal,s.role,rr.active FROM slot s
         JOIN role rr ON rr.id=s.role WHERE s.rehearsal=? AND rr.active IS NOT NULL AND NOT EXISTS
         (SELECT 1 FROM frozen_role f WHERE f.rehearsal=s.rehearsal AND f.role=s.role)', array($r['id']));
-    q($d, 'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT rehearsal,role FROM slot WHERE rehearsal=? AND role IS NOT NULL',
-        array($r['id']));
+    q(
+        $d,
+        'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT rehearsal,role FROM slot WHERE rehearsal=? AND role IS NOT NULL',
+        array($r['id']),
+    );
     freigabe($d, $r, $grund);
 }
 
@@ -159,31 +174,43 @@ function pruef($d, $r, $ok = 0)
             && $aa[1] % 1440 < 660) {
             throw new DispoFehler('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
         }
-        if ($fix && $aa[4] && !one($d, 'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
-            array($aa[0],$aa[4],sprache($d, $r)))) {
+        if ($fix && $aa[4] && !one(
+            $d,
+            'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
+            array($aa[0],$aa[4],sprache($d, $r)),
+        )) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
         for ($j = 0; $j < $i; $j++) {
             $bb = $xx[$j];
-            if ($aa[0] == $bb[0] && schnitt($aa[1],$aa[2],$bb[1],$bb[2])
+            if ($aa[0] == $bb[0] && schnitt($aa[1], $aa[2], $bb[1], $bb[2])
                 && (($aa[4] && $bb[4] && $aa[4] != $bb[4]) || $aa[6] != $bb[6])) {
                 throw new DispoFehler(personName($d, $aa[0]) . ' hat zwei gleichzeitige Einsätze in dieser Probe.');
             }
         }
-        foreach (q($d, 'SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,\'-1 day\') AND date(?,\'+1 day\')',
-            array($aa[0],$r['day'],$r['day'])) as $aw) {
+        foreach (q(
+            $d,
+            'SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,\'-1 day\') AND date(?,\'+1 day\')',
+            array($aa[0],$r['day'],$r['day']),
+        ) as $aw) {
             $b = band($aw);
-            if (schnitt($aa[1],$aa[2],$b[0],$b[1])) { throw new DispoFehler(personName($d, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.'); }
+            if (schnitt($aa[1], $aa[2], $b[0], $b[1])) { throw new DispoFehler(personName($d, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.'); }
         }
-        if (one($d, 'SELECT 1 FROM guest_hold WHERE rehearsal<>? AND person=? AND release IS NULL AND a<? AND b>?',
-            array($r['id'],$aa[0],$aa[2],$aa[1]))) {
+        if (one(
+            $d,
+            'SELECT 1 FROM guest_hold WHERE rehearsal<>? AND person=? AND release IS NULL AND a<? AND b>?',
+            array($r['id'],$aa[0],$aa[2],$aa[1]),
+        )) {
             throw new DispoFehler('Beim Gast ' . personName($d, $aa[0]) . ' ist eine Absage noch offen.');
         }
     }
 
-    $rs = q($d, "SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room
+    $rs = q(
+        $d,
+        "SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room
         WHERE t.id<>? AND t.status<>'X' AND t.day BETWEEN date(?,'-2 day') AND date(?,'+2 day')",
-        array($r['id'],$r['day'],$r['day']));
+        array($r['id'],$r['day'],$r['day']),
+    );
     while ($s = $rs->fetch()) {
         $p = band($s);
         if ($r['room'] == $s['room']) {
@@ -210,7 +237,7 @@ function pruef($d, $r, $ok = 0)
             }
         }
         if ($r['kind'] == 'F' && $r['photo_original'] && $s['kind'] == 'F' && $s['photo_original'] == $r['photo_original']
-            && schnitt($z[0],$z[1],$p[0],$p[1])) {
+            && schnitt($z[0], $z[1], $p[0], $p[1])) {
             throw new DispoFehler('Die Originalrequisite ist für „' . $s['title'] . '“ reserviert.');
         }
 
@@ -232,10 +259,13 @@ function pruef($d, $r, $ok = 0)
                 } elseif ($r['room'] != $s['room'] && $r0['public_passage'] && $s['public_passage']) {
                     $n = 5;
                     $dt = gmdate('Y-m-d', $a[2] * 60);
-                    foreach (q($d, "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-                        array($dt, $dt)) as $fenster) {
+                    foreach (q(
+                        $d,
+                        "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
+                        array($dt, $dt),
+                    ) as $fenster) {
                         $f = band($fenster);
-                        if (schnitt($a[2],$a[2] + 5,$f[0],$f[1])) { $n = 12; }
+                        if (schnitt($a[2], $a[2] + 5, $f[0], $f[1])) { $n = 12; }
                     }
                 }
                 if ($a[0] == 1 && $a[6] == 'R' && $t['kind'] == 'R') { $n = max($n, 30); }
@@ -260,12 +290,15 @@ function pausen($d, $day)
     $rtn = array();
     foreach ($k as $i => $ds) {
         $m = $ds['m'] ?? array();
-        foreach (q($d, "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
-            array($i,$day,$day)) as $row) { $m[] = band($row); }
+        foreach (q(
+            $d,
+            "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
+            array($i,$day,$day),
+        ) as $row) { $m[] = band($row); }
         sort($m);
         $p = array();
         foreach ($ds['r'] ?? array() as $bs) {
-            $p[] = array(min(array_column($bs,0)),max(array_column($bs,1)));
+            $p[] = array(min(array_column($bs, 0)),max(array_column($bs, 1)));
         }
         sort($p);
         for ($u = 1; $u < count($p); $u++) {
@@ -275,10 +308,10 @@ function pausen($d, $day)
             foreach ($m as $t) {
                 if ($t[0] < $b && $t[1] > $a) {
                     $size = max($size, $t[0] - $a);
-                    $a = max($a,$t[1]);
+                    $a = max($a, $t[1]);
                 }
             }
-            if (max($size,$b - $a) < 30) {
+            if (max($size, $b - $a) < 30) {
                 $rtn[] = personName($d, $i) . ' hat vor ' . gmdate('H:i', $b * 60) . ' keine durchgehende Pause von 30 Minuten.';
             }
         }

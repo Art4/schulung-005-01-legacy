@@ -5,12 +5,12 @@ $dd = $cc->prepare("SELECT r.*,x.name AS xname,pp.start AS ab,pp.end AS bis,pp.r
     FROM rehearsal r JOIN room x ON r.room=x.id LEFT JOIN published pp ON pp.rehearsal=r.id AND pp.day=:tag
     LEFT JOIN room t ON t.id=pp.room WHERE (r.day=:tag OR pp.day=:tag) AND (r.status<>'X' OR pp.day=:tag)
     ORDER BY coalesce(pp.start,r.start),r.id");
-$dd->bindValue(':tag',$day,SQLITE3_TEXT);
+$dd->bindValue(':tag', $day, SQLITE3_TEXT);
 $set = $dd->execute();
 $aus = $cc->prepare('SELECT day FROM publication WHERE day=:tag');
-$aus->bindValue(':tag',$day,SQLITE3_TEXT);
+$aus->bindValue(':tag', $day, SQLITE3_TEXT);
 $published = $aus->execute()->fetchArray(SQLITE3_ASSOC);
-dayPicker('/brett',$day);
+dayPicker('/brett', $day);
 if (!$published) { ?><p>Vorschau. Für diesen Tag wurde noch kein Plan ausgehängt.</p><?php } ?>
 <section>
 <div class="scroll"><table>
@@ -31,7 +31,7 @@ if (!$published) { ?><p>Vorschau. Für diesen Tag wurde noch kein Plan ausgehän
 <?= h($rr['start']) ?>–<?= h($rr['end']) ?>
 <?php endif; ?>
 </td>
-<td><a href="<?= h(linkTo('/disposition',$rr['day'],$rr['id'])) ?>#termin"><?= h($rr['title']) ?></a></td>
+<td><a href="<?= h(linkTo('/disposition', $rr['day'], $rr['id'])) ?>#termin"><?= h($rr['title']) ?></a></td>
 <td><?php if ($alt && $rr['room'] != $rr['ort']): ?><del><?= h($rr['alter_ort']) ?></del><br><?php endif; ?><?= h($rr['xname']) ?></td>
 <td>
 <?php
@@ -45,12 +45,12 @@ if ($rr['status'] != 'X') {
                 OR (f.rehearsal IS NULL AND EXISTS (SELECT 1 FROM member m WHERE m.troupe=s.troupe AND m.person=p.id)
                 AND NOT EXISTS (SELECT 1 FROM exclusion e WHERE e.slot=s.id AND e.person=p.id))))
         WHERE s.rehearsal=:id AND s.recorded=0 ORDER BY p.name');
-    $x->bindValue(':id',$rr['id'],SQLITE3_INTEGER);
+    $x->bindValue(':id', $rr['id'], SQLITE3_INTEGER);
     $res = $x->execute();
     $ns = array();
     while ($n = $res->fetchArray(SQLITE3_NUM)) { $ns[] = $n[0]; }
     $res->finalize();
-    echo h(implode(', ',$ns));
+    echo h(implode(', ', $ns));
 } ?>
 </td><td><?= h($state) ?></td></tr>
 <?php } $set->finalize(); ?>
