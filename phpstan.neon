@@ -1,0 +1,10 @@
+parameters:
+    level: 0
+    paths:
+        - src/Theater
+        - tests/Unit
+    excludePaths:
+        - vendor
+
+includes:
+    - phpstan-baseline.neon
