@@ -14,6 +14,11 @@ There is no remote forge. Agents create feature branches themselves, land the wo
 
 Reviews are done by agents. Prefer **larger merge units** when rolling out tooling (e.g. several Rector PHP set levels, multiple CS Fixer rules, or a PHPStan level plus its empty baseline in one branch) as long as Docker checks stay green and the diff stays reviewable by an agent. Do not split purely for human-sized steps.
 
+## Refactoring constraints
+
+- **No external BC promise.** Recorded as `none` in `docs/agents/issue-tracker.md`. Do not set up Roave Backward Compatibility Check, `art4/rector-bc-library`, or similar API/SemVer BC tooling.
+- **Business logic must not change.** Refactors keep observable behaviour and the rules in `docs/geschaeftsregeln.md`. Behaviour changes are feature/bug work, not refactoring tickets.
+
 ## Agent skills
 
 ### Issue tracker

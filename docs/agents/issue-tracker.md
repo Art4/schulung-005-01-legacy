@@ -42,3 +42,4 @@ bottom.
 - **Candidate**: every file in `.scratch/refactor/issues/`; the folder holds the skill suite's tickets alone.
 - **Rejected**: `Status: wontfix`, the reason as the last entry under `## Comments`. Found again with **Search**.
 - **Blocked by**: `Blocked by: <NN>, <NN>`. The ticket is unblocked when every file on that line is `Status: done`.
+- **BC promise**: none — no code outside this repository relies on this one's public API. Observable business behaviour (domain rules in `docs/geschaeftsregeln.md` and the application's user-visible outcomes) must stay unchanged under refactoring; that is not a SemVer/API BC promise and does not call for Roave BC Check or `art4/rector-bc-library`.

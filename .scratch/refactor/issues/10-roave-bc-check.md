@@ -14,4 +14,4 @@ Add Roave Backward Compatibility Check so changes that break the autoloaded API 
 
 Declined Stage: Roave Backward Compatibility Check (tool: roave-backward-compatibility-check).
 
-Reason: Stage `applies_when` is not met — the tracker has no **BC promise** operation (promise unsettled), the repository has no Git tag in the form `x.y.z`, and this app is not a SemVer-published package with external API consumers. Roave needs a tagged release baseline; it does not apply here.
+Reason: **BC promise** is `none` (no external API consumers). Human confirmed: only business logic must stay unchanged; Roave BC Check and `art4/rector-bc-library` are not wanted. Stage `applies_when` also fails (no SemVer tags).
