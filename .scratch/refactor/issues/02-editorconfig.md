@@ -1,6 +1,6 @@
 # Introduce .editorconfig
 
-Status: open
+Status: done
 Blocked by:
 
 Search words: .editorconfig, EditorConfig
@@ -24,3 +24,7 @@ Done when
 
 Decisions
 - none
+
+### Merged
+
+Branch `refactor/02-editorconfig` merged into `main` as `92f05c0` (local ff-only). `.editorconfig` present at repo root.
