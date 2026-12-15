@@ -1,4 +1,5 @@
 
+/vendor/
 
 # Composer erzeugt diese Dateien lokal.
 **/vendor/autoload.php

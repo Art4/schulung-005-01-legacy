@@ -1,0 +1,12 @@
+{
+    "name": "schulung/theater-legacy",
+    "description": "Legacy PHP-Webapp für Theater-Disposition, Besetzung und Raumplan (Schulungsprojekt).",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.5"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
