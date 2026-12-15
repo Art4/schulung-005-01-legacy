@@ -16,7 +16,7 @@ final class RaumplanService
         $roomPlan = $this->db->prepare(
             "SELECT x.name AS room,r.title,r.day,r.start,r.end,r.kind FROM rehearsal r JOIN room x ON r.room=x.id
             WHERE r.status='B' AND (r.day=? OR (r.day=date(?,'-1 day') AND r.end<r.start AND r.end<>'00:00'))
-            ORDER BY x.name,r.day,r.start"
+            ORDER BY x.name,r.day,r.start",
         );
         $roomPlan->execute([$day, $day]);
         return $roomPlan->fetchAll();
@@ -35,7 +35,7 @@ final class AenderungsService
     public function letzteAenderungen(): array
     {
         return $this->db->query(
-            'SELECT j.stamp,r.title,j.note FROM journal j JOIN rehearsal r ON r.id=j.rehearsal ORDER BY j.id DESC'
+            'SELECT j.stamp,r.title,j.note FROM journal j JOIN rehearsal r ON r.id=j.rehearsal ORDER BY j.id DESC',
         )->fetchAll();
     }
 }

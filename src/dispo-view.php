@@ -35,7 +35,7 @@
 <label>Raum <select name="room"><?php options($rooms,$row['room'] ?? 0); ?></select></label>
 <label>Probenart <select name="kind"><?php options(array(
     array('id'=>'L','name'=>'Leseprobe'), array('id'=>'R','name'=>'Szenische Probe'),
-    array('id'=>'T','name'=>'Bühnenprobe mit Aufbau'), array('id'=>'F','name'=>'Fototermin')
+    array('id'=>'T','name'=>'Bühnenprobe mit Aufbau'), array('id'=>'F','name'=>'Fototermin'),
 ),$row['kind'] ?? 'L'); ?></select></label>
 <label>Bühnenaufbau <input name="setup" value="<?= h($row['setup'] ?? '') ?>"></label>
 <label>Sprache <select name="language"><?php options(array(array('id'=>'de','name'=>'Deutsch'),array('id'=>'en','name'=>'Englisch')),$row['language'] ?? '','Wie Produktion'); ?></select></label>
