@@ -10,4 +10,5 @@ return RectorConfig::configure()
         __DIR__ . '/tests/Unit',
     ])
     ->withPhpSets(php85: true)
-    ->withPreparedSets(deadCode: true, codeQuality: true);
+    ->withPreparedSets(deadCode: true, codeQuality: true)
+    ->withTypeCoverageLevel(1);
