@@ -250,8 +250,7 @@ function pausen($d, $day)
     foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", array($day,$day)) as $r) {
         foreach (nummern($d, $r) as $o) {
             if ($o[2] <= z($day) || $o[1] >= z($day) + 1440) continue;
-            if ($o[6] == 'R') $k[$o[0]]['r'][$r['id']][] = array($o[1],$o[2]);
-            else $k[$o[0]]['m'][] = array($o[1],$o[2]);
+            if ($o[6] == 'R') $k[$o[0]]['r'][$r['id']][] = array($o[1],$o[2]); else $k[$o[0]]['m'][] = array($o[1],$o[2]);
         }
     }
     $rtn = array();
