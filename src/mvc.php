@@ -56,17 +56,17 @@ class DispositionController
         $title = trim(val($a, 'title'));
         $kind = val($a, 'kind');
         $lang = val($a, 'language');
-        if ($title == '' || strlen($title) > 160 || !in_array($kind, array('L','R','T','F'), true)
-            || !in_array($lang, array('','de','en'), true) || !raum($d, $room)
+        if ($title == '' || strlen($title) > 160 || !in_array($kind, array('L', 'R', 'T', 'F'), true)
+            || !in_array($lang, array('', 'de', 'en'), true) || !raum($d, $room)
             || !one($d, 'SELECT 1 FROM production WHERE id=?', array($prod))) {
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
         }
 
         $s = $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
         if ($op == 'wieder') { $s = $old['previous_status'] ?: 'V'; }
-        $r = array('title' => $title, 'production' => $prod,'day' => $day,'start' => $start,'end' => $end,'room' => $room,'status' => $s,
-            'kind' => $kind,'setup' => trim(val($a, 'setup')), 'fog' => (int) isset($a['fog']), 'language' => $lang,
-            'order_fixed' => (int) isset($a['order_fixed']),'cues' => (int) isset($a['cues']),
+        $r = array('title' => $title, 'production' => $prod, 'day' => $day, 'start' => $start, 'end' => $end, 'room' => $room, 'status' => $s,
+            'kind' => $kind, 'setup' => trim(val($a, 'setup')), 'fog' => (int) isset($a['fog']), 'language' => $lang,
+            'order_fixed' => (int) isset($a['order_fixed']), 'cues' => (int) isset($a['cues']),
             'insp' => $this->wahl('person', val($a, 'insp')), 'barefoot' => (int) isset($a['barefoot']),
             'stunt' => (int) isset($a['stunt']), 'full_run' => (int) ($kind != 'L' && isset($a['full_run'])),
             'stunt_coord' => $this->wahl('person', val($a, 'stunt_coord')),
@@ -87,7 +87,7 @@ class DispositionController
             freigabe($d, $r, 'Vorrang vor „' . $x['title'] . '“ bestätigt');
         }
         if ($op == 'wieder') {
-            q($d, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', array('wieder angesetzt',$id));
+            q($d, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', array('wieder angesetzt', $id));
             freigabe($d, $r, 'Probe wieder angesetzt');
         } elseif (!$old) {
             freigabe($d, $r, $s == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
@@ -129,7 +129,7 @@ class DispositionController
             $x = val($a, 'a');
             $y = val($a, 'b');
             if ((int) ($person !== null) + (int) ($role !== null) + (int) ($troupe !== null) != 1
-                || ($role && !one($d, 'SELECT 1 FROM role WHERE id=? AND production=?', array($role,$r['production'])))
+                || ($role && !one($d, 'SELECT 1 FROM role WHERE id=? AND production=?', array($role, $r['production'])))
                 || (($x !== '' || $y !== '') && (!ctype_digit($x) || !ctype_digit($y) || (int) $x >= (int) $y || (int) $y > 1439))) {
                 throw new DispoFehler('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
             }
@@ -139,25 +139,25 @@ class DispositionController
             q(
                 $d,
                 'INSERT INTO slot(rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (?,?,?,?,?,?,?,?,?)',
-                array($r['id'],trim(val($a, 'scene')),$role,$person,$troupe,$x === '' ? null : (int) $x,
-                    $y === '' ? null : (int) $y,(int) isset($a['costume']),(int) isset($a['recorded'])),
+                array($r['id'], trim(val($a, 'scene')), $role, $person, $troupe, $x === '' ? null : (int) $x,
+                    $y === '' ? null : (int) $y, (int) isset($a['costume']), (int) isset($a['recorded'])),
             );
         } else {
-            $s = one($d, 'SELECT * FROM slot WHERE id=? AND rehearsal=?', array((int) val($a, 'slot'),$r['id']));
+            $s = one($d, 'SELECT * FROM slot WHERE id=? AND rehearsal=?', array((int) val($a, 'slot'), $r['id']));
             if (!$s) { throw new DispoFehler('Bestellung nicht gefunden.'); }
             if ($op == 'aufnahme') {
-                q($d, 'UPDATE slot SET recorded=? WHERE id=?', array(1 - $s['recorded'],$s['id']));
+                q($d, 'UPDATE slot SET recorded=? WHERE id=?', array(1 - $s['recorded'], $s['id']));
             } else {
                 $person = $this->wahl('person', val($a, 'person'));
                 if (!$s['troupe'] || !$person) { throw new DispoFehler('Ensemble und Person wählen.'); }
                 if ($op == 'gruppen_ausnahme') {
-                    q($d, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', array($s['id'],$person));
-                    q($d, 'DELETE FROM called WHERE slot=? AND person=?', array($s['id'],$person));
+                    q($d, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', array($s['id'], $person));
+                    q($d, 'DELETE FROM called WHERE slot=? AND person=?', array($s['id'], $person));
                 } elseif ($op == 'nachbestellen') {
                     if ($this->gefroren($r['id'])) {
-                        q($d, 'INSERT OR IGNORE INTO called VALUES (?,?)', array($s['id'],$person));
+                        q($d, 'INSERT OR IGNORE INTO called VALUES (?,?)', array($s['id'], $person));
                     } else {
-                        q($d, 'DELETE FROM exclusion WHERE slot=? AND person=?', array($s['id'],$person));
+                        q($d, 'DELETE FROM exclusion WHERE slot=? AND person=?', array($s['id'], $person));
                     }
                 }
             }
@@ -181,7 +181,7 @@ class DispositionController
         if ($this->gefroren($id)) { return; }
         $slots = q($d, 'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', array($id))->fetchAll();
         foreach ($slots as $s) {
-            foreach (aufruf($d, $s) as $p) { q($d, 'INSERT INTO called VALUES (?,?)', array($s['id'],$p)); }
+            foreach (aufruf($d, $s) as $p) { q($d, 'INSERT INTO called VALUES (?,?)', array($s['id'], $p)); }
         }
         if ($slots) { q($d, 'INSERT INTO frozen VALUES (?)', array($id)); }
     }
@@ -197,7 +197,7 @@ class DispositionController
             q(
                 $d,
                 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND person=? AND release IS NULL',
-                array($reason,$r['id'],(int) val($a, 'person')),
+                array($reason, $r['id'], (int) val($a, 'person')),
             );
             freigabe($d, $r, 'Gastfreigabe: ' . $reason);
         } elseif ($op == 'zusatz') {
@@ -207,18 +207,18 @@ class DispositionController
             zeitraum($day, $start, $end);
             $art = val($a, 'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
             if (!$p) { throw new DispoFehler('Eine Person für die Bestellung wählen.'); }
-            $fenster = band(array('day' => $day,'start' => $start,'end' => $end));
+            $fenster = band(array('day' => $day, 'start' => $start, 'end' => $end));
             if (one(
                 $d,
                 'SELECT 1 FROM guest_hold WHERE person=? AND release IS NULL AND a<? AND b>?',
-                array($p,$fenster[1],$fenster[0]),
+                array($p, $fenster[1], $fenster[0]),
             )) {
                 throw new DispoFehler('Die Absage für diese Person ist noch offen.');
             }
             foreach (q(
                 $d,
                 "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-                array($day,$day),
+                array($day, $day),
             ) as $r) {
                 foreach (nummern($d, $r) as $x) {
                     if ($x[0] == $p && schnitt($x[1], $x[2], $fenster[0], $fenster[1])) {
@@ -229,12 +229,12 @@ class DispositionController
             foreach (q(
                 $d,
                 "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-                array($p,$day,$day),
+                array($p, $day, $day),
             ) as $x) {
                 $b = band($x);
                 if (schnitt($b[0], $b[1], $fenster[0], $fenster[1])) { throw new DispoFehler('Es gibt bereits eine Zusatzbestellung.'); }
             }
-            q($d, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)', array($p,$day,$start,$end,$art));
+            q($d, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)', array($p, $day, $start, $end, $art));
         } elseif ($op == 'mitglied') {
             $p = $this->wahl('person', val($a, 'person'));
             if (!$p) { throw new DispoFehler('Eine Person für das Ensemble wählen.'); }
@@ -248,10 +248,10 @@ class DispositionController
                 throw new DispoFehler('Für diesen Tag hängt bereits ein Plan aus.');
             }
             q($d, 'INSERT INTO publication VALUES (?)', array($day));
-            foreach (q($d,"SELECT * FROM rehearsal WHERE day=? AND status='B'",array($day)) as $r) {
-                q($d,'INSERT INTO published VALUES (?,?,?,?,?,?)',array($day,$r['id'],$r['start'],$r['end'],$r['room'],$r['status']));
+            foreach (q($d, "SELECT * FROM rehearsal WHERE day=? AND status='B'", array($day)) as $r) {
+                q($d, 'INSERT INTO published VALUES (?,?,?,?,?,?)', array($day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']));
                 $this->festschreiben($r['id']);
-                freigabe($d,$r,'Im Tagesplan veröffentlicht');
+                freigabe($d, $r, 'Im Tagesplan veröffentlicht');
             }
         }
         return 0;

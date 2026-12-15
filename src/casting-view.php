@@ -7,7 +7,7 @@
 <?php foreach (q($d, 'SELECT DISTINCT r.id,r.name FROM slot s JOIN role r ON r.id=s.role WHERE s.rehearsal=? ORDER BY r.name', array($probe['id'])) as $x): ?>
 <?php
 $cs = q($d, 'SELECT DISTINCT p.id,p.name FROM qual q JOIN person p ON p.id=q.person WHERE q.role=? ORDER BY p.name', array($x['id']))->fetchAll();
-$cov = one($d, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', array($probe['id'],$x['id']));
+$cov = one($d, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', array($probe['id'], $x['id']));
 postTo('/besetzung', $day, $probe['id']);
 ?>
 <input type="hidden" name="role" value="<?= h($x['id']) ?>">

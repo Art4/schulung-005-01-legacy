@@ -34,7 +34,7 @@ function options($xs, $selected, $empty = null)
 
 function statusText($status)
 {
-    return array('V' => 'Vormerkung','B' => 'Bestätigt','X' => 'Abgesagt')[$status] ?? '';
+    return array('V' => 'Vormerkung', 'B' => 'Bestätigt', 'X' => 'Abgesagt')[$status] ?? '';
 }
 
 function dayPicker($path, $day)
@@ -85,7 +85,7 @@ function seite($title, $html, $day)
 <body>
 <header><strong>Stadttheater · Probendisposition</strong>
 <nav aria-label="Ansichten">
-<?php foreach (array('/brett' => 'Schwarzes Brett','/disposition' => 'Disposition','/besetzung' => 'Besetzung','/raumplan' => 'Raumplan','/aenderungen' => 'Änderungsprotokoll') as $path => $name): ?>
+<?php foreach (array('/brett' => 'Schwarzes Brett', '/disposition' => 'Disposition', '/besetzung' => 'Besetzung', '/raumplan' => 'Raumplan', '/aenderungen' => 'Änderungsprotokoll') as $path => $name): ?>
 <a href="<?= h(linkTo($path, $day)) ?>"><?= h($name) ?></a>
 <?php endforeach; ?>
 </nav></header>

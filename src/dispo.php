@@ -98,7 +98,7 @@ function nummern($d, $r)
                     $v = one(
                         $d,
                         'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
-                        array($s['role'],$n,$lng),
+                        array($s['role'], $n, $lng),
                     );
                     $m[$k] = array($n, $a, $v ? $v['mask'] : 0);
                 }
@@ -134,7 +134,7 @@ function raus($d, $r, $grund)
                     $d,
                     'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)
                     ON CONFLICT(rehearsal,person,a,b) DO UPDATE SET release=NULL',
-                    array($r['id'],$o[0],$o[1],$o[2]),
+                    array($r['id'], $o[0], $o[1], $o[2]),
                 );
             }
         }
@@ -177,7 +177,7 @@ function pruef($d, $r, $ok = 0)
         if ($fix && $aa[4] && !one(
             $d,
             'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
-            array($aa[0],$aa[4],sprache($d, $r)),
+            array($aa[0], $aa[4], sprache($d, $r)),
         )) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
@@ -191,7 +191,7 @@ function pruef($d, $r, $ok = 0)
         foreach (q(
             $d,
             'SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,\'-1 day\') AND date(?,\'+1 day\')',
-            array($aa[0],$r['day'],$r['day']),
+            array($aa[0], $r['day'], $r['day']),
         ) as $aw) {
             $b = band($aw);
             if (schnitt($aa[1], $aa[2], $b[0], $b[1])) { throw new DispoFehler(personName($d, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.'); }
@@ -199,7 +199,7 @@ function pruef($d, $r, $ok = 0)
         if (one(
             $d,
             'SELECT 1 FROM guest_hold WHERE rehearsal<>? AND person=? AND release IS NULL AND a<? AND b>?',
-            array($r['id'],$aa[0],$aa[2],$aa[1]),
+            array($r['id'], $aa[0], $aa[2], $aa[1]),
         )) {
             throw new DispoFehler('Beim Gast ' . personName($d, $aa[0]) . ' ist eine Absage noch offen.');
         }
@@ -209,7 +209,7 @@ function pruef($d, $r, $ok = 0)
         $d,
         "SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room
         WHERE t.id<>? AND t.status<>'X' AND t.day BETWEEN date(?,'-2 day') AND date(?,'+2 day')",
-        array($r['id'],$r['day'],$r['day']),
+        array($r['id'], $r['day'], $r['day']),
     );
     while ($s = $rs->fetch()) {
         $p = band($s);
@@ -281,10 +281,10 @@ function pruef($d, $r, $ok = 0)
 function pausen($d, $day)
 {
     $k = array();
-    foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", array($day,$day)) as $r) {
+    foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", array($day, $day)) as $r) {
         foreach (nummern($d, $r) as $o) {
             if ($o[2] <= z($day) || $o[1] >= z($day) + 1440) { continue; }
-            if ($o[6] == 'R') { $k[$o[0]]['r'][$r['id']][] = array($o[1],$o[2]); } else { $k[$o[0]]['m'][] = array($o[1],$o[2]); }
+            if ($o[6] == 'R') { $k[$o[0]]['r'][$r['id']][] = array($o[1], $o[2]); } else { $k[$o[0]]['m'][] = array($o[1], $o[2]); }
         }
     }
     $rtn = array();
@@ -293,12 +293,12 @@ function pausen($d, $day)
         foreach (q(
             $d,
             "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
-            array($i,$day,$day),
+            array($i, $day, $day),
         ) as $row) { $m[] = band($row); }
         sort($m);
         $p = array();
         foreach ($ds['r'] ?? array() as $bs) {
-            $p[] = array(min(array_column($bs, 0)),max(array_column($bs, 1)));
+            $p[] = array(min(array_column($bs, 0)), max(array_column($bs, 1)));
         }
         sort($p);
         for ($u = 1; $u < count($p); $u++) {

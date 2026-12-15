@@ -34,16 +34,16 @@
 <label>Ende <input type="time" name="end" required value="<?= h($row['end'] ?? '') ?>"></label>
 <label>Raum <select name="room"><?php options($rooms, $row['room'] ?? 0); ?></select></label>
 <label>Probenart <select name="kind"><?php options(array(
-    array('id' => 'L','name' => 'Leseprobe'), array('id' => 'R','name' => 'Szenische Probe'),
-    array('id' => 'T','name' => 'Bühnenprobe mit Aufbau'), array('id' => 'F','name' => 'Fototermin'),
+    array('id' => 'L', 'name' => 'Leseprobe'), array('id' => 'R', 'name' => 'Szenische Probe'),
+    array('id' => 'T', 'name' => 'Bühnenprobe mit Aufbau'), array('id' => 'F', 'name' => 'Fototermin'),
 ), $row['kind'] ?? 'L'); ?></select></label>
 <label>Bühnenaufbau <input name="setup" value="<?= h($row['setup'] ?? '') ?>"></label>
-<label>Sprache <select name="language"><?php options(array(array('id' => 'de','name' => 'Deutsch'),array('id' => 'en','name' => 'Englisch')), $row['language'] ?? '', 'Wie Produktion'); ?></select></label>
+<label>Sprache <select name="language"><?php options(array(array('id' => 'de', 'name' => 'Deutsch'), array('id' => 'en', 'name' => 'Englisch')), $row['language'] ?? '', 'Wie Produktion'); ?></select></label>
 <label>Inspizienz <select name="insp"><?php options($people, $row['insp'] ?? null, 'Offen'); ?></select></label>
 <label>Stuntkoordination <select name="stunt_coord"><?php options($people, $row['stunt_coord'] ?? null, 'Offen'); ?></select></label>
 <label>Originalrequisite <select name="photo_original"><?php options($props, $row['photo_original'] ?? null, 'Keine'); ?></select></label>
-<?php foreach (array('order_fixed' => 'Reihenfolge der Durchläufe fest','fog' => 'Nebel','cues' => 'Technische Zeichen',
-    'barefoot' => 'Barfußszene','stunt' => 'Stuntszene','full_run' => 'Vollständiger Durchlauf','approved' => 'Dispositionsfreigabe') as $key => $label): ?>
+<?php foreach (array('order_fixed' => 'Reihenfolge der Durchläufe fest', 'fog' => 'Nebel', 'cues' => 'Technische Zeichen',
+    'barefoot' => 'Barfußszene', 'stunt' => 'Stuntszene', 'full_run' => 'Vollständiger Durchlauf', 'approved' => 'Dispositionsfreigabe') as $key => $label): ?>
 <label class="check"><input type="checkbox" name="<?= h($key) ?>" <?= ($row[$key] ?? ($key == 'order_fixed')) ? 'checked' : '' ?>> <?= h($label) ?></label>
 <?php endforeach; ?>
 <label class="check"><input type="checkbox" name="override"> Kollidierende Raumvormerkungen freigeben</label>
@@ -139,7 +139,7 @@
 <h2>Ensemble</h2>
 <?php postTo('/disposition', $day); ?>
 <input type="hidden" name="day" value="<?= h($day) ?>">
-<label>Person <select name="person" required><?php options($people,0,'Auswählen'); ?></select></label>
+<label>Person <select name="person" required><?php options($people, 0, 'Auswählen'); ?></select></label>
 <button name="op" value="mitglied">Ins Ensemble aufnehmen</button></form>
-<p><?= h(implode(', ',q($d,'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name')->fetchAll(PDO::FETCH_COLUMN))) ?></p>
+<p><?= h(implode(', ', q($d, 'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name')->fetchAll(PDO::FETCH_COLUMN))) ?></p>
 </section>
