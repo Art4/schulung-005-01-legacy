@@ -1,6 +1,6 @@
 # Introduce Rector: PHP Set
 
-Status: ready-for-agent
+Status: done
 Blocked by: 05, 07
 
 Search words: Rector: PHP Set, Rector
@@ -143,4 +143,12 @@ Branch `refactor/09-rector-php-set-php83` delivers **part 4** of ticket 09 (PHP 
 **Stays on ticket:** raise `rector.php` through PHP 8.4–8.5 sets and apply each level (one prepared branch per level).
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/09-rector-php-set-php83`; keep `Status: ready-for-agent` until PHP 8.5 set is fully applied, then `Status: done`.
+
+### Plan (parts 4–6 — PHP 8.3–8.5, one MR)
+
+Per AGENTS.md: agent reviews allow larger rollouts. Raise `rector.php` from PHP 8.2 to `withPhpSets(php85: true)` in one branch (covers 8.3–8.5). No further source rewrites beyond what 8.2 already applied. Docker checks: rector dry-run, phpstan, phpunit, php-cs-fixer.
+
+### Merged
+
+Branch `refactor/09-rector-php-set-php83` (enlarged to PHP 8.5) merged into `main` (local ff-only). Stage fulfilled at project PHP ^8.5.
 

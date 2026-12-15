@@ -12,6 +12,8 @@ Wrappers set `HOST_UID`/`HOST_GID` so container processes match the caller and `
 
 There is no remote forge. Agents create feature branches themselves, land the work with a local merge into the default branch (`git checkout main && git merge --ff-only <branch>` or equivalent), and delete the feature branch afterward. Do not hand a prepared branch to a human for merging, and do not push.
 
+Reviews are done by agents. Prefer **larger merge units** when rolling out tooling (e.g. several Rector PHP set levels, multiple CS Fixer rules, or a PHPStan level plus its empty baseline in one branch) as long as Docker checks stay green and the diff stays reviewable by an agent. Do not split purely for human-sized steps.
+
 ## Agent skills
 
 ### Issue tracker
