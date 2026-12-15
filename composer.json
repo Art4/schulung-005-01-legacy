@@ -6,6 +6,11 @@
     "require": {
         "php": "^8.5"
     },
+    "autoload": {
+        "psr-4": {
+            "Theater\\": "src/Theater/"
+        }
+    },
     "config": {
         "sort-packages": true
     }
