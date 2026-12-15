@@ -29,9 +29,7 @@ function one($d, $s, $a = array())
     return $row === false ? null : $row;
 }
 
-class DispoFehler extends RuntimeException
-{
-}
+class DispoFehler extends RuntimeException {}
 
 function schreibe($d, $f)
 {
