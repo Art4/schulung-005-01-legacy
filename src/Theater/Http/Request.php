@@ -5,16 +5,10 @@ namespace Theater\Http;
 final class Request
 {
     private string $path;
-    private string $method;
-    private array $query;
-    private array $form;
 
-    public function __construct(string $uri, string $method, array $query, array $form)
+    public function __construct(string $uri, private string $method, private array $query, private array $form)
     {
         $this->path = parse_url($uri, PHP_URL_PATH) ?: '/';
-        $this->method = $method;
-        $this->query = $query;
-        $this->form = $form;
     }
 
     public function path(): string
