@@ -20,3 +20,4 @@
 .cursor/
 .windsurf/
 .phpunit.cache/
+.php-cs-fixer.cache
