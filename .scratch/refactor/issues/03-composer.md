@@ -1,6 +1,6 @@
 # Introduce Composer
 
-Status: open
+Status: done
 Blocked by:
 
 Search words: Composer
