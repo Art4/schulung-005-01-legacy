@@ -35,3 +35,17 @@ Decisions
 ### Branch
 
 `refactor/03-composer` — prepared for Driver review; merge locally after approval.
+
+### Handover
+
+<!-- continuous-refactoring:comment -->
+
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/03-composer` (commits `a5e8d44`, `c83d51a` on tip `c83d51a`) delivers the whole ticket.
+
+**Checks (Docker):** `docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" -w /app composer:2 composer install --no-interaction` — passed after last commit.
+
+**Review:** Spec matches plan; no Standards findings.
+
+**Merge:** `git checkout main && git merge --ff-only refactor/03-composer` then set `Status: done` and note the merge commit under `### Merged`.
