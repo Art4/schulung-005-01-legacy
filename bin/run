@@ -3,5 +3,9 @@ set -eu
 
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$project_dir"
-bin/seed
-exec php -S 0.0.0.0:8080 -t src src/index.php
+
+export HOST_UID=$(id -u)
+export HOST_GID=$(id -g)
+
+docker compose up -d --build
+echo "http://localhost:8300"

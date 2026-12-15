@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$project_dir"
+
+export HOST_UID=$(id -u)
+export HOST_GID=$(id -g)
+
+docker compose down

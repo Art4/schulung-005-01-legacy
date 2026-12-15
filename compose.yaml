@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    user: "${HOST_UID}:${HOST_GID}"
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "8300:8080"
