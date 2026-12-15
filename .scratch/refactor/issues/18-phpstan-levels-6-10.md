@@ -1,6 +1,6 @@
 # Raise to PHPStan Levels 6–10
 
-Status: ready-for-agent
+Status: done
 Blocked by: 17
 
 Search words: PHPStan Level 6, PHPStan Level 7, PHPStan Level 8, PHPStan Level 9, PHPStan Level 10, PHPStan
@@ -26,3 +26,7 @@ Branch `refactor/18-phpstan-guardrails-l6-l10` delivers the whole ticket (PHPSta
 **Checks (Docker):** `phpstan analyse` — OK at level 10, empty baseline; `phpunit` — OK (1 test); `php-cs-fixer check` — zero fixable files; `rector process --dry-run` — clean.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/18-phpstan-guardrails-l6-l10`; set `Status: done` on ticket 18 and note merge here.
+
+### Merged
+
+Branch `refactor/18-phpstan-guardrails-l6-l10` merged into `main` (local ff-only).
