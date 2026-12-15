@@ -82,3 +82,7 @@ Branch `refactor/09-rector-php-set-php81` delivers **part 2** of ticket 09 (PHP 
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/09-rector-php-set-php81`; keep `Status: ready-for-agent` until PHP 8.5 set is fully applied, then `Status: done`.
 
+### Part merged (PHP 8.1)
+
+Branch `refactor/09-rector-php-set-php81` merged into `main` (local ff-only). Ticket stays open for PHP 8.2–8.5.
+
