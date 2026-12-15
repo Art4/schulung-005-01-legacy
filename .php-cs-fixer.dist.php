@@ -39,7 +39,6 @@ return (new Config())
         'phpdoc_types' => true,
         'phpdoc_scalar' => true,
         'single_quote' => true,
-        'no_multiple_statements_per_line' => false, // Not yet: 3 files
         'trailing_comma_in_multiline' => false, // Not yet: 6 files
         'binary_operator_spaces' => false, // Not yet: 7 files
         'control_structure_braces' => false, // Not yet: 7 files

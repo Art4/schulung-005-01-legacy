@@ -193,7 +193,8 @@ class DispositionController
             freigabe($d,$r,'Gastfreigabe: ' . $reason);
         } elseif ($op == 'zusatz') {
             $p = $this->wahl('person',val($a,'person'));
-            $start = val($a,'start'); $end = val($a,'end');
+            $start = val($a,'start');
+            $end = val($a,'end');
             zeitraum($day,$start,$end);
             $art = val($a,'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
             if (!$p) throw new DispoFehler('Eine Person für die Bestellung wählen.');

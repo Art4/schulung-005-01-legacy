@@ -46,7 +46,8 @@ if ($rr['status'] != 'X') {
                 AND NOT EXISTS (SELECT 1 FROM exclusion e WHERE e.slot=s.id AND e.person=p.id))))
         WHERE s.rehearsal=:id AND s.recorded=0 ORDER BY p.name');
     $x->bindValue(':id',$rr['id'],SQLITE3_INTEGER);
-    $res = $x->execute(); $ns = array();
+    $res = $x->execute();
+    $ns = array();
     while ($n = $res->fetchArray(SQLITE3_NUM)) $ns[] = $n[0];
     $res->finalize();
     echo h(implode(', ',$ns));
