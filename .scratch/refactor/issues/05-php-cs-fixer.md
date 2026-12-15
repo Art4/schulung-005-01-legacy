@@ -1,6 +1,6 @@
 # Introduce PHP CS Fixer
 
-Status: claimed
+Status: done
 Blocked by: 03, 02
 
 Search words: PHP CS Fixer, php-cs-fixer
@@ -30,3 +30,7 @@ Branch `refactor/05-php-cs-fixer` (18 commits from `c492e15` through `949b837`) 
 **Review:** Spec matches plan; style-only diffs, no behaviour change. CI job skipped while CI Runner remains `wontfix`.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/05-php-cs-fixer`, then set `Status: done` and note the merge commit here.
+
+### Merged
+
+Branch `refactor/05-php-cs-fixer` merged into `main` (local ff-only).
