@@ -9,4 +9,4 @@ return RectorConfig::configure()
         __DIR__ . '/src/Theater',
         __DIR__ . '/tests/Unit',
     ])
-    ->withPhpSets(php80: true);
+    ->withPhpSets(php81: true);

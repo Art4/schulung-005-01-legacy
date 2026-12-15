@@ -4,9 +4,9 @@ namespace Theater\Http;
 
 final class Request
 {
-    private string $path;
+    private readonly string $path;
 
-    public function __construct(string $uri, private string $method, private array $query, private array $form)
+    public function __construct(string $uri, private readonly string $method, private readonly array $query, private readonly array $form)
     {
         $this->path = parse_url($uri, PHP_URL_PATH) ?: '/';
     }
