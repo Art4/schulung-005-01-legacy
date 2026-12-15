@@ -1,0 +1,12 @@
+# Raise to PHPStan Level 4
+
+Status: ready-for-agent
+Blocked by: 12, 13
+
+Search words: PHPStan Level 4, PHPStan
+
+Raise static analysis to PHPStan level 4 after dead code is removed. Level 4 waits for Rector Dead Code to be decided.
+
+**Merge request will contain:** bump `level` to 4, regenerated baseline with fixes only.
+
+## Comments
