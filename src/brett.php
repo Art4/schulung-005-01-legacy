@@ -36,7 +36,7 @@ if (!$published) { ?><p>Vorschau. Für diesen Tag wurde noch kein Plan ausgehän
 <td>
 <?php
 if ($rr['status'] != 'X') {
-    $x = $cc->prepare("SELECT DISTINCT p.name FROM slot s LEFT JOIN role r ON r.id=s.role
+    $x = $cc->prepare('SELECT DISTINCT p.name FROM slot s LEFT JOIN role r ON r.id=s.role
         LEFT JOIN cover c ON c.rehearsal=s.rehearsal AND c.role=s.role
         LEFT JOIN frozen_role fr ON fr.rehearsal=s.rehearsal AND fr.role=s.role
         LEFT JOIN frozen f ON f.rehearsal=s.rehearsal
@@ -44,7 +44,7 @@ if ($rr['status'] != 'X') {
             OR (s.troupe IS NOT NULL AND ((f.rehearsal IS NOT NULL AND EXISTS (SELECT 1 FROM called a WHERE a.slot=s.id AND a.person=p.id))
                 OR (f.rehearsal IS NULL AND EXISTS (SELECT 1 FROM member m WHERE m.troupe=s.troupe AND m.person=p.id)
                 AND NOT EXISTS (SELECT 1 FROM exclusion e WHERE e.slot=s.id AND e.person=p.id))))
-        WHERE s.rehearsal=:id AND s.recorded=0 ORDER BY p.name");
+        WHERE s.rehearsal=:id AND s.recorded=0 ORDER BY p.name');
     $x->bindValue(':id',$rr['id'],SQLITE3_INTEGER);
     $res = $x->execute(); $ns = array();
     while ($n = $res->fetchArray(SQLITE3_NUM)) $ns[] = $n[0];
