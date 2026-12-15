@@ -53,9 +53,9 @@ class DispositionController
         $title = trim(val($a, 'title'));
         $kind = val($a, 'kind');
         $lang = val($a, 'language');
-        if ($title == '' || strlen($title) > 160 || !in_array($kind,array('L','R','T','F'),true) ||
-            !in_array($lang,array('','de','en'),true) || !raum($d,$room) ||
-            !one($d,'SELECT 1 FROM production WHERE id=?',array($prod))) {
+        if ($title == '' || strlen($title) > 160 || !in_array($kind,array('L','R','T','F'),true)
+            || !in_array($lang,array('','de','en'),true) || !raum($d,$room)
+            || !one($d,'SELECT 1 FROM production WHERE id=?',array($prod))) {
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
         }
 
@@ -73,8 +73,8 @@ class DispositionController
             foreach (array_keys($r) as $k) $set[] = $k . '=?';
             q($d, 'UPDATE rehearsal SET ' . implode(',', $set) . ' WHERE id=?', array_merge(array_values($r),array($id)));
         } else {
-            q($d, 'INSERT INTO rehearsal (' . implode(',',array_keys($r)) . ') VALUES (' .
-                implode(',',array_fill(0,count($r),'?')) . ')', array_values($r));
+            q($d, 'INSERT INTO rehearsal (' . implode(',',array_keys($r)) . ') VALUES ('
+                . implode(',',array_fill(0,count($r),'?')) . ')', array_values($r));
             $id = (int) $d->lastInsertId();
         }
 
@@ -92,8 +92,8 @@ class DispositionController
             $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
             $neu = $day . ' ' . $start . '–' . $end;
             if ($alt != $neu || $old['room'] != $room) {
-                freigabe($d,$r,'Termin geändert: ' . $alt . ' / ' . raum($d,$old['room'])['name'] .
-                    ' → ' . $neu . ' / ' . raum($d,$room)['name']);
+                freigabe($d,$r,'Termin geändert: ' . $alt . ' / ' . raum($d,$old['room'])['name']
+                    . ' → ' . $neu . ' / ' . raum($d,$room)['name']);
             } else {
                 freigabe($d,$r,$old['status'] != $s ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
             }

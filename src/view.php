@@ -19,8 +19,8 @@ function linkTo($path, $day, $id = 0)
 
 function postTo($url, $day, $id = 0)
 {
-    echo '<form method="post" action="' . h($url) . '"><input type="hidden" name="token" value="' . h($_SESSION['token']) . '">' .
-        '<input type="hidden" name="return_day" value="' . h($day) . '">';
+    echo '<form method="post" action="' . h($url) . '"><input type="hidden" name="token" value="' . h($_SESSION['token']) . '">'
+        . '<input type="hidden" name="return_day" value="' . h($day) . '">';
     if ($id) echo '<input type="hidden" name="id" value="' . h($id) . '">';
 }
 
@@ -39,8 +39,8 @@ function statusText($status)
 
 function dayPicker($path, $day)
 {
-    echo '<form class="inline" method="get" action="' . h($path) . '"><label>Datum <input type="date" name="day" value="' .
-        h($day) . '" required></label> <button>Anzeigen</button></form>';
+    echo '<form class="inline" method="get" action="' . h($path) . '"><label>Datum <input type="date" name="day" value="'
+        . h($day) . '" required></label> <button>Anzeigen</button></form>';
 }
 
 function seite($title, $html, $day)
