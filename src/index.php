@@ -16,12 +16,12 @@ function dispatch(Request $request)
 {
     $path = $request->path();
     $method = $request->method();
-    $paths = array('/', '/brett', '/disposition', '/besetzung', '/raumplan', '/aenderungen');
+    $paths = ['/', '/brett', '/disposition', '/besetzung', '/raumplan', '/aenderungen'];
     if (!in_array($path, $paths, true)) {
         return new Response('Seite nicht gefunden.', 404);
     }
-    if ($method != 'GET' && ($method != 'POST' || !in_array($path, array('/disposition', '/besetzung'), true))) {
-        return new Response('Methode nicht erlaubt.', 405, array('Allow' => in_array($path, array('/disposition', '/besetzung'), true) ? 'GET, POST' : 'GET'));
+    if ($method != 'GET' && ($method != 'POST' || !in_array($path, ['/disposition', '/besetzung'], true))) {
+        return new Response('Methode nicht erlaubt.', 405, ['Allow' => in_array($path, ['/disposition', '/besetzung'], true) ? 'GET, POST' : 'GET']);
     }
     if ($path == '/') {
     return Response::redirect('/brett');
@@ -47,7 +47,7 @@ function dispatch(Request $request)
         throw new RuntimeException('Sitzungsverzeichnis konnte nicht angelegt werden.');
     }
     session_save_path($sessions);
-    session_start(array('use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict'));
+    session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
     if (!isset($_SESSION['token'])) {
     $_SESSION['token'] = bin2hex(random_bytes(24));
     }
@@ -63,11 +63,11 @@ function dispatch(Request $request)
     return new Response('Formular erneut öffnen und absenden.', 403);
     }
     $op = val($form, 'op');
-    $actions = $path == '/disposition' ? array(
+    $actions = $path == '/disposition' ? [
         'buchen' => 'terminAction', 'speichern' => 'terminAction', 'absagen' => 'terminAction', 'wieder' => 'terminAction',
         'einsatz' => 'aufrufAction', 'aufnahme' => 'aufrufAction', 'nachbestellen' => 'aufrufAction', 'gruppen_ausnahme' => 'aufrufAction',
         'aushang' => 'tagAction', 'zusatz' => 'tagAction', 'gast' => 'tagAction', 'mitglied' => 'tagAction',
-    ) : array('abdeckung' => 'wechselAction', 'uebernehmen' => 'wechselAction', 'aufheben' => 'wechselAction');
+    ] : ['abdeckung' => 'wechselAction', 'uebernehmen' => 'wechselAction', 'aufheben' => 'wechselAction'];
     if (!isset($actions[$op])) {
     return new Response('Unbekannter Vorgang.', 400);
     }

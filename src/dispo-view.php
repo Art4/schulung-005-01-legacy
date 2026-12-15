@@ -16,7 +16,7 @@
 </tbody></table></div>
 <?php if (!$rows): ?><p>Für dieses Datum gibt es keine Proben.</p><?php endif; ?>
 <?php if ($row): ?><a href="<?= h(linkTo('/disposition', $day)) ?>#termin">Neue Probe ansetzen</a><?php endif; ?>
-<?php if (!one($d, 'SELECT 1 FROM publication WHERE day=?', array($day))): ?>
+<?php if (!one($d, 'SELECT 1 FROM publication WHERE day=?', [$day])): ?>
 <?php postTo('/disposition', $day); ?><input type="hidden" name="day" value="<?= h($day) ?>">
 <button name="op" value="aushang">Tagesplan aushängen</button></form>
 <?php else: ?><p>Der Tagesplan hängt aus. <a href="<?= h(linkTo('/brett', $day)) ?>">Aushang ansehen</a></p><?php endif; ?>
@@ -33,17 +33,17 @@
 <label>Beginn <input type="time" name="start" required value="<?= h($row['start'] ?? '') ?>"></label>
 <label>Ende <input type="time" name="end" required value="<?= h($row['end'] ?? '') ?>"></label>
 <label>Raum <select name="room"><?php options($rooms, $row['room'] ?? 0); ?></select></label>
-<label>Probenart <select name="kind"><?php options(array(
-    array('id' => 'L', 'name' => 'Leseprobe'), array('id' => 'R', 'name' => 'Szenische Probe'),
-    array('id' => 'T', 'name' => 'Bühnenprobe mit Aufbau'), array('id' => 'F', 'name' => 'Fototermin'),
-), $row['kind'] ?? 'L'); ?></select></label>
+<label>Probenart <select name="kind"><?php options([
+    ['id' => 'L', 'name' => 'Leseprobe'], ['id' => 'R', 'name' => 'Szenische Probe'],
+    ['id' => 'T', 'name' => 'Bühnenprobe mit Aufbau'], ['id' => 'F', 'name' => 'Fototermin'],
+], $row['kind'] ?? 'L'); ?></select></label>
 <label>Bühnenaufbau <input name="setup" value="<?= h($row['setup'] ?? '') ?>"></label>
-<label>Sprache <select name="language"><?php options(array(array('id' => 'de', 'name' => 'Deutsch'), array('id' => 'en', 'name' => 'Englisch')), $row['language'] ?? '', 'Wie Produktion'); ?></select></label>
+<label>Sprache <select name="language"><?php options([['id' => 'de', 'name' => 'Deutsch'], ['id' => 'en', 'name' => 'Englisch']], $row['language'] ?? '', 'Wie Produktion'); ?></select></label>
 <label>Inspizienz <select name="insp"><?php options($people, $row['insp'] ?? null, 'Offen'); ?></select></label>
 <label>Stuntkoordination <select name="stunt_coord"><?php options($people, $row['stunt_coord'] ?? null, 'Offen'); ?></select></label>
 <label>Originalrequisite <select name="photo_original"><?php options($props, $row['photo_original'] ?? null, 'Keine'); ?></select></label>
-<?php foreach (array('order_fixed' => 'Reihenfolge der Durchläufe fest', 'fog' => 'Nebel', 'cues' => 'Technische Zeichen',
-    'barefoot' => 'Barfußszene', 'stunt' => 'Stuntszene', 'full_run' => 'Vollständiger Durchlauf', 'approved' => 'Dispositionsfreigabe') as $key => $label): ?>
+<?php foreach (['order_fixed' => 'Reihenfolge der Durchläufe fest', 'fog' => 'Nebel', 'cues' => 'Technische Zeichen',
+    'barefoot' => 'Barfußszene', 'stunt' => 'Stuntszene', 'full_run' => 'Vollständiger Durchlauf', 'approved' => 'Dispositionsfreigabe'] as $key => $label): ?>
 <label class="check"><input type="checkbox" name="<?= h($key) ?>" <?= ($row[$key] ?? ($key == 'order_fixed')) ? 'checked' : '' ?>> <?= h($label) ?></label>
 <?php endforeach; ?>
 <label class="check"><input type="checkbox" name="override"> Kollidierende Raumvormerkungen freigeben</label>
@@ -132,7 +132,7 @@ return personName($d, $id);
 </div>
 <div class="buttons"><button name="op" value="zusatz">Bestellen</button></div></form>
 <ul>
-<?php foreach (q($d, 'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start', array($day)) as $x): ?>
+<?php foreach (q($d, 'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start', [$day]) as $x): ?>
 <li><?= h($x['start'] . '–' . $x['end'] . ' · ' . $x['name'] . ' · ' . $x['kind']) ?></li>
 <?php endforeach; ?>
 </ul>

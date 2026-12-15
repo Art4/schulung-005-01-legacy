@@ -55,7 +55,7 @@ if ($rr['status'] != 'X') {
         WHERE s.rehearsal=:id AND s.recorded=0 ORDER BY p.name');
     $x->bindValue(':id', $rr['id'], SQLITE3_INTEGER);
     $res = $x->execute();
-    $ns = array();
+    $ns = [];
     while ($n = $res->fetchArray(SQLITE3_NUM)) {
     $ns[] = $n[0];
     }

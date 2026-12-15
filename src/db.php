@@ -16,14 +16,14 @@ function theaterDb()
     return $d;
 }
 
-function q($d, $s, $a = array())
+function q($d, $s, $a = [])
 {
     $o = $d->prepare($s);
     $o->execute($a);
     return $o;
 }
 
-function one($d, $s, $a = array())
+function one($d, $s, $a = [])
 {
     $row = q($d, $s, $a)->fetch();
     return $row === false ? null : $row;
