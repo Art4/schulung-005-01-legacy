@@ -1,6 +1,6 @@
 # Introduce PHPUnit
 
-Status: open
+Status: done
 Blocked by: 03
 
 Search words: PHPUnit
@@ -30,3 +30,7 @@ Branch `refactor/06-phpunit` (commits `c0261c4`, `b8eaa57`) delivers the whole t
 **Review:** Spec matches plan; scaffolding only, no application rewrites. CI gate skipped while CI Runner remains `wontfix`.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/06-phpunit`, then set `Status: done` and note the merge commit here.
+
+### Merged
+
+Branch `refactor/06-phpunit` merged into `main` (local ff-only).
