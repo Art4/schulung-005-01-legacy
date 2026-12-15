@@ -38,7 +38,6 @@ return (new Config())
         'phpdoc_single_line_var_spacing' => true,
         'phpdoc_types' => true,
         'phpdoc_scalar' => true,
-        'modifier_keywords' => false, // Not yet: 2 files
         'operator_linebreak' => false, // Not yet: 2 files
         'single_quote' => false, // Not yet: 2 files
         'no_multiple_statements_per_line' => false, // Not yet: 3 files

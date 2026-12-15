@@ -2,14 +2,14 @@
 
 class DispositionController
 {
-    var $d;
+    public $d;
 
-    function __construct($d)
+    public function __construct($d)
     {
         $this->d = $d;
     }
 
-    function listeAction($day, $id, $meldung = '')
+    public function listeAction($day, $id, $meldung = '')
     {
         $d = $this->d;
         $rows = q($d, 'SELECT r.*,x.name AS room_name FROM rehearsal r JOIN room x ON x.id=r.room WHERE r.day=? ORDER BY r.start,r.id', array($day))->fetchAll();
@@ -30,7 +30,7 @@ class DispositionController
         return seite('Disposition', ob_get_clean(), $day);
     }
 
-    function terminAction($a)
+    public function terminAction($a)
     {
         $d = $this->d;
         $id = (int) val($a, 'id');
@@ -105,7 +105,7 @@ class DispositionController
         return $id;
     }
 
-    function wahl($table, $val)
+    public function wahl($table, $val)
     {
         if ($val === '') return null;
         $i = (int) $val;
@@ -113,7 +113,7 @@ class DispositionController
         return $i;
     }
 
-    function aufrufAction($a)
+    public function aufrufAction($a)
     {
         $d = $this->d;
         $r = termin($d,(int) val($a,'id'));
@@ -164,12 +164,12 @@ class DispositionController
         return $r['id'];
     }
 
-    function gefroren($id)
+    public function gefroren($id)
     {
         return one($this->d, 'SELECT 1 FROM frozen WHERE rehearsal=?', array($id));
     }
 
-    function festschreiben($id)
+    public function festschreiben($id)
     {
         $d = $this->d;
         if ($this->gefroren($id)) return;
@@ -180,7 +180,7 @@ class DispositionController
         if ($slots) q($d,'INSERT INTO frozen VALUES (?)',array($id));
     }
 
-    function tagAction($a)
+    public function tagAction($a)
     {
         $d = $this->d;
         $day = kalender(val($a,'day'));

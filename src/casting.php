@@ -2,24 +2,24 @@
 
 class Rolle
 {
-    var $id;
-    var $production;
-    var $name;
-    var $tag;
-    var $active;
-    var $alternate;
+    public $id;
+    public $production;
+    public $name;
+    public $tag;
+    public $active;
+    public $alternate;
 }
 
 class MiniOrm
 {
-    var $db;
+    public $db;
 
-    function __construct($db)
+    public function __construct($db)
     {
         $this->db = $db;
     }
 
-    function rolle($i)
+    public function rolle($i)
     {
         $row = one($this->db,'SELECT * FROM role WHERE id=?',array($i));
         if (!$row) throw new DispoFehler('Rolle nicht gefunden.');
@@ -28,7 +28,7 @@ class MiniOrm
         return $r;
     }
 
-    function save($r)
+    public function save($r)
     {
         q($this->db,'UPDATE role SET active=?,alternate=? WHERE id=?',array($r->active,$r->alternate,$r->id));
     }
@@ -36,16 +36,16 @@ class MiniOrm
 
 class BesetzungController
 {
-    var $d;
-    var $orm;
+    public $d;
+    public $orm;
 
-    function __construct($d)
+    public function __construct($d)
     {
         $this->d = $d;
         $this->orm = new MiniOrm($d);
     }
 
-    function indexAction($day, $id, $meldung = '')
+    public function indexAction($day, $id, $meldung = '')
     {
         $d = $this->d;
         $probe = $id ? one($d,'SELECT * FROM rehearsal WHERE id=?',array($id)) : null;
@@ -56,7 +56,7 @@ class BesetzungController
         return seite('Besetzung', ob_get_clean(), $day);
     }
 
-    function wechselAction($a)
+    public function wechselAction($a)
     {
         $d = $this->d;
         $r = $this->orm->rolle((int) val($a,'role'));
