@@ -23,7 +23,7 @@ class MiniOrm
     {
         $row = one($this->db,'SELECT * FROM role WHERE id=?',array($i));
         if (!$row) throw new DispoFehler('Rolle nicht gefunden.');
-        $r = new Rolle;
+        $r = new Rolle();
         foreach ($row as $k => $v) $r->$k = $v;
         return $r;
     }
