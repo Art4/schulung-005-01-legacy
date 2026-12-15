@@ -50,3 +50,8 @@ Branch `refactor/09-rector-php-set` delivers **part 1** of ticket 09 (Rector ado
 **Stays on ticket:** raise `rector.php` through PHP 8.1–8.5 sets and apply each level (one prepared branch per level or sequential parts).
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/09-rector-php-set`; keep `Status: ready-for-agent` until PHP 8.5 set is fully applied, then `Status: done`.
+
+### Part merged
+
+Branch `refactor/09-rector-php-set` (PHP 8.0 part) merged into `main` (local ff-only). Ticket stays open for PHP 8.1–8.5 levels.
+
