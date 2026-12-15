@@ -1,6 +1,6 @@
 # Raise to PHPStan Level 1
 
-Status: claimed
+Status: done
 Blocked by: 07
 
 Search words: PHPStan Level 1, PHPStan
@@ -43,3 +43,7 @@ Branch `refactor/08-phpstan-level-1` delivers the whole ticket.
 **Checks (Docker):** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpstan analyse` — OK at level 1, empty baseline; `phpunit --configuration phpunit.xml.dist` — OK (1 test); `php-cs-fixer check` — zero fixable files. No CI gate (ticket 01 CI Runner is `wontfix`).
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/08-phpstan-level-1`, then set `Status: done` and note the merge commit here.
+
+### Merged
+
+Branch `refactor/08-phpstan-level-1` merged into `main` (local ff-only).
