@@ -1,6 +1,6 @@
 # Introduce PHPStan Level 0
 
-Status: open
+Status: done
 Blocked by:
 
 Search words: PHPStan Level 0, PHPStan
@@ -46,3 +46,7 @@ Branch `refactor/07-phpstan-level-0` (commits `184ea69`, `21865c2`) delivers the
 **Review:** Spec matches plan and `packs/php/phpstan.md` stage `phpstan-level-0`; no Standards findings.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/07-phpstan-level-0`, then set `Status: done` and note the merge commit here.
+
+### Merged
+
+Branch `refactor/07-phpstan-level-0` merged into `main` (local ff-only).
