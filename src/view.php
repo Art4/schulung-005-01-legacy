@@ -13,7 +13,9 @@ function h($value)
 function linkTo($path, $day, $id = 0)
 {
     $q = array('day' => $day);
-    if ($id) { $q['id'] = $id; }
+    if ($id) {
+    $q['id'] = $id;
+    }
     return $path . '?' . http_build_query($q);
 }
 
@@ -21,12 +23,16 @@ function postTo($url, $day, $id = 0)
 {
     echo '<form method="post" action="' . h($url) . '"><input type="hidden" name="token" value="' . h($_SESSION['token']) . '">'
         . '<input type="hidden" name="return_day" value="' . h($day) . '">';
-    if ($id) { echo '<input type="hidden" name="id" value="' . h($id) . '">'; }
+    if ($id) {
+    echo '<input type="hidden" name="id" value="' . h($id) . '">';
+    }
 }
 
 function options($xs, $selected, $empty = null)
 {
-    if ($empty !== null) { echo '<option value="">' . h($empty) . '</option>'; }
+    if ($empty !== null) {
+    echo '<option value="">' . h($empty) . '</option>';
+    }
     foreach ($xs as $x) {
         echo '<option value="' . h($x['id']) . '"' . ((string) $x['id'] === (string) $selected ? ' selected' : '') . '>' . h($x['name']) . '</option>';
     }

@@ -45,31 +45,43 @@ function spielwoche($db)
         array(1, 'Hauptbühne', 1, 1, 1, 0), array(2, 'Probebühne', 1, 1, 0, 0),
         array(3, 'Studiobühne', 1, 0, 1, 1), array(4, 'Probenhaus', 2, 0, 1, 0),
         array(5, 'Lesesaal', 1, 0, 0, 0), array(6, 'Fotostudio', 1, 0, 0, 0),
-    ) as $x) { fixtureInsert($db, 'room', $x); }
+    ) as $x) {
+    fixtureInsert($db, 'room', $x);
+    }
     foreach (array(
         array(1, 'Der Besuch', 'de'), array(2, 'Im Geheimdienst der Nacht', 'de'),
         array(3, 'Das Hotel am Meer', 'de'), array(4, 'Zimmer mit Aussicht', 'de'),
         array(5, 'Die Vermessung der Stadt', 'de'), array(6, 'Die letzte Vorstellung', 'de'),
-    ) as $x) { fixtureInsert($db, 'production', $x); }
+    ) as $x) {
+    fixtureInsert($db, 'production', $x);
+    }
     foreach (array(
         array(1, 'Klaus Kinski', 1), array(2, 'Jan Berg', 0), array(3, 'Marek Wolf', 0),
         array(4, 'Elise Roth', 0), array(5, 'Nora Stein', 0), array(6, 'Anna Winter', 0),
         array(7, 'Mila Kern', 0), array(8, 'David Stahl', 1), array(9, 'Samir Keller', 0),
         array(10, 'Derya Blum', 0), array(11, 'Theo König', 0), array(12, 'Lina Hahn', 0),
         array(13, 'Alex Jung', 0), array(14, 'Eva Kraft', 0),
-    ) as $x) { fixtureInsert($db, 'person', $x); }
+    ) as $x) {
+    fixtureInsert($db, 'person', $x);
+    }
     foreach (array(
         array(1, 1, 'Der Besucher', '', 1, null), array(2, 2, 'James Bond', 'B', 2, null),
         array(3, 2, 'Vampir', 'V', null, 3), array(4, 3, 'Hotelchefin', '', 4, 5),
         array(5, 4, 'Mieterin', '', 6, null), array(6, 4, 'Stimme aus dem Radio', '', 6, null),
         array(7, 6, 'Der Souffleur', '', 8, 7),
-    ) as $x) { fixtureInsert($db, 'role', $x); }
+    ) as $x) {
+    fixtureInsert($db, 'role', $x);
+    }
     foreach (array(
         array(1, 1, 'de', 0), array(2, 2, 'de', 0), array(3, 3, 'de', 0),
         array(4, 4, 'de', 5), array(4, 4, 'en', 5), array(4, 5, 'de', 45),
         array(5, 6, 'de', 0), array(6, 6, 'de', 0), array(7, 8, 'de', 0), array(7, 7, 'de', 0),
-    ) as $x) { fixtureInsert($db, 'qual', $x); }
-    foreach (array(array(1, 11), array(1, 12), array(1, 13)) as $x) { fixtureInsert($db, 'member', $x); }
+    ) as $x) {
+    fixtureInsert($db, 'qual', $x);
+    }
+    foreach (array(array(1, 11), array(1, 12), array(1, 13)) as $x) {
+    fixtureInsert($db, 'member', $x);
+    }
 
     fixtureInsert($db, 'prop', array(1, 'Nudel für Motiv 17'));
     fixtureInsert($db, 'admission', array('2026-11-19', '18:15', '19:00'));
@@ -134,7 +146,9 @@ function spielwoche($db)
         array(40501, 405, 'Lesung', null, 1, null, null, null, 0, 0), array(40601, 406, 'Lesung', null, 1, null, null, null, 0, 0),
         array(50201, 502, 'Lesung', null, 11, null, null, null, 0, 0), array(50301, 503, 'Lesung', null, 11, null, null, null, 0, 0),
         array(50601, 506, 'Lesung', null, 12, null, null, null, 0, 0), array(50701, 507, 'Lesung', null, 12, null, null, null, 0, 0),
-    ) as $x) { fixtureInsert($db, 'slot', $x); }
+    ) as $x) {
+    fixtureInsert($db, 'slot', $x);
+    }
 
     fixtureInsert($db, 'cover', array(401, 7, 8));
     fixtureInsert($db, 'frozen_role', array(401, 7));
@@ -183,8 +197,12 @@ try {
     $db = theaterDb();
     $angelegt = schreibe($db, function () use ($db, $reset, $wochen) {
         $version = (int) $db->query('PRAGMA user_version')->fetchColumn();
-        if ($version === 1 && !$reset) { return false; }
-        if ($version !== 0 && $version !== 1) { throw new RuntimeException('Unbekannter Datenbankstand.'); }
+        if ($version === 1 && !$reset) {
+        return false;
+        }
+        if ($version !== 0 && $version !== 1) {
+        throw new RuntimeException('Unbekannter Datenbankstand.');
+        }
         if ($version === 0 && $db->query("SELECT count(*) FROM sqlite_master WHERE type='table'")->fetchColumn()) {
             throw new RuntimeException('Die Datenbankdatei gehört zu einer anderen Anwendung.');
         }

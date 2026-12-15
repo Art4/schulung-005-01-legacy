@@ -40,7 +40,6 @@ return (new Config())
         'phpdoc_scalar' => true,
         'single_quote' => true,
         'whitespace_after_comma_in_array' => true,
-        'braces_position' => false, // Not yet: 9 files
         'array_syntax' => false, // Not yet: 10 files
         'statement_indentation' => false, // Not yet: 10 files
     ])

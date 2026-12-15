@@ -42,13 +42,17 @@ function raum($d, $i)
 function termin($d, $i)
 {
     $x = one($d, 'SELECT * FROM rehearsal WHERE id=?', array($i));
-    if (!$x) { throw new DispoFehler('Probe nicht gefunden.'); }
+    if (!$x) {
+    throw new DispoFehler('Probe nicht gefunden.');
+    }
     return $x;
 }
 
 function sprache($d, $x)
 {
-    if ($x['language'] != '') { return $x['language']; }
+    if ($x['language'] != '') {
+    return $x['language'];
+    }
     return one($d, 'SELECT language FROM production WHERE id=?', array($x['production']))['language'];
 }
 
@@ -78,7 +82,9 @@ function nummern($d, $r)
     );
     $lng = sprache($d, $r);
     while ($s = $sx->fetch()) {
-        if ($s['recorded']) { continue; }
+        if ($s['recorded']) {
+        continue;
+        }
         $ar = $s['troupe'] ? aufruf($d, $s) : array($s['role'] ? $s['cast'] : $s['person']);
         $a = $p[0];
         $b = $p[1];
@@ -90,7 +96,9 @@ function nummern($d, $r)
             }
         }
         foreach ($ar as $n) {
-            if (!$n) { continue; }
+            if (!$n) {
+            continue;
+            }
             $l[] = array($n, $a, $b, $s['costume'], $s['role'], $s['scene'], 'R');
             if ($s['role']) {
                 $k = $n . '/' . $s['role'];
@@ -107,10 +115,14 @@ function nummern($d, $r)
     }
 
     foreach ($m as $y) {
-        if ($y[2]) { $l[] = array($y[0], $y[1] - $y[2], $y[1], 0, null, '', 'M'); }
+        if ($y[2]) {
+        $l[] = array($y[0], $y[1] - $y[2], $y[1], 0, null, '', 'M');
+        }
     }
     $tech = array($r['cues'] ? $r['insp'] : null, ($r['stunt'] && $r['full_run']) ? $r['stunt_coord'] : null);
-    foreach (array_unique(array_filter($tech)) as $v) { $l[] = array($v, $p[0], $p[1], 0, null, '', 'R'); }
+    foreach (array_unique(array_filter($tech)) as $v) {
+    $l[] = array($v, $p[0], $p[1], 0, null, '', 'R');
+    }
     return $l;
 }
 
@@ -164,10 +176,14 @@ function pruef($d, $r, $ok = 0)
     $fix = $r['status'] == 'B';
     if ($fix) {
         if ($r['barefoot'] && $r['kind'] != 'L' && !$r0['floor_ok']) {
-            throw new DispoFehler('Die Bodenfreigabe für diese Probe fehlt.'); }
-        if ($r['cues'] && !$r['insp']) { throw new DispoFehler('Für die technischen Zeichen fehlt die Inspizienz.'); }
+            throw new DispoFehler('Die Bodenfreigabe für diese Probe fehlt.');
+        }
+        if ($r['cues'] && !$r['insp']) {
+        throw new DispoFehler('Für die technischen Zeichen fehlt die Inspizienz.');
+        }
         if ($r['stunt'] && $r['full_run'] && !$r['stunt_coord']) {
-            throw new DispoFehler('Für den vollständigen Durchlauf fehlt die Stuntkoordination.'); }
+            throw new DispoFehler('Für den vollständigen Durchlauf fehlt die Stuntkoordination.');
+        }
     }
     foreach ($xx as $i => $aa) {
         if ($fix && $aa[0] == 1 && !$r['approved'] && gmdate('N', $aa[1] * 60) == 1
@@ -194,7 +210,9 @@ function pruef($d, $r, $ok = 0)
             array($aa[0], $r['day'], $r['day']),
         ) as $aw) {
             $b = band($aw);
-            if (schnitt($aa[1], $aa[2], $b[0], $b[1])) { throw new DispoFehler(personName($d, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.'); }
+            if (schnitt($aa[1], $aa[2], $b[0], $b[1])) {
+            throw new DispoFehler(personName($d, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.');
+            }
         }
         if (one(
             $d,
@@ -222,10 +240,14 @@ function pruef($d, $r, $ok = 0)
                 && $r['setup'] != '' && $r['setup'] == $s['setup']) {
                 if ($p[0] >= $z[1]) {
                     $k = 0;
-                    if ($x != 30) { $x = 0; }
+                    if ($x != 30) {
+                    $x = 0;
+                    }
                 } elseif ($z[0] >= $p[1]) {
                     $h = 0;
-                    if ($y != 30) { $y = 0; }
+                    if ($y != 30) {
+                    $y = 0;
+                    }
                 }
             }
             if (schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
@@ -243,7 +265,9 @@ function pruef($d, $r, $ok = 0)
 
         foreach (nummern($d, $s) as $bb) {
             foreach ($xx as $aa) {
-                if ($aa[0] != $bb[0]) { continue; }
+                if ($aa[0] != $bb[0]) {
+                continue;
+                }
                 if ($aa[1] <= $bb[1]) {
                     $a = $aa;
                     $b = $bb;
@@ -265,10 +289,14 @@ function pruef($d, $r, $ok = 0)
                         array($dt, $dt),
                     ) as $fenster) {
                         $f = band($fenster);
-                        if (schnitt($a[2], $a[2] + 5, $f[0], $f[1])) { $n = 12; }
+                        if (schnitt($a[2], $a[2] + 5, $f[0], $f[1])) {
+                        $n = 12;
+                        }
                     }
                 }
-                if ($a[0] == 1 && $a[6] == 'R' && $t['kind'] == 'R') { $n = max($n, 30); }
+                if ($a[0] == 1 && $a[6] == 'R' && $t['kind'] == 'R') {
+                $n = max($n, 30);
+                }
                 if ($a[2] + $n > $b[1]) {
                     throw new DispoFehler(personName($d, $aa[0]) . ' kollidiert mit „' . $s['title'] . '“.');
                 }
@@ -283,8 +311,14 @@ function pausen($d, $day)
     $k = array();
     foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", array($day, $day)) as $r) {
         foreach (nummern($d, $r) as $o) {
-            if ($o[2] <= z($day) || $o[1] >= z($day) + 1440) { continue; }
-            if ($o[6] == 'R') { $k[$o[0]]['r'][$r['id']][] = array($o[1], $o[2]); } else { $k[$o[0]]['m'][] = array($o[1], $o[2]); }
+            if ($o[2] <= z($day) || $o[1] >= z($day) + 1440) {
+            continue;
+            }
+            if ($o[6] == 'R') {
+            $k[$o[0]]['r'][$r['id']][] = array($o[1], $o[2]);
+            } else {
+            $k[$o[0]]['m'][] = array($o[1], $o[2]);
+            }
         }
     }
     $rtn = array();
@@ -294,7 +328,9 @@ function pausen($d, $day)
             $d,
             "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
             array($i, $day, $day),
-        ) as $row) { $m[] = band($row); }
+        ) as $row) {
+        $m[] = band($row);
+        }
         sort($m);
         $p = array();
         foreach ($ds['r'] ?? array() as $bs) {

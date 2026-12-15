@@ -17,8 +17,20 @@ final class Request
         $this->form = $form;
     }
 
-    public function path(): string { return $this->path; }
-    public function method(): string { return $this->method; }
-    public function query(): array { return $this->query; }
-    public function form(): array { return $this->form; }
+    public function path(): string
+    {
+    return $this->path;
+    }
+    public function method(): string
+    {
+    return $this->method;
+    }
+    public function query(): array
+    {
+    return $this->query;
+    }
+    public function form(): array
+    {
+    return $this->form;
+    }
 }
