@@ -11,10 +11,16 @@
             "Theater\\": "src/Theater/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Theater\\Tests\\Unit\\": "tests/Unit/"
+        }
+    },
     "config": {
         "sort-packages": true
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpunit/phpunit": "^11.5"
     }
 }
