@@ -135,7 +135,7 @@ class DispositionController
             }
             q($d, 'INSERT INTO slot(rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (?,?,?,?,?,?,?,?,?)',
                 array($r['id'],trim(val($a,'scene')),$role,$person,$troupe,$x === '' ? null : (int) $x,
-                    $y === '' ? null :(int) $y,(int) isset($a['costume']),(int) isset($a['recorded'])));
+                    $y === '' ? null : (int) $y,(int) isset($a['costume']),(int) isset($a['recorded'])));
         } else {
             $s = one($d,'SELECT * FROM slot WHERE id=? AND rehearsal=?',array((int) val($a,'slot'),$r['id']));
             if (!$s) throw new DispoFehler('Bestellung nicht gefunden.');
