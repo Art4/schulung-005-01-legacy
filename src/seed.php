@@ -46,14 +46,14 @@ function spielwoche($db)
         [3, 'Studiobühne', 1, 0, 1, 1], [4, 'Probenhaus', 2, 0, 1, 0],
         [5, 'Lesesaal', 1, 0, 0, 0], [6, 'Fotostudio', 1, 0, 0, 0],
     ] as $x) {
-    fixtureInsert($db, 'room', $x);
+        fixtureInsert($db, 'room', $x);
     }
     foreach ([
         [1, 'Der Besuch', 'de'], [2, 'Im Geheimdienst der Nacht', 'de'],
         [3, 'Das Hotel am Meer', 'de'], [4, 'Zimmer mit Aussicht', 'de'],
         [5, 'Die Vermessung der Stadt', 'de'], [6, 'Die letzte Vorstellung', 'de'],
     ] as $x) {
-    fixtureInsert($db, 'production', $x);
+        fixtureInsert($db, 'production', $x);
     }
     foreach ([
         [1, 'Klaus Kinski', 1], [2, 'Jan Berg', 0], [3, 'Marek Wolf', 0],
@@ -62,7 +62,7 @@ function spielwoche($db)
         [10, 'Derya Blum', 0], [11, 'Theo König', 0], [12, 'Lina Hahn', 0],
         [13, 'Alex Jung', 0], [14, 'Eva Kraft', 0],
     ] as $x) {
-    fixtureInsert($db, 'person', $x);
+        fixtureInsert($db, 'person', $x);
     }
     foreach ([
         [1, 1, 'Der Besucher', '', 1, null], [2, 2, 'James Bond', 'B', 2, null],
@@ -70,17 +70,17 @@ function spielwoche($db)
         [5, 4, 'Mieterin', '', 6, null], [6, 4, 'Stimme aus dem Radio', '', 6, null],
         [7, 6, 'Der Souffleur', '', 8, 7],
     ] as $x) {
-    fixtureInsert($db, 'role', $x);
+        fixtureInsert($db, 'role', $x);
     }
     foreach ([
         [1, 1, 'de', 0], [2, 2, 'de', 0], [3, 3, 'de', 0],
         [4, 4, 'de', 5], [4, 4, 'en', 5], [4, 5, 'de', 45],
         [5, 6, 'de', 0], [6, 6, 'de', 0], [7, 8, 'de', 0], [7, 7, 'de', 0],
     ] as $x) {
-    fixtureInsert($db, 'qual', $x);
+        fixtureInsert($db, 'qual', $x);
     }
     foreach ([[1, 11], [1, 12], [1, 13]] as $x) {
-    fixtureInsert($db, 'member', $x);
+        fixtureInsert($db, 'member', $x);
     }
 
     fixtureInsert($db, 'prop', [1, 'Nudel für Motiv 17']);
@@ -147,7 +147,7 @@ function spielwoche($db)
         [50201, 502, 'Lesung', null, 11, null, null, null, 0, 0], [50301, 503, 'Lesung', null, 11, null, null, null, 0, 0],
         [50601, 506, 'Lesung', null, 12, null, null, null, 0, 0], [50701, 507, 'Lesung', null, 12, null, null, null, 0, 0],
     ] as $x) {
-    fixtureInsert($db, 'slot', $x);
+        fixtureInsert($db, 'slot', $x);
     }
 
     fixtureInsert($db, 'cover', [401, 7, 8]);
@@ -198,10 +198,10 @@ try {
     $angelegt = schreibe($db, function () use ($db, $reset, $wochen) {
         $version = (int) $db->query('PRAGMA user_version')->fetchColumn();
         if ($version === 1 && !$reset) {
-        return false;
+            return false;
         }
         if ($version !== 0 && $version !== 1) {
-        throw new RuntimeException('Unbekannter Datenbankstand.');
+            throw new RuntimeException('Unbekannter Datenbankstand.');
         }
         if ($version === 0 && $db->query("SELECT count(*) FROM sqlite_master WHERE type='table'")->fetchColumn()) {
             throw new RuntimeException('Die Datenbankdatei gehört zu einer anderen Anwendung.');

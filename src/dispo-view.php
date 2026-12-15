@@ -71,7 +71,7 @@
 <td><?= h($s['label']) ?>
 <?php if ($s['troupe']): ?>
 <br><small><?= h(implode(', ', array_map(function ($id) use ($d) {
-return personName($d, $id);
+    return personName($d, $id);
 }, aufruf($d, $s)))) ?></small>
 <?php endif; ?>
 </td>

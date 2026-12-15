@@ -19,18 +19,18 @@ final class Request
 
     public function path(): string
     {
-    return $this->path;
+        return $this->path;
     }
     public function method(): string
     {
-    return $this->method;
+        return $this->method;
     }
     public function query(): array
     {
-    return $this->query;
+        return $this->query;
     }
     public function form(): array
     {
-    return $this->form;
+        return $this->form;
     }
 }

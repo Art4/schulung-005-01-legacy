@@ -23,11 +23,11 @@ class MiniOrm
     {
         $row = one($this->db, 'SELECT * FROM role WHERE id=?', [$i]);
         if (!$row) {
-        throw new DispoFehler('Rolle nicht gefunden.');
+            throw new DispoFehler('Rolle nicht gefunden.');
         }
         $r = new Rolle();
         foreach ($row as $k => $v) {
-        $r->$k = $v;
+            $r->$k = $v;
         }
         return $r;
     }
@@ -85,7 +85,7 @@ class BesetzungController
                 );
             }
             if ($p['status'] != 'X') {
-            pruef($d, $p);
+                pruef($d, $p);
             }
             freigabe($d, $p, 'Einzelabdeckung geändert');
             return $p['id'];
@@ -94,13 +94,13 @@ class BesetzungController
         $bisher = $r->active;
         if ($op == 'uebernehmen') {
             if (!$r->alternate) {
-            throw new DispoFehler('Für diese Rolle gibt es keine Zweitbesetzung.');
+                throw new DispoFehler('Für diese Rolle gibt es keine Zweitbesetzung.');
             }
             $r->active = $r->alternate;
             $r->alternate = $bisher;
         } else {
             if ($r->active && !$r->alternate) {
-            $r->alternate = $r->active;
+                $r->alternate = $r->active;
             }
             $r->active = null;
         }

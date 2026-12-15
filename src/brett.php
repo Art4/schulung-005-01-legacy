@@ -20,13 +20,13 @@ if (!$published) { ?><p>Vorschau. Für diesen Tag wurde noch kein Plan ausgehän
     $alt = $rr['ab'] !== null;
     $state = $rr['status'] == 'X' ? 'Abgesagt' : statusText($rr['status']);
     if ($published && $rr['status'] == 'B' && !$alt) {
-    $state = 'Nachtrag · Neu';
+        $state = 'Nachtrag · Neu';
     }
     if ($alt && $rr['status'] != 'X' && ($rr['start'] != $rr['ab'] || $rr['end'] != $rr['bis'] || $rr['room'] != $rr['ort'] || $rr['day'] != $day)) {
-    $state = 'Nachtrag · Geändert';
+        $state = 'Nachtrag · Geändert';
     }
     if ($alt && $rr['status'] == 'X') {
-    $state = 'Nachtrag · Abgesagt';
+        $state = 'Nachtrag · Abgesagt';
     }
     ?>
 <tr><td>
@@ -34,7 +34,7 @@ if (!$published) { ?><p>Vorschau. Für diesen Tag wurde noch kein Plan ausgehän
 <del><?= h($rr['ab']) ?>–<?= h($rr['bis']) ?></del><br>
 <?php endif; ?>
 <?php if ($rr['status'] != 'X'): if ($rr['day'] != $day) {
-echo h($rr['day']) . ' ';
+    echo h($rr['day']) . ' ';
 } ?>
 <?= h($rr['start']) ?>–<?= h($rr['end']) ?>
 <?php endif; ?>
@@ -57,7 +57,7 @@ if ($rr['status'] != 'X') {
     $res = $x->execute();
     $ns = [];
     while ($n = $res->fetchArray(SQLITE3_NUM)) {
-    $ns[] = $n[0];
+        $ns[] = $n[0];
     }
     $res->finalize();
     echo h(implode(', ', $ns));

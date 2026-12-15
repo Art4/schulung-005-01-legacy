@@ -24,7 +24,7 @@ function dispatch(Request $request)
         return new Response('Methode nicht erlaubt.', 405, ['Allow' => in_array($path, ['/disposition', '/besetzung'], true) ? 'GET, POST' : 'GET']);
     }
     if ($path == '/') {
-    return Response::redirect('/brett');
+        return Response::redirect('/brett');
     }
 
     $day = kalender(val($request->query(), 'day'));
@@ -49,18 +49,18 @@ function dispatch(Request $request)
     session_save_path($sessions);
     session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
     if (!isset($_SESSION['token'])) {
-    $_SESSION['token'] = bin2hex(random_bytes(24));
+        $_SESSION['token'] = bin2hex(random_bytes(24));
     }
 
     $controller = $path == '/disposition' ? new DispositionController($d) : new BesetzungController($d);
     $show = $path == '/disposition' ? 'listeAction' : 'indexAction';
     if ($method == 'GET') {
-    return new Response($controller->$show($day, $id));
+        return new Response($controller->$show($day, $id));
     }
 
     $form = $request->form();
     if (!hash_equals($_SESSION['token'], val($form, 'token'))) {
-    return new Response('Formular erneut öffnen und absenden.', 403);
+        return new Response('Formular erneut öffnen und absenden.', 403);
     }
     $op = val($form, 'op');
     $actions = $path == '/disposition' ? [
@@ -69,7 +69,7 @@ function dispatch(Request $request)
         'aushang' => 'tagAction', 'zusatz' => 'tagAction', 'gast' => 'tagAction', 'mitglied' => 'tagAction',
     ] : ['abdeckung' => 'wechselAction', 'uebernehmen' => 'wechselAction', 'aufheben' => 'wechselAction'];
     if (!isset($actions[$op])) {
-    return new Response('Unbekannter Vorgang.', 400);
+        return new Response('Unbekannter Vorgang.', 400);
     }
     $action = $actions[$op];
     $returnDay = kalender(val($form, 'return_day'));
@@ -81,7 +81,7 @@ function dispatch(Request $request)
         return new Response($controller->$show($returnDay, (int) val($form, 'id'), $e->getMessage()), 422);
     }
     if ($path == '/disposition' && $id) {
-    $returnDay = termin($d, $id)['day'];
+        $returnDay = termin($d, $id)['day'];
     }
     return Response::redirect(linkTo($path, $returnDay, $id));
 }
@@ -92,7 +92,7 @@ try {
     dispatch($request)->send();
 } catch (Throwable $e) {
     while (ob_get_level() > $buffer) {
-    ob_end_clean();
+        ob_end_clean();
     }
     error_log((string) $e);
     (new Response('Die Anwendung konnte diese Anfrage nicht verarbeiten.', 500))->send();

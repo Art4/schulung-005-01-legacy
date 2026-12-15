@@ -6,10 +6,10 @@
 <p><?= h($probe['day'] . ' · ' . $probe['start'] . ' · ' . sprache($d, $probe)) ?></p>
 <?php foreach (q($d, 'SELECT DISTINCT r.id,r.name FROM slot s JOIN role r ON r.id=s.role WHERE s.rehearsal=? ORDER BY r.name', [$probe['id']]) as $x): ?>
 <?php
-$cs = q($d, 'SELECT DISTINCT p.id,p.name FROM qual q JOIN person p ON p.id=q.person WHERE q.role=? ORDER BY p.name', [$x['id']])->fetchAll();
-$cov = one($d, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [$probe['id'], $x['id']]);
-postTo('/besetzung', $day, $probe['id']);
-?>
+    $cs = q($d, 'SELECT DISTINCT p.id,p.name FROM qual q JOIN person p ON p.id=q.person WHERE q.role=? ORDER BY p.name', [$x['id']])->fetchAll();
+    $cov = one($d, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [$probe['id'], $x['id']]);
+    postTo('/besetzung', $day, $probe['id']);
+    ?>
 <input type="hidden" name="role" value="<?= h($x['id']) ?>">
 <label><?= h($x['name']) ?> <select name="person"><?php options($cs, $cov['person'] ?? null, 'Keine Einzelabdeckung'); ?></select></label>
 <button name="op" value="abdeckung">Einzelabdeckung speichern</button></form>

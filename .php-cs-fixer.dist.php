@@ -40,7 +40,6 @@ return (new Config())
         'phpdoc_scalar' => true,
         'single_quote' => true,
         'whitespace_after_comma_in_array' => true,
-        'statement_indentation' => false, // Not yet: 10 files
     ])
     ->setCacheFile('.php-cs-fixer.cache')
     ->setFinder(
