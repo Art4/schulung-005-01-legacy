@@ -14,6 +14,13 @@ There is no remote forge. Agents create feature branches themselves, land the wo
 
 Reviews are done by agents. Prefer **larger merge units** when rolling out tooling (e.g. several Rector PHP set levels, multiple CS Fixer rules, or a PHPStan level plus its empty baseline in one branch) as long as Docker checks stay green and the diff stays reviewable by an agent. Do not split purely for human-sized steps.
 
+## Continuous refactoring Driver
+
+When `/continuous-refactoring` (the Driver) runs on this repo, unless the call overrides it:
+
+- **Cadence:** none — no pause between rounds (`ohne Kadenz` / `no pause`).
+- **Merge:** `merge` — after a green agent review, merge locally into the default branch yourself; do not leave merges for a human.
+
 ## Refactoring constraints
 
 - **No external BC promise.** Recorded as `none` in `docs/agents/issue-tracker.md`. Do not set up Roave Backward Compatibility Check, `art4/rector-bc-library`, or similar API/SemVer BC tooling.
