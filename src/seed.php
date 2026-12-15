@@ -74,45 +74,45 @@ function spielwoche($db)
     fixtureInsert($db, 'prop', array(1, 'Nudel für Motiv 17'));
     fixtureInsert($db, 'admission', array('2026-11-19','18:15','19:00'));
 
-    fixtureRehearsal($db, array(101,'Besuch bei der Regie',1,'2026-11-16','09:00','09:40',2,'B','R'), array('approved'=>1));
+    fixtureRehearsal($db, array(101,'Besuch bei der Regie',1,'2026-11-16','09:00','09:40',2,'B','R'), array('approved' => 1));
     fixtureRehearsal($db, array(102,'Lesung mit Gast',1,'2026-11-16','09:45','10:15',5,'V','L'));
     fixtureRehearsal($db, array(110,'Vermessung, zweiter Teil',5,'2026-11-16','13:00','14:30',2,'B','R'));
     fixtureRehearsal($db, array(111,'Ensemble, erste Stellprobe',5,'2026-11-16','15:00','16:00',3,'B','R'));
-    fixtureRehearsal($db, array(112,'Raumfassung',5,'2026-11-16','16:20','17:00',3,'V','T'), array('setup'=>'Studioversion'));
-    fixtureRehearsal($db, array(113,'Ensemble, Anschluss',5,'2026-11-16','18:00','19:00',3,'V','T'), array('setup'=>'Große Fassung','cues'=>1));
+    fixtureRehearsal($db, array(112,'Raumfassung',5,'2026-11-16','16:20','17:00',3,'V','T'), array('setup' => 'Studioversion'));
+    fixtureRehearsal($db, array(113,'Ensemble, Anschluss',5,'2026-11-16','18:00','19:00',3,'V','T'), array('setup' => 'Große Fassung','cues' => 1));
     fixtureRehearsal($db, array(114,'Vermessung, Lesung',5,'2026-11-16','13:00','13:45',5,'V','L'));
 
-    fixtureRehearsal($db, array(201,'Zimmer, zweites Bild',4,'2026-11-17','10:00','11:00',2,'V','R'), array('barefoot'=>1));
-    fixtureRehearsal($db, array(202,'Geheimdienst, Treppenszene',2,'2026-11-17','11:00','12:00',1,'V','T'), array('stunt'=>1,'full_run'=>1,'setup'=>'Treppe'));
+    fixtureRehearsal($db, array(201,'Zimmer, zweites Bild',4,'2026-11-17','10:00','11:00',2,'V','R'), array('barefoot' => 1));
+    fixtureRehearsal($db, array(202,'Geheimdienst, Treppenszene',2,'2026-11-17','11:00','12:00',1,'V','T'), array('stunt' => 1,'full_run' => 1,'setup' => 'Treppe'));
     fixtureRehearsal($db, array(203,'Hotel, szenischer Durchlauf',3,'2026-11-17','14:00','15:00',4,'B','R'));
     fixtureRehearsal($db, array(204,'Lesesaal vormittags',6,'2026-11-17','10:00','10:45',5,'V','L'));
     fixtureRehearsal($db, array(205,'Lesesaal, interne Probe',5,'2026-11-17','10:15','10:40',5,'V','L'));
     fixtureRehearsal($db, array(206,'Vorbereitung im Probenhaus',3,'2026-11-17','13:05','13:45',4,'B','L'));
     fixtureRehearsal($db, array(207,'Einrichtung Treppe',2,'2026-11-17','11:30','12:15',3,'B','R'));
 
-    fixtureRehearsal($db, array(301,'Hotel, Gastspielfassung',3,'2026-11-18','10:00','11:00',4,'B','L'), array('language'=>'en'));
-    fixtureRehearsal($db, array(302,'Zimmer, Pressebild',4,'2026-11-18','11:00','12:00',6,'B','F'), array('photo_original'=>1));
-    fixtureRehearsal($db, array(303,'Zimmer, zweites Pressebild',4,'2026-11-18','11:30','12:15',3,'V','F'), array('photo_original'=>1));
+    fixtureRehearsal($db, array(301,'Hotel, Gastspielfassung',3,'2026-11-18','10:00','11:00',4,'B','L'), array('language' => 'en'));
+    fixtureRehearsal($db, array(302,'Zimmer, Pressebild',4,'2026-11-18','11:00','12:00',6,'B','F'), array('photo_original' => 1));
+    fixtureRehearsal($db, array(303,'Zimmer, zweites Pressebild',4,'2026-11-18','11:30','12:15',3,'V','F'), array('photo_original' => 1));
     fixtureRehearsal($db, array(304,'Zimmer, Radioeinspielung',4,'2026-11-18','15:00','16:00',2,'V','R'));
     fixtureRehearsal($db, array(305,'Geheimdienst, Stellprobe',2,'2026-11-18','09:00','09:45',1,'V','R'));
-    fixtureRehearsal($db, array(306,'Zimmer, Stellprobe',4,'2026-11-18','11:35','12:05',5,'V','R'), array('photo_original'=>1));
+    fixtureRehearsal($db, array(306,'Zimmer, Stellprobe',4,'2026-11-18','11:35','12:05',5,'V','R'), array('photo_original' => 1));
 
-    fixtureRehearsal($db, array(401,'Letzte Vorstellung, erster Durchlauf',6,'2026-11-19','10:00','11:00',2,'X','R'), array('previous_status'=>'B'));
+    fixtureRehearsal($db, array(401,'Letzte Vorstellung, erster Durchlauf',6,'2026-11-19','10:00','11:00',2,'X','R'), array('previous_status' => 'B'));
     fixtureRehearsal($db, array(402,'Letzte Vorstellung, Vorsprechen',6,'2026-11-19','10:20','11:00',4,'B','L'));
     fixtureRehearsal($db, array(403,'Lesung auf der Hauptbühne',5,'2026-11-19','17:35','18:14',1,'B','L'));
     fixtureRehearsal($db, array(404,'Lesung auf der Probebühne',5,'2026-11-19','18:20','18:45',2,'V','L'));
     fixtureRehearsal($db, array(405,'Letzte Vorstellung, Besprechung',6,'2026-11-19','15:00','15:45',2,'B','L'));
     fixtureRehearsal($db, array(406,'Leseprobe mit Gast',1,'2026-11-19','15:15','16:00',5,'V','L'));
 
-    fixtureRehearsal($db, array(501,'Zimmer, Nachtprobe',4,'2026-11-20','23:35','00:30',3,'B','T'), array('setup'=>'Wohnung','fog'=>1));
+    fixtureRehearsal($db, array(501,'Zimmer, Nachtprobe',4,'2026-11-20','23:35','00:30',3,'B','T'), array('setup' => 'Wohnung','fog' => 1));
     fixtureRehearsal($db, array(502,'Vermessung, Vormittag',5,'2026-11-20','10:00','11:00',2,'B','L'));
     fixtureRehearsal($db, array(503,'Vermessung, Mittag',5,'2026-11-20','11:45','12:45',2,'B','L'));
-    fixtureRehearsal($db, array(504,'Hotel, Aufbau',3,'2026-11-20','15:00','16:00',3,'B','T'), array('setup'=>'Studioversion'));
-    fixtureRehearsal($db, array(505,'Hotel, Anschluss',3,'2026-11-20','16:00','17:00',3,'V','T'), array('setup'=>'Studioversion'));
+    fixtureRehearsal($db, array(504,'Hotel, Aufbau',3,'2026-11-20','15:00','16:00',3,'B','T'), array('setup' => 'Studioversion'));
+    fixtureRehearsal($db, array(505,'Hotel, Anschluss',3,'2026-11-20','16:00','17:00',3,'V','T'), array('setup' => 'Studioversion'));
     fixtureRehearsal($db, array(506,'Hotel, Besprechung',3,'2026-11-20','13:30','14:00',4,'B','L'));
     fixtureRehearsal($db, array(507,'Hotel, Lesung',3,'2026-11-20','14:12','14:35',5,'V','L'));
 
-    fixtureRehearsal($db, array(601,'Zimmer, Frühschicht',4,'2026-11-21','00:45','01:40',3,'V','T'), array('setup'=>'Wohnung'));
+    fixtureRehearsal($db, array(601,'Zimmer, Frühschicht',4,'2026-11-21','00:45','01:40',3,'V','T'), array('setup' => 'Wohnung'));
     fixtureRehearsal($db, array(602,'Zimmer, Lesefassung',4,'2026-11-21','01:00','01:35',3,'V','L'));
 
     foreach (array(
@@ -162,7 +162,7 @@ function spielbetrieb($db, $wochen)
                     $status = (($w + $tag + $i + $folge) % 7 == 0) ? 'V' : 'B';
                     fixtureRehearsal($db,array($id,$betiteln[$prod] . ' · ' . $nummern[($tag + $folge + $i) % 6],
                         $prod + 1,$day,$zeit[0],$zeit[1],$i + 1,$status,$art),
-                        $art == 'T' ? array('setup'=>'Bühnenfassung','fog'=>(int) ($i == 2 && $tag == 4)) : array());
+                        $art == 'T' ? array('setup' => 'Bühnenfassung','fog' => (int) ($i == 2 && $tag == 4)) : array());
                     $p = ($i * 2 + $w + $tag) % 12;
                     fixtureInsert($db,'slot',array(100000 + $id * 2,$id,'Erster Durchlauf',null,$personen[$p],null,0,45,0,0));
                     fixtureInsert($db,'slot',array(100001 + $id * 2,$id,'Zweiter Durchlauf',null,$personen[($p + 1) % 12],null,30,70,0,0));

@@ -19,7 +19,7 @@ if (!$published) { ?><p>Vorschau. Für diesen Tag wurde noch kein Plan ausgehän
 <?php while ($rr = $set->fetchArray(SQLITE3_ASSOC)) {
     $alt = $rr['ab'] !== null;
     $state = $rr['status'] == 'X' ? 'Abgesagt' : statusText($rr['status']);
-    if ($published && $rr['status']=='B' && !$alt) $state = 'Nachtrag · Neu';
+    if ($published && $rr['status'] == 'B' && !$alt) $state = 'Nachtrag · Neu';
     if ($alt && $rr['status'] != 'X' && ($rr['start'] != $rr['ab'] || $rr['end'] != $rr['bis'] || $rr['room'] != $rr['ort'] || $rr['day'] != $day)) $state = 'Nachtrag · Geändert';
     if ($alt && $rr['status'] == 'X') $state = 'Nachtrag · Abgesagt';
     ?>

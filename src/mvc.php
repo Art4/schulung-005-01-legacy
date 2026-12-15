@@ -61,13 +61,13 @@ class DispositionController
 
         $s = $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
         if ($op == 'wieder') $s = $old['previous_status'] ?: 'V';
-        $r = array('title'=>$title, 'production'=>$prod,'day'=>$day,'start'=>$start,'end'=>$end,'room'=>$room,'status'=>$s,
-            'kind'=>$kind,'setup'=>trim(val($a,'setup')), 'fog'=>(int) isset($a['fog']), 'language'=>$lang,
-            'order_fixed'=>(int) isset($a['order_fixed']),'cues'=>(int) isset($a['cues']),
-            'insp'=>$this->wahl('person',val($a,'insp')), 'barefoot'=>(int) isset($a['barefoot']),
-            'stunt'=>(int) isset($a['stunt']), 'full_run'=>(int) ($kind != 'L' && isset($a['full_run'])),
-            'stunt_coord'=>$this->wahl('person',val($a,'stunt_coord')),
-            'photo_original'=>$this->wahl('prop',val($a,'photo_original')), 'approved'=>(int) isset($a['approved']));
+        $r = array('title' => $title, 'production' => $prod,'day' => $day,'start' => $start,'end' => $end,'room' => $room,'status' => $s,
+            'kind' => $kind,'setup' => trim(val($a,'setup')), 'fog' => (int) isset($a['fog']), 'language' => $lang,
+            'order_fixed' => (int) isset($a['order_fixed']),'cues' => (int) isset($a['cues']),
+            'insp' => $this->wahl('person',val($a,'insp')), 'barefoot' => (int) isset($a['barefoot']),
+            'stunt' => (int) isset($a['stunt']), 'full_run' => (int) ($kind != 'L' && isset($a['full_run'])),
+            'stunt_coord' => $this->wahl('person',val($a,'stunt_coord')),
+            'photo_original' => $this->wahl('prop',val($a,'photo_original')), 'approved' => (int) isset($a['approved']));
         if ($old) {
             $set = array();
             foreach (array_keys($r) as $k) $set[] = $k . '=?';
@@ -198,7 +198,7 @@ class DispositionController
             zeitraum($day,$start,$end);
             $art = val($a,'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
             if (!$p) throw new DispoFehler('Eine Person für die Bestellung wählen.');
-            $fenster = band(array('day'=>$day,'start'=>$start,'end'=>$end));
+            $fenster = band(array('day' => $day,'start' => $start,'end' => $end));
             if (one($d,'SELECT 1 FROM guest_hold WHERE person=? AND release IS NULL AND a<? AND b>?',
                 array($p,$fenster[1],$fenster[0]))) {
                 throw new DispoFehler('Die Absage für diese Person ist noch offen.');

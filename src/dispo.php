@@ -201,7 +201,7 @@ function pruef($d, $r, $ok = 0)
                     if ($y != 30) $y = 0;
                 }
             }
-            if (schnitt($z[0]-$h, $z[1]+$x, $p[0]-$k, $p[1]+$y)) {
+            if (schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
                 if ($fix && $s['status'] == 'V' && $ok) {
                     $w[] = $s;
                     continue;
@@ -235,7 +235,7 @@ function pruef($d, $r, $ok = 0)
                     foreach (q($d, "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
                         array($dt, $dt)) as $fenster) {
                         $f = band($fenster);
-                        if (schnitt($a[2],$a[2]+5,$f[0],$f[1])) $n = 12;
+                        if (schnitt($a[2],$a[2] + 5,$f[0],$f[1])) $n = 12;
                     }
                 }
                 if ($a[0] == 1 && $a[6] == 'R' && $t['kind'] == 'R') $n = max($n, 30);
@@ -270,7 +270,7 @@ function pausen($d, $day)
         }
         sort($p);
         for ($u = 1; $u < count($p); $u++) {
-            $a = $p[$u-1][1];
+            $a = $p[$u - 1][1];
             $b = $p[$u][0];
             $size = 0;
             foreach ($m as $t) {
@@ -279,7 +279,7 @@ function pausen($d, $day)
                     $a = max($a,$t[1]);
                 }
             }
-            if (max($size,$b-$a) < 30) {
+            if (max($size,$b - $a) < 30) {
                 $rtn[] = personName($d, $i) . ' hat vor ' . gmdate('H:i', $b * 60) . ' keine durchgehende Pause von 30 Minuten.';
             }
         }
