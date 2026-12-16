@@ -1,6 +1,6 @@
 # Introduce Test Coverage: Strict Metadata
 
-Status: claimed
+Status: done
 Blocked by: 25
 
 Search words: Test Coverage: Strict Metadata, PHPUnit
@@ -19,3 +19,7 @@ Batched with tickets 25 and 27 on branch `refactor/25-27-coverage-metadata`. See
 
 <!-- continuous-refactoring:comment -->
 Prepared for Driver review with ticket 25. See ticket 25 for checks and merge instructions.
+
+### Merged
+
+Branch `refactor/25-27-coverage-metadata` merged into `main` (local ff-only).

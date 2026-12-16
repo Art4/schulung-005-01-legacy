@@ -1,6 +1,6 @@
 # Introduce Test Coverage: Metadata Required
 
-Status: claimed
+Status: done
 Blocked by: 20
 
 Search words: Test Coverage: Metadata Required, PHPUnit
@@ -37,3 +37,7 @@ Delivers tickets 25 (coverage metadata required), 26 (strict metadata), 27 (cove
 - rector process --dry-run — OK
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/25-27-coverage-metadata`; set `Status: done` on tickets 25–27 and note the merge here.
+
+### Merged
+
+Branch `refactor/25-27-coverage-metadata` merged into `main` (local ff-only).
