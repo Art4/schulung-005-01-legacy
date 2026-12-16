@@ -1,6 +1,6 @@
 # Migrate HTTP controllers into Theater\ PSR-4
 
-Status: ready-for-agent
+Status: done
 
 Blocked by:
 
@@ -57,3 +57,7 @@ Branch `refactor/76-psr4-migrate-controllers` delivers ticket 76: migrate HTTP c
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/76-psr4-migrate-controllers`. Then mark ticket `Status: done`. Leave `refactor/77-move-templates` unmerged until after this lands.
 
+
+### Merged
+
+Branch `refactor/76-psr4-migrate-controllers` merged into `main` (local ff-only).
