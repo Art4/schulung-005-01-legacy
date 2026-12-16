@@ -13,7 +13,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Theater\\Tests\\Unit\\": "tests/Unit/"
+            "Theater\\Tests\\Unit\\": "tests/Unit/",
+            "Theater\\Tests\\Integration\\": "tests/Integration/"
         }
     },
     "config": {
