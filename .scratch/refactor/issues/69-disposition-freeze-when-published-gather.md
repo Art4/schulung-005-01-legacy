@@ -1,6 +1,6 @@
 # Gather freeze-when-published behind DispositionFreeze
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: identical “confirmed Probe + day already has Aushang → festschreiben” checks in `src/RehearsalScheduler.php` (`beiAushangEinfrieren`, from line 207) and `src/RehearsalCall.php` (`apply`, from line 27). Ticket 49 gathered `gefroren` / `festschreiben` into `DispositionFreeze`; the policy that decides *when* to freeze after a write still lives in both callers.
@@ -44,3 +44,7 @@ Change: `DispositionFreeze::beiAushangFestschreiben`; Scheduler `terminJournal` 
 Checks (Docker): phpunit OK (68 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK.
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/69-71-freeze-journal-abdeckung`, then set tickets 69–71 `Status: done`.
+
+### Merged
+
+Branch `refactor/69-71-freeze-journal-abdeckung` merged into `main` (local ff-only).
