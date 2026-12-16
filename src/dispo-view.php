@@ -16,7 +16,7 @@
 </tbody></table></div>
 <?php if (!$rows): ?><p>Für dieses Datum gibt es keine Proben.</p><?php endif; ?>
 <?php if ($row): ?><a href="<?= h(linkTo('/disposition', $day)) ?>#termin">Neue Probe ansetzen</a><?php endif; ?>
-<?php if (!one($d, 'SELECT 1 FROM publication WHERE day=?', [$day])): ?>
+<?php if (!$published): ?>
 <?php postTo('/disposition', $day); ?><input type="hidden" name="day" value="<?= h($day) ?>">
 <button name="op" value="aushang">Tagesplan aushängen</button></form>
 <?php else: ?><p>Der Tagesplan hängt aus. <a href="<?= h(linkTo('/brett', $day)) ?>">Aushang ansehen</a></p><?php endif; ?>
@@ -69,10 +69,8 @@
 <?php foreach ($slots as $s): ?>
 <tr>
 <td><?= h($s['label']) ?>
-<?php if ($s['troupe']): ?>
-<br><small><?= h(implode(', ', array_map(function ($id) use ($d) {
-    return personName($d, $id);
-}, aufruf($d, $s)))) ?></small>
+<?php if ($s['troupe'] && $s['member_names']): ?>
+<br><small><?= h(implode(', ', $s['member_names'])) ?></small>
 <?php endif; ?>
 </td>
 <td><?= h($s['scene']) ?></td>

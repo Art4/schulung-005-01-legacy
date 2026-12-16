@@ -138,16 +138,39 @@ final class DayBoard
 
     private function aushang(PDO $db, string $day): void
     {
+        $this->assertKeinAushang($db, $day);
+        $this->publicationEinfuegen($db, $day);
+        $this->bestaetigteProbenVeroeffentlichen($db, $day);
+    }
+
+    private function assertKeinAushang(PDO $db, string $day): void
+    {
         if (one($db, 'SELECT 1 FROM publication WHERE day=?', [$day])) {
             throw new DispoFehler('Für diesen Tag hängt bereits ein Plan aus.');
         }
+    }
+
+    private function publicationEinfuegen(PDO $db, string $day): void
+    {
         q($db, 'INSERT INTO publication VALUES (?)', [$day]);
+    }
+
+    private function bestaetigteProbenVeroeffentlichen(PDO $db, string $day): void
+    {
         $freeze = new DispositionFreeze();
         foreach (q($db, "SELECT * FROM rehearsal WHERE day=? AND status='B'", [$day]) as $r) {
-            q($db, 'INSERT INTO published VALUES (?,?,?,?,?,?)', [$day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']]);
-            $freeze->festschreiben($db, (int) $r['id']);
-            freigabe($db, $r, 'Im Tagesplan veröffentlicht');
+            $this->probeImTagesplanFesthalten($db, $day, $r, $freeze);
         }
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function probeImTagesplanFesthalten(PDO $db, string $day, array $r, DispositionFreeze $freeze): void
+    {
+        q($db, 'INSERT INTO published VALUES (?,?,?,?,?,?)', [$day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']]);
+        $freeze->festschreiben($db, (int) $r['id']);
+        freigabe($db, $r, 'Im Tagesplan veröffentlicht');
     }
 
     private function wahl(PDO $db, string $table, mixed $val): ?int

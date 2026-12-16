@@ -3,7 +3,7 @@
 <?php if ($probe): ?>
 <section>
 <h2><?= h($probe['title']) ?></h2>
-<p><?= h($probe['day'] . ' · ' . $probe['start'] . ' · ' . sprache($d, $probe)) ?></p>
+<p><?= h($probe['day'] . ' · ' . $probe['start'] . ' · ' . $probeLanguage) ?></p>
 <?php foreach ($abdeckungen as $x): ?>
 <?php postTo('/besetzung', $day, $probe['id']); ?>
 <input type="hidden" name="role" value="<?= h($x['id']) ?>">

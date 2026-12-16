@@ -13,7 +13,8 @@ final class BesetzungList
      *     probe: array<string, mixed>|null,
      *     roles: list<array<string, mixed>>,
      *     abdeckungen: list<array{id: mixed, name: mixed, candidates: list<array<string, mixed>>, cover: mixed}>,
-     *     dayProbes: list<array<string, mixed>>
+     *     dayProbes: list<array<string, mixed>>,
+     *     probeLanguage: mixed
      * }
      */
     public function load(PDO $d, string $day, int $id): array
@@ -27,6 +28,7 @@ final class BesetzungList
             'roles' => $roles,
             'abdeckungen' => $probe ? $this->abdeckungenFuerProbe($d, $probe) : [],
             'dayProbes' => $this->probenMitRollenbestellung($d, $day),
+            'probeLanguage' => $probe ? sprache($d, $probe) : null,
         ];
     }
 

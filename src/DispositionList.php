@@ -21,7 +21,8 @@ final class DispositionList
      *     holds: list<array<string, mixed>>,
      *     warn: list<string>,
      *     auxiliaries: list<array<string, mixed>>,
-     *     ensemble: list<string>
+     *     ensemble: list<string>,
+     *     published: bool
      * }
      */
     public function load(PDO $d, string $day, int $id): array
@@ -32,12 +33,7 @@ final class DispositionList
         $rooms = q($d, 'SELECT id,name FROM room ORDER BY id')->fetchAll();
         $prod = q($d, 'SELECT id,name FROM production ORDER BY id')->fetchAll();
         $props = q($d, 'SELECT id,name FROM prop ORDER BY id')->fetchAll();
-        $slots = $row ? q(
-            $d,
-            "SELECT s.*, coalesce(r.name,p.name,'Ensemble ' || s.troupe) AS label FROM slot s
-            LEFT JOIN role r ON r.id=s.role LEFT JOIN person p ON p.id=s.person WHERE s.rehearsal=? ORDER BY s.id",
-            [$row['id']],
-        )->fetchAll() : [];
+        $slots = $row ? $this->slotsMitMemberNames($d, $row) : [];
         $roles = $row ? q($d, 'SELECT id,name FROM role WHERE production=?', [$row['production']])->fetchAll() : [];
         $holds = q($d, 'SELECT DISTINCT g.rehearsal,g.person,p.name,r.title FROM guest_hold g JOIN person p ON p.id=g.person
             JOIN rehearsal r ON r.id=g.rehearsal WHERE r.day=? AND release IS NULL', [$day])->fetchAll();
@@ -65,6 +61,32 @@ final class DispositionList
             'warn' => $warn,
             'auxiliaries' => $auxiliaries,
             'ensemble' => $ensemble,
+            'published' => (bool) one($d, 'SELECT 1 FROM publication WHERE day=?', [$day]),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function slotsMitMemberNames(PDO $d, array $row): array
+    {
+        $slots = q(
+            $d,
+            "SELECT s.*, coalesce(r.name,p.name,'Ensemble ' || s.troupe) AS label FROM slot s
+            LEFT JOIN role r ON r.id=s.role LEFT JOIN person p ON p.id=s.person WHERE s.rehearsal=? ORDER BY s.id",
+            [$row['id']],
+        )->fetchAll();
+        foreach ($slots as &$s) {
+            $s['member_names'] = $s['troupe']
+                ? array_map(static function ($id) use ($d) {
+                    return personName($d, $id);
+                }, aufruf($d, $s))
+                : [];
+        }
+        unset($s);
+
+        return $slots;
     }
 }

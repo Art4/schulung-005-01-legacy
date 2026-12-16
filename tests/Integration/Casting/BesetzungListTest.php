@@ -59,6 +59,7 @@ final class BesetzungListTest extends TestCase
         $data = (new BesetzungList())->load($this->db, '2026-11-16', 0);
 
         self::assertNull($data['probe']);
+        self::assertNull($data['probeLanguage']);
         self::assertSame([], $data['abdeckungen']);
         self::assertSame([], $data['dayProbes']);
         self::assertCount(1, $data['roles']);
@@ -85,6 +86,6 @@ final class BesetzungListTest extends TestCase
         self::assertCount(2, $data['abdeckungen'][0]['candidates']);
         self::assertCount(1, $data['dayProbes']);
         self::assertSame('Besetzungs-Probe', $data['dayProbes'][0]['title']);
-        self::assertSame(sprache($this->db, $data['probe']), 'de');
+        self::assertSame('de', $data['probeLanguage']);
     }
 }
