@@ -29,8 +29,7 @@ final class RehearsalSchedulerTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
-        require_once dirname(__DIR__, 3) . '/src/DispositionList.php';
-        require_once dirname(__DIR__, 3) . '/src/mvc.php';
+                require_once dirname(__DIR__, 3) . '/src/mvc.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         self::assertNotFalse($this->dbPath);

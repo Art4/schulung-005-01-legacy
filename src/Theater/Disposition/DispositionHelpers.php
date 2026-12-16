@@ -2,12 +2,21 @@
 
 declare(strict_types=1);
 
+namespace Theater\Disposition;
+
+use PDO;
+use PDOStatement;
 use Theater\DispoFehler;
 
 /**
  * Person-slot expansion helpers formerly procedural in dispo.php.
  * Time-window primitives live in {@see DispositionSupport}.
  * Pause warnings live in {@see DispositionPausen}. Transitional beside {@see RehearsalGuard}.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ShortMethodName")
+ * @SuppressWarnings("PHPMD.CyclomaticComplexity")
+ * @SuppressWarnings("PHPMD.NPathComplexity")
  */
 final class DispositionHelpers
 {
@@ -19,14 +28,20 @@ final class DispositionHelpers
     public function aufruf(PDO $d, array $s): array
     {
         if (one($d, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$s['rehearsal']])) {
-            return q($d, 'SELECT person FROM called WHERE slot=?', [$s['id']])->fetchAll(PDO::FETCH_COLUMN);
+            /** @var list<int|string> $called */
+            $called = q($d, 'SELECT person FROM called WHERE slot=?', [$s['id']])->fetchAll(PDO::FETCH_COLUMN);
+
+            return $called;
         }
 
-        return q(
+        /** @var list<int|string> $members */
+        $members = q(
             $d,
             'SELECT person FROM member WHERE troupe=? AND person NOT IN (SELECT person FROM exclusion WHERE slot=?)',
             [$s['troupe'], $s['id']],
         )->fetchAll(PDO::FETCH_COLUMN);
+
+        return $members;
     }
 
     /**
@@ -56,7 +71,8 @@ final class DispositionHelpers
         $m = [];
         $sx = $this->slotsMitCast($d, $r);
         $lng = sprache($d, $r);
-        while ($s = $sx->fetch()) {
+        while (($s = $sx->fetch()) !== false) {
+            /** @var array<string, mixed> $s */
             if ($s['recorded']) {
                 continue;
             }
@@ -88,7 +104,14 @@ final class DispositionHelpers
      */
     private function slotPersonen(PDO $d, array $s): array
     {
-        return $s['troupe'] ? $this->aufruf($d, $s) : [$s['role'] ? $s['cast'] : $s['person']];
+        if ($s['troupe']) {
+            return $this->aufruf($d, $s);
+        }
+
+        /** @var int|string|null $person */
+        $person = $s['role'] ? $s['cast'] : $s['person'];
+
+        return [$person];
     }
 
     /**
@@ -103,8 +126,12 @@ final class DispositionHelpers
         $a = $p[0];
         $b = $p[1];
         if ($r['order_fixed'] && $s['a'] !== null && $s['b'] !== null) {
-            $a += $s['a'];
-            $b = $p[0] + $s['b'];
+            /** @var int|float|string $slotA */
+            $slotA = $s['a'];
+            /** @var int|float|string $slotB */
+            $slotB = $s['b'];
+            $a += (int) $slotA;
+            $b = $p[0] + (int) $slotB;
             if ($a < $p[0] || $a >= $b || $b > $p[1]) {
                 throw new DispoFehler('Ein Bestellfenster liegt außerhalb der Probe.');
             }
@@ -135,14 +162,18 @@ final class DispositionHelpers
             }
             $l[] = [$n, $a, $b, $s['costume'], $s['role'], $s['scene'], 'R'];
             if ($s['role']) {
-                $k = $n . '/' . $s['role'];
+                /** @var int|string|float $role */
+                $role = $s['role'];
+                $k = $n . '/' . $role;
                 if (!isset($m[$k]) || $a < $m[$k][1]) {
                     $v = one(
                         $d,
                         'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
-                        [$s['role'], $n, $lng],
+                        [$role, $n, $lng],
                     );
-                    $m[$k] = [$n, $a, $v ? $v['mask'] : 0];
+                    /** @var int|float|string $mask */
+                    $mask = $v['mask'] ?? 0;
+                    $m[$k] = [$n, $a, (int) $mask];
                 }
             }
         }
@@ -174,8 +205,15 @@ final class DispositionHelpers
      */
     private function technikAnhaengen(array $r, array $p, array $l): array
     {
+        /** @var list<int|string|null> $tech */
         $tech = [$r['cues'] ? $r['insp'] : null, ($r['stunt'] && $r['full_run']) ? $r['stunt_coord'] : null];
-        foreach (array_unique(array_filter($tech)) as $v) {
+        $filtered = [];
+        foreach ($tech as $candidate) {
+            if (is_int($candidate) || is_string($candidate)) {
+                $filtered[] = $candidate;
+            }
+        }
+        foreach (array_unique($filtered) as $v) {
             $l[] = [$v, $p[0], $p[1], 0, null, '', 'R'];
         }
 

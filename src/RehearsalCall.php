@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\Disposition\DispositionFreeze;
+use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
 
 /**

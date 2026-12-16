@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
+use Theater\Disposition\DispositionPersonConstraints;
+use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
 
 require_once __DIR__ . '/RehearsalClash.php';
-require_once __DIR__ . '/DispositionPersonConstraints.php';
 
 /**
  * Proben-Prüflogik formerly inline in {@see pruef()}.

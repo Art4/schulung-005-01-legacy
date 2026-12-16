@@ -6,8 +6,8 @@ namespace Theater\Tests\Integration\Disposition;
 
 use Theater\DispoFehler;
 use CastChange;
-use DispositionLifecycle;
-use DispositionList;
+use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionList;
 use MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -33,8 +33,7 @@ final class Tickets72to74PinTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
         require_once dirname(__DIR__, 3) . '/src/CastRoleOrm.php';
         require_once dirname(__DIR__, 3) . '/src/CastChange.php';
-        require_once dirname(__DIR__, 3) . '/src/DispositionList.php';
-
+        
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/src/schema.sql');

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
 
 require_once __DIR__ . '/CastRoleOrm.php';

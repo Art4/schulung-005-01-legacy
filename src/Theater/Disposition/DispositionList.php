@@ -2,9 +2,16 @@
 
 declare(strict_types=1);
 
+namespace Theater\Disposition;
+
+use PDO;
+
 /**
  * Disposition list view model formerly inline in {@see DispositionController::listeAction()}.
  * Transitional beside {@see DayBoard} until the disposition edge sits under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveMethodLength")
  */
 final class DispositionList
 {
@@ -27,22 +34,31 @@ final class DispositionList
      */
     public function load(PDO $d, string $day, int $id): array
     {
+        /** @var list<array<string, mixed>> $rows */
         $rows = q($d, 'SELECT r.*,x.name AS room_name FROM rehearsal r JOIN room x ON x.id=r.room WHERE r.day=? ORDER BY r.start,r.id', [$day])->fetchAll();
         $row = $id ? one($d, 'SELECT * FROM rehearsal WHERE id=?', [$id]) : null;
+        /** @var list<array<string, mixed>> $people */
         $people = q($d, 'SELECT id,name FROM person ORDER BY name')->fetchAll();
+        /** @var list<array<string, mixed>> $rooms */
         $rooms = q($d, 'SELECT id,name FROM room ORDER BY id')->fetchAll();
+        /** @var list<array<string, mixed>> $prod */
         $prod = q($d, 'SELECT id,name FROM production ORDER BY id')->fetchAll();
+        /** @var list<array<string, mixed>> $props */
         $props = q($d, 'SELECT id,name FROM prop ORDER BY id')->fetchAll();
         $slots = $row ? $this->slotsMitMemberNames($d, $row) : [];
+        /** @var list<array<string, mixed>> $roles */
         $roles = $row ? q($d, 'SELECT id,name FROM role WHERE production=?', [$row['production']])->fetchAll() : [];
+        /** @var list<array<string, mixed>> $holds */
         $holds = q($d, 'SELECT DISTINCT g.rehearsal,g.person,p.name,r.title FROM guest_hold g JOIN person p ON p.id=g.person
             JOIN rehearsal r ON r.id=g.rehearsal WHERE r.day=? AND release IS NULL', [$day])->fetchAll();
         $warn = pausen($d, $day);
+        /** @var list<array<string, mixed>> $auxiliaries */
         $auxiliaries = q(
             $d,
             'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start',
             [$day],
         )->fetchAll();
+        /** @var list<string> $ensemble */
         $ensemble = q(
             $d,
             'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name',
@@ -72,6 +88,7 @@ final class DispositionList
      */
     private function slotsMitMemberNames(PDO $d, array $row): array
     {
+        /** @var list<array<string, mixed>> $slots */
         $slots = q(
             $d,
             "SELECT s.*, coalesce(r.name,p.name,'Ensemble ' || s.troupe) AS label FROM slot s

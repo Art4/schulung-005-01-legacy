@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+namespace Theater\Disposition;
+
+use PDO;
+
 /**
  * Ensemble freeze formerly duplicated on {@see RehearsalScheduler} and {@see RehearsalCall}.
  * Freeze-when-published policy (`beiAushangFestschreiben`) gathered from those callers.
  * Transitional module beside {@see DispositionLifecycle}.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
  */
 final class DispositionFreeze
 {
@@ -19,6 +25,7 @@ final class DispositionFreeze
         if ($this->gefroren($db, $id)) {
             return;
         }
+        /** @var list<array<string, mixed>> $slots */
         $slots = q($db, 'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', [$id])->fetchAll();
         foreach ($slots as $s) {
             foreach (aufruf($db, $s) as $p) {
@@ -38,7 +45,9 @@ final class DispositionFreeze
     public function beiAushangFestschreiben(PDO $db, array $r): void
     {
         if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
-            $this->festschreiben($db, (int) $r['id']);
+            /** @var int|string|float $id */
+            $id = $r['id'];
+            $this->festschreiben($db, (int) $id);
         }
     }
 }

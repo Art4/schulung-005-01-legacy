@@ -2,9 +2,16 @@
 
 declare(strict_types=1);
 
+namespace Theater\Disposition;
+
+use PDO;
+
 /**
  * Day pause warnings formerly on {@see DispositionHelpers}.
  * Transitional module beside Helpers until the disposition edge is fully under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.CountInLoopExpression")
  */
 final class DispositionPausen
 {
@@ -19,21 +26,27 @@ final class DispositionPausen
     }
 
     /**
-     * @return array<int|string, array{r?: array<int, list<array{0: int|float, 1: int|float}>>, m?: list<array{0: int|float, 1: int|float}>}>
+     * @return array<int|string, array{r?: array<int|string, list<array{0: int|float, 1: int|float}>>, m?: list<array{0: int|float, 1: int|float}>}>
      */
     private function pausenFensterSammeln(PDO $d, string $day): array
     {
         $k = [];
-        foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", [$day, $day]) as $r) {
+        /** @var list<array<string, mixed>> $rehearsals */
+        $rehearsals = q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", [$day, $day])->fetchAll();
+        foreach ($rehearsals as $r) {
             foreach (nummern($d, $r) as $o) {
                 if ($o[2] <= z($day) || $o[1] >= z($day) + 1440) {
                     continue;
                 }
+                /** @var int|string $person */
+                $person = $o[0];
+                /** @var int|string $rehearsalId */
+                $rehearsalId = $r['id'];
                 if ($o[6] == 'R') {
-                    $k[$o[0]]['r'][$r['id']][] = [$o[1], $o[2]];
-                } else {
-                    $k[$o[0]]['m'][] = [$o[1], $o[2]];
+                    $k[$person]['r'][$rehearsalId][] = [$o[1], $o[2]];
+                    continue;
                 }
+                $k[$person]['m'][] = [$o[1], $o[2]];
             }
         }
 
@@ -41,7 +54,7 @@ final class DispositionPausen
     }
 
     /**
-     * @param array<int|string, array{r?: array<int, list<array{0: int|float, 1: int|float}>>, m?: list<array{0: int|float, 1: int|float}>}> $k
+     * @param array<int|string, array{r?: array<int|string, list<array{0: int|float, 1: int|float}>>, m?: list<array{0: int|float, 1: int|float}>}> $k
      *
      * @return list<string>
      */
@@ -50,20 +63,27 @@ final class DispositionPausen
         $rtn = [];
         foreach ($k as $i => $ds) {
             $m = $ds['m'] ?? [];
-            foreach (q(
+            /** @var list<array<string, mixed>> $auxRows */
+            $auxRows = q(
                 $d,
                 "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
                 [$i, $day, $day],
-            ) as $row) {
+            )->fetchAll();
+            foreach ($auxRows as $row) {
                 $m[] = band($row);
             }
             sort($m);
             $p = [];
             foreach ($ds['r'] ?? [] as $bs) {
-                $p[] = [min(array_column($bs, 0)), max(array_column($bs, 1))];
+                $starts = array_column($bs, 0);
+                $ends = array_column($bs, 1);
+                /** @var non-empty-list<int|float> $starts */
+                /** @var non-empty-list<int|float> $ends */
+                $p[] = [min($starts), max($ends)];
             }
             sort($p);
-            for ($u = 1; $u < count($p); $u++) {
+            $blockCount = count($p);
+            for ($u = 1; $u < $blockCount; $u++) {
                 $a = $p[$u - 1][1];
                 $b = $p[$u][0];
                 $size = 0;
@@ -74,7 +94,9 @@ final class DispositionPausen
                     }
                 }
                 if (max($size, $b - $a) < 30) {
-                    $rtn[] = personName($d, $i) . ' hat vor ' . gmdate('H:i', $b * 60) . ' keine durchgehende Pause von 30 Minuten.';
+                    /** @var string|int|float $name */
+                    $name = personName($d, $i);
+                    $rtn[] = (string) $name . ' hat vor ' . gmdate('H:i', (int) ($b * 60)) . ' keine durchgehende Pause von 30 Minuten.';
                 }
             }
         }

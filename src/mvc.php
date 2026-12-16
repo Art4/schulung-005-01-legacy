@@ -1,5 +1,8 @@
 <?php
 
+use Theater\Disposition\DispositionList;
+use Theater\Disposition\DispositionWahl;
+
 class DispositionController
 {
     public $d;

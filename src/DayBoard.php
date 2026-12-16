@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use Theater\Disposition\DispositionFreeze;
+use Theater\Disposition\DispositionPersonConstraints;
+use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
-
-require_once __DIR__ . '/DispositionPersonConstraints.php';
 
 /**
  * Day-level Disposition ops formerly inline in {@see DispositionController::tagAction()}.

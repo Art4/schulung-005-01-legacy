@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
-use DispositionFreeze;
+use Theater\Disposition\DispositionFreeze;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -22,8 +22,7 @@ final class DispositionFreezeTest extends TestCase
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/DispositionFreeze.php';
-
+        
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/src/schema.sql');

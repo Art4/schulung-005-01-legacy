@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+namespace Theater\Disposition;
+
+use PDO;
+
 /**
  * Gast-Absage / Auxiliary / Probe–Zusatz overlap formerly on {@see RehearsalGuard} and {@see DayBoard}.
  * Transitional beside those modules until the disposition edge sits under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
  */
 final class DispositionPersonConstraints
 {
@@ -13,11 +19,13 @@ final class DispositionPersonConstraints
      */
     public function overlappingAuxiliary(PDO $db, int $person, string $day, int $from, int $to): ?array
     {
-        foreach (q(
+        /** @var list<array<string, mixed>> $rows */
+        $rows = q(
             $db,
             "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
             [$person, $day, $day],
-        ) as $aw) {
+        )->fetchAll();
+        foreach ($rows as $aw) {
             $b = band($aw);
             if (schnitt($from, $to, $b[0], $b[1])) {
                 return $aw;
@@ -54,14 +62,19 @@ final class DispositionPersonConstraints
      */
     public function overlappingProbeTitle(PDO $db, string $day, int $person, int $from, int $to): ?string
     {
-        foreach (q(
+        /** @var list<array<string, mixed>> $rows */
+        $rows = q(
             $db,
             "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
             [$day, $day],
-        ) as $r) {
+        )->fetchAll();
+        foreach ($rows as $r) {
             foreach (nummern($db, $r) as $x) {
                 if ($x[0] == $person && schnitt($x[1], $x[2], $from, $to)) {
-                    return (string) $r['title'];
+                    /** @var string|int|float $title */
+                    $title = $r['title'];
+
+                    return (string) $title;
                 }
             }
         }

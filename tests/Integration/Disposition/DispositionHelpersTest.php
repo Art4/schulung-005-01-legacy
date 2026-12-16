@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
-use DispositionHelpers;
+use Theater\Disposition\DispositionHelpers;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -192,5 +192,19 @@ final class DispositionHelpersTest extends TestCase
         self::assertNotNull($rehearsal);
 
         self::assertSame([], (new DispositionHelpers())->nummern($this->db, $rehearsal));
+    }
+
+    public function testNummernExpandsTroupeSlotViaAufruf(): void
+    {
+        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,costume,recorded) VALUES (1,?,1,0,0)', ['1']);
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+
+        self::assertCount(1, $slots);
+        self::assertSame(2, (int) $slots[0][0]);
+        self::assertSame('R', $slots[0][6]);
     }
 }

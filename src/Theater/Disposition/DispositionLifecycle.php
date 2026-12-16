@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+namespace Theater\Disposition;
+
+use PDO;
+
 /**
  * Absage and journal Freigabe formerly procedural in dispo.php.
  * Transitional module beside {@see DispositionHelpers} until the disposition edge is fully under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
  */
 final class DispositionLifecycle
 {
