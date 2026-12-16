@@ -44,3 +44,29 @@ Decisions
 
 Branch
 `refactor/85-rector-reapply-integration`
+
+### Prepared branch (UNMERGED)
+
+<!-- continuous-refactoring:comment -->
+
+Prepared for Driver review (local, unmerged; no forge).
+
+Branch `refactor/85-rector-reapply-integration` at `fd44531b692660a5bf6cc8a8b139125755bc9dfc`.
+
+Holds:
+- `rector.php` paths: `src/Theater`, `tests/Unit`, `tests/Integration`
+- Rector re-apply of PHP 8.5 / dead-code / code-quality / PHPUnit / type-coverage sets (multi-pass until dry-run clean)
+- `withTypeCoverageLevel(10)` — levels 2–10 needed no further code changes on this tree; dry-run stayed clean (native Rector path; no `art4/rector-bc-library`)
+- php-cs-fixer follow-up on five files Rector left off style
+
+**Checks (Docker):**
+- `rector process --dry-run` — OK (no remaining changes)
+- phpunit — OK (197 tests)
+- phpstan analyse — OK
+- php-cs-fixer check — zero fixable
+- phpmd analyze src/Theater — OK
+- Theater coverage floor — Lines 100% (1059/1059), `.coverage-floor` = 100
+
+Browser URLs and observable behaviour unchanged. Thin entry/views left out of Rector paths on purpose.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/85-rector-reapply-integration`; set Status done on ticket 85 and note merge here.
