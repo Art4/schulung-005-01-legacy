@@ -86,6 +86,24 @@ final class CastChangeTest extends TestCase
         $cover = one($this->db, 'SELECT * FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
         self::assertNotNull($cover);
         self::assertSame(4, (int) $cover['person']);
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        self::assertSame('Einzelabdeckung geändert', $note['note']);
+    }
+
+    public function testAbdeckungWithEmptyPersonClearsCover(): void
+    {
+        q($this->db, 'INSERT INTO cover(rehearsal,role,person) VALUES (1,1,4)');
+
+        $id = (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'abdeckung',
+            'role' => '1',
+            'id' => '1',
+            'person' => '',
+            'day' => '2026-11-16',
+        ]);
+
+        self::assertSame(1, $id);
+        self::assertNull(one($this->db, 'SELECT * FROM cover WHERE rehearsal=? AND role=?', [1, 1]));
     }
 
     public function testBondAndVampireCannotBothBeActive(): void

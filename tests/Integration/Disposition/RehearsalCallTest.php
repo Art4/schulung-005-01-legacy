@@ -170,4 +170,37 @@ final class RehearsalCallTest extends TestCase
         $row = one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [12, 3]);
         self::assertNull($row);
     }
+
+    public function testBestellungOnPublishedDayFreezesConfirmedProbe(): void
+    {
+        q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
+        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (13,1,?,1,0)', ['Chor']);
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'aufnahme',
+            'id' => '1',
+            'slot' => '13',
+        ]);
+
+        self::assertNotNull(one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
+        $called = q($this->db, 'SELECT person FROM called WHERE slot=?', [13])->fetchAll(PDO::FETCH_COLUMN);
+        self::assertSame([2], array_map('intval', $called));
+    }
+
+    public function testBestellungWithoutPublicationDoesNotFreeze(): void
+    {
+        q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
+        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (14,1,?,1,0)', ['Chor']);
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'aufnahme',
+            'id' => '1',
+            'slot' => '14',
+        ]);
+
+        self::assertNull(one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
+    }
 }

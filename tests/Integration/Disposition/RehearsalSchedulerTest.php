@@ -83,6 +83,71 @@ final class RehearsalSchedulerTest extends TestCase
         self::assertNotNull($row);
         self::assertSame('B', $row['status']);
         self::assertSame('Leseprobe', $row['title']);
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [$id]);
+        self::assertSame('Probe angesetzt und bestätigt', $note['note']);
+    }
+
+    public function testSpeichernNotesTerminChangeWhenDayOrRoomMoves(): void
+    {
+        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (2,?,?,?,?,?)', [
+            'Probe 2', 1, 0, 1, 0,
+        ]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
+            ['Alt', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+
+        (new RehearsalScheduler())->apply($this->db, [
+            'op' => 'speichern',
+            'id' => '1',
+            'title' => 'Alt',
+            'day' => '2026-11-17',
+            'start' => '10:00',
+            'end' => '11:00',
+            'room' => '2',
+            'production' => '1',
+            'kind' => 'L',
+            'language' => '',
+            'setup' => '',
+            'insp' => '',
+            'stunt_coord' => '',
+            'photo_original' => '',
+        ]);
+
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        self::assertStringStartsWith('Termin geändert:', $note['note']);
+        self::assertStringContainsString('Probe 1', $note['note']);
+        self::assertStringContainsString('Probe 2', $note['note']);
+    }
+
+    public function testWiederAnsetzenNotesJournal(): void
+    {
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,previous_status,kind) VALUES (1,?,?,?,?,?,?,'X','V','L')",
+            ['Wieder', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+
+        (new RehearsalScheduler())->apply($this->db, [
+            'op' => 'wieder',
+            'id' => '1',
+            'title' => 'Wieder',
+            'day' => '2026-11-16',
+            'start' => '10:00',
+            'end' => '11:00',
+            'room' => '1',
+            'production' => '1',
+            'kind' => 'L',
+            'language' => '',
+            'setup' => '',
+            'insp' => '',
+            'stunt_coord' => '',
+            'photo_original' => '',
+        ]);
+
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        self::assertSame('Probe wieder angesetzt', $note['note']);
     }
 
     public function testEmptyTitleIsRejected(): void
