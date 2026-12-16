@@ -189,8 +189,9 @@ final class RehearsalScheduler
 
             return;
         }
-        if ($this->terminZeitOderRaumGeaendert($old, $r)) {
-            $this->terminAenderungJournal($db, $r, $old);
+        [$alt, $neu] = $this->terminFensterTexte($old, $r);
+        if ($alt != $neu || $old['room'] != $r['room']) {
+            $this->terminAenderungJournal($db, $r, $old, $alt, $neu);
 
             return;
         }
@@ -217,23 +218,23 @@ final class RehearsalScheduler
     /**
      * @param array<string, mixed> $old
      * @param array<string, mixed> $r
+     *
+     * @return array{0: string, 1: string}
      */
-    private function terminZeitOderRaumGeaendert(array $old, array $r): bool
+    private function terminFensterTexte(array $old, array $r): array
     {
-        $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
-        $neu = $r['day'] . ' ' . $r['start'] . '–' . $r['end'];
-
-        return $alt != $neu || $old['room'] != $r['room'];
+        return [
+            $old['day'] . ' ' . $old['start'] . '–' . $old['end'],
+            $r['day'] . ' ' . $r['start'] . '–' . $r['end'],
+        ];
     }
 
     /**
      * @param array<string, mixed> $r
      * @param array<string, mixed> $old
      */
-    private function terminAenderungJournal(PDO $db, array $r, array $old): void
+    private function terminAenderungJournal(PDO $db, array $r, array $old, string $alt, string $neu): void
     {
-        $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
-        $neu = $r['day'] . ' ' . $r['start'] . '–' . $r['end'];
         freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . raum($db, $old['room'])['name']
             . ' → ' . $neu . ' / ' . raum($db, $r['room'])['name']);
     }
