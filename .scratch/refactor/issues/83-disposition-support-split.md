@@ -41,7 +41,7 @@ Prepared branch for merge (no remote forge). UNMERGED — leave for Driver.
 
 Branch `refactor/83-disposition-support-split` delivers ticket 83.
 
-Tip: `b6dd60368c64b22ecfabf61febb23a31382c5908`
+Tip: `42d65b2fbd5e2b334714d94babeffef7c6fb8b14`
 
 Pin: existing `DispositionSupportTest` / `DispositionLifecyclePinTest` green on pre-split tree; then `DispositionKalenderTest` and `DispositionLookupsTest` characterization before callers moved.
 
