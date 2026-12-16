@@ -10,7 +10,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use RehearsalScheduler;
+use Theater\Rehearsal\RehearsalScheduler;
 
 #[Medium]
 #[CoversClass(RehearsalScheduler::class)]
@@ -27,8 +27,6 @@ final class RehearsalSchedulerTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
                 require_once dirname(__DIR__, 3) . '/src/mvc.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');

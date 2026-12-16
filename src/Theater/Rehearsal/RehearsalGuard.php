@@ -2,17 +2,20 @@
 
 declare(strict_types=1);
 
+namespace Theater\Rehearsal;
+
+use PDO;
 use Theater\Disposition\DispositionPersonConstraints;
 use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
-
-require_once __DIR__ . '/RehearsalClash.php';
 
 /**
  * Proben-Prüflogik formerly inline in {@see pruef()}.
  * Room / Übergang checks live in {@see RehearsalClash}.
  * Gast-Absage / Auxiliary overlap live in {@see DispositionPersonConstraints}.
  * Transitional beside {@see RaumplanService}.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
  */
 final class RehearsalGuard
 {
@@ -24,7 +27,10 @@ final class RehearsalGuard
     public function assertAllowed(PDO $db, array $rehearsal, int $overrideVormerkungen = 0): array
     {
         $z = band($rehearsal);
-        $r0 = raum($db, $rehearsal['room']);
+        /** @var int|string $roomId */
+        $roomId = $rehearsal['room'];
+        /** @var array<string, mixed> $r0 */
+        $r0 = raum($db, $roomId);
         $xx = nummern($db, $rehearsal);
         $confirmed = $rehearsal['status'] == 'B';
         $this->assertBestaetigung($rehearsal, $r0, $confirmed);
@@ -63,7 +69,7 @@ final class RehearsalGuard
 
     /**
      * @param array<string, mixed> $rehearsal
-     * @param list<array<int, mixed>> $xx
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $xx
      */
     private function assertPersonen(PDO $db, array $rehearsal, array $xx, bool $confirmed): void
     {
@@ -78,11 +84,13 @@ final class RehearsalGuard
 
     /**
      * @param array<string, mixed> $rehearsal
-     * @param array<int, mixed> $aa
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $aa
      */
     private function assertKlausKinskiFreigabe(array $rehearsal, array $aa, bool $confirmed): void
     {
-        if ($confirmed && $aa[0] == 1 && !$rehearsal['approved'] && gmdate('N', $aa[1] * 60) == 1
+        /** @var int $minuteStamp */
+        $minuteStamp = $aa[1] * 60;
+        if ($confirmed && $aa[0] == 1 && !$rehearsal['approved'] && gmdate('N', $minuteStamp) == 1
             && $aa[1] % 1440 < 660) {
             throw new DispoFehler('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
         }
@@ -90,14 +98,18 @@ final class RehearsalGuard
 
     /**
      * @param array<string, mixed> $rehearsal
-     * @param array<int, mixed> $aa
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $aa
      */
     private function assertRollenSprachfreigabe(PDO $db, array $rehearsal, array $aa, bool $confirmed): void
     {
+        /** @var int|string $person */
+        $person = $aa[0];
+        /** @var int|string $role */
+        $role = $aa[4];
         if ($confirmed && $aa[4] && !(new DispositionSupport())->hatSprachfreigabe(
             $db,
-            $aa[0],
-            $aa[4],
+            $person,
+            $role,
             sprache($db, $rehearsal),
         )) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
@@ -105,8 +117,8 @@ final class RehearsalGuard
     }
 
     /**
-     * @param list<array<int, mixed>> $xx
-     * @param array<int, mixed> $aa
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $xx
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $aa
      */
     private function assertKeineDoppelEinsaetze(PDO $db, array $xx, int $i, array $aa): void
     {
@@ -114,43 +126,65 @@ final class RehearsalGuard
             $bb = $xx[$j];
             if ($aa[0] == $bb[0] && schnitt($aa[1], $aa[2], $bb[1], $bb[2])
                 && (($aa[4] && $bb[4] && $aa[4] != $bb[4]) || $aa[6] != $bb[6])) {
-                throw new DispoFehler(personName($db, $aa[0]) . ' hat zwei gleichzeitige Einsätze in dieser Probe.');
+                /** @var int|string $person */
+                $person = $aa[0];
+                /** @var string $personLabel */
+                $personLabel = personName($db, $person);
+                throw new DispoFehler($personLabel . ' hat zwei gleichzeitige Einsätze in dieser Probe.');
             }
         }
     }
 
     /**
      * @param array<string, mixed> $rehearsal
-     * @param array<int, mixed> $aa
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $aa
      */
     private function assertKeineAuxiliaryKollision(PDO $db, array $rehearsal, array $aa): void
     {
+        /** @var int|string|float $personId */
+        $personId = $aa[0];
+        /** @var string|int|float $day */
+        $day = $rehearsal['day'];
         $aw = (new DispositionPersonConstraints())->overlappingAuxiliary(
             $db,
-            (int) $aa[0],
-            (string) $rehearsal['day'],
+            (int) $personId,
+            (string) $day,
             (int) $aa[1],
             (int) $aa[2],
         );
         if ($aw !== null) {
-            throw new DispoFehler(personName($db, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.');
+            /** @var int|string $person */
+            $person = $aa[0];
+            /** @var string $personLabel */
+            $personLabel = personName($db, $person);
+            /** @var string|int|float $kind */
+            $kind = $aw['kind'];
+            throw new DispoFehler($personLabel . ' ist in ' . $kind . ' bestellt.');
         }
     }
 
     /**
      * @param array<string, mixed> $rehearsal
-     * @param array<int, mixed> $aa
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $aa
      */
     private function assertKeineOffeneGastAbsage(PDO $db, array $rehearsal, array $aa): void
     {
+        /** @var int|string|float $personId */
+        $personId = $aa[0];
+        /** @var int|string|float $rehearsalId */
+        $rehearsalId = $rehearsal['id'];
         if ((new DispositionPersonConstraints())->hasOpenGastAbsage(
             $db,
-            (int) $aa[0],
+            (int) $personId,
             (int) $aa[1],
             (int) $aa[2],
-            (int) $rehearsal['id'],
+            (int) $rehearsalId,
         )) {
-            throw new DispoFehler('Beim Gast ' . personName($db, $aa[0]) . ' ist eine Absage noch offen.');
+            /** @var int|string $person */
+            $person = $aa[0];
+            /** @var string $personLabel */
+            $personLabel = personName($db, $person);
+            throw new DispoFehler('Beim Gast ' . $personLabel . ' ist eine Absage noch offen.');
         }
     }
 }

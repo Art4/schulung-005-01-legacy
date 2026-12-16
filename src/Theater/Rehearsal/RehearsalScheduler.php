@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+namespace Theater\Rehearsal;
+
+use PDO;
 use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
@@ -9,6 +12,10 @@ use Theater\DispoFehler;
 /**
  * Termin lifecycle formerly inline in {@see DispositionController::terminAction()}.
  * Transitional module beside {@see RehearsalGuard} until the disposition edge is fully under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
+ * @SuppressWarnings("PHPMD.TooManyPublicMethods")
  */
 final class RehearsalScheduler
 {
@@ -17,7 +24,10 @@ final class RehearsalScheduler
      */
     public function apply(PDO $db, array $form): int
     {
-        $id = (int) val($form, 'id');
+        /** @var int|float|string $idRaw */
+        $idRaw = val($form, 'id');
+        $id = (int) $idRaw;
+        /** @var string $op */
         $op = val($form, 'op');
         if ($op == 'absagen') {
             return $this->absagen($db, $id);
@@ -67,14 +77,25 @@ final class RehearsalScheduler
      */
     private function terminFelderPruefen(PDO $db, array $form, ?array $old): array
     {
+        /** @var string $day */
         $day = val($form, 'day');
+        /** @var string $start */
         $start = val($form, 'start');
+        /** @var string $end */
         $end = val($form, 'end');
         zeitraum($day, $start, $end);
-        $room = (int) val($form, 'room');
-        $prod = $old ? $old['production'] : (int) val($form, 'production');
-        $title = trim(val($form, 'title'));
+        /** @var int|float|string $roomRaw */
+        $roomRaw = val($form, 'room');
+        $room = (int) $roomRaw;
+        /** @var int|string|float $prodRaw */
+        $prodRaw = $old ? $old['production'] : val($form, 'production');
+        $prod = (int) $prodRaw;
+        /** @var string $titleRaw */
+        $titleRaw = val($form, 'title');
+        $title = trim($titleRaw);
+        /** @var string $kind */
         $kind = val($form, 'kind');
+        /** @var string $lang */
         $lang = val($form, 'language');
         if ($title == '' || strlen($title) > 160 || !in_array($kind, ['L', 'R', 'T', 'F'], true)
             || !in_array($lang, ['', 'de', 'en'], true) || !raum($db, $room)
@@ -105,11 +126,14 @@ final class RehearsalScheduler
     {
         $s = $this->terminStatusWaehlen($op, $old);
         $kind = $felder['kind'];
+        /** @var string $setupRaw */
+        $setupRaw = val($form, 'setup');
+        $setup = trim($setupRaw);
 
         return [
             'title' => $felder['title'], 'production' => $felder['production'], 'day' => $felder['day'],
             'start' => $felder['start'], 'end' => $felder['end'], 'room' => $felder['room'], 'status' => $s,
-            'kind' => $kind, 'setup' => trim(val($form, 'setup')), 'fog' => (int) isset($form['fog']),
+            'kind' => $kind, 'setup' => $setup, 'fog' => (int) isset($form['fog']),
             'language' => $felder['language'],
             'order_fixed' => (int) isset($form['order_fixed']), 'cues' => (int) isset($form['cues']),
             'insp' => $this->wahl($db, 'person', val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
@@ -125,7 +149,11 @@ final class RehearsalScheduler
     private function terminStatusWaehlen(string $op, ?array $old): string
     {
         if ($op == 'wieder') {
-            return $old['previous_status'] ?: 'V';
+            /** @var array<string, mixed> $old */
+            /** @var string|null $previous */
+            $previous = $old['previous_status'];
+
+            return $previous ?: 'V';
         }
 
         return $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
@@ -172,8 +200,12 @@ final class RehearsalScheduler
     private function vormerkungenFreigeben(PDO $db, array $form, array $r): void
     {
         foreach (pruef($db, $r, isset($form['override'])) as $x) {
-            raus($db, $x, 'Vormerkung wegen „' . $r['title'] . '“ freigegeben');
-            freigabe($db, $r, 'Vorrang vor „' . $x['title'] . '“ bestätigt');
+            /** @var string|int|float $rTitle */
+            $rTitle = $r['title'];
+            /** @var string|int|float $xTitle */
+            $xTitle = $x['title'];
+            raus($db, $x, 'Vormerkung wegen „' . $rTitle . '“ freigegeben');
+            freigabe($db, $r, 'Vorrang vor „' . $xTitle . '“ bestätigt');
         }
     }
 
@@ -227,9 +259,22 @@ final class RehearsalScheduler
      */
     private function terminFensterTexte(array $old, array $r): array
     {
+        /** @var string|int|float $oldDay */
+        $oldDay = $old['day'];
+        /** @var string|int|float $oldStart */
+        $oldStart = $old['start'];
+        /** @var string|int|float $oldEnd */
+        $oldEnd = $old['end'];
+        /** @var string|int|float $day */
+        $day = $r['day'];
+        /** @var string|int|float $start */
+        $start = $r['start'];
+        /** @var string|int|float $end */
+        $end = $r['end'];
+
         return [
-            $old['day'] . ' ' . $old['start'] . '–' . $old['end'],
-            $r['day'] . ' ' . $r['start'] . '–' . $r['end'],
+            $oldDay . ' ' . $oldStart . '–' . $oldEnd,
+            $day . ' ' . $start . '–' . $end,
         ];
     }
 
@@ -239,8 +284,20 @@ final class RehearsalScheduler
      */
     private function terminAenderungJournal(PDO $db, array $r, array $old, string $alt, string $neu): void
     {
-        freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . raum($db, $old['room'])['name']
-            . ' → ' . $neu . ' / ' . raum($db, $r['room'])['name']);
+        /** @var int|string $oldRoom */
+        $oldRoom = $old['room'];
+        /** @var int|string $newRoom */
+        $newRoom = $r['room'];
+        /** @var array<string, mixed> $oldRaum */
+        $oldRaum = raum($db, $oldRoom);
+        /** @var array<string, mixed> $newRaum */
+        $newRaum = raum($db, $newRoom);
+        /** @var string|int|float $oldName */
+        $oldName = $oldRaum['name'];
+        /** @var string|int|float $newName */
+        $newName = $newRaum['name'];
+        freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . $oldName
+            . ' → ' . $neu . ' / ' . $newName);
     }
 
     /**

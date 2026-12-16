@@ -30,7 +30,6 @@ final class Tickets72to74PinTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
         require_once dirname(__DIR__, 3) . '/src/CastRoleOrm.php';
         require_once dirname(__DIR__, 3) . '/src/CastChange.php';
         

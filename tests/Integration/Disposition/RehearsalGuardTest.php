@@ -9,7 +9,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use RehearsalGuard;
+use Theater\Rehearsal\RehearsalGuard;
 
 #[Medium]
 #[CoversClass(RehearsalGuard::class)]
@@ -23,8 +23,6 @@ final class RehearsalGuardTest extends TestCase
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalClash.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         self::assertNotFalse($this->dbPath);

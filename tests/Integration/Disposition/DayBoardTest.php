@@ -30,9 +30,6 @@ final class DayBoardTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
-        require_once dirname(__DIR__, 3) . '/src/RehearsalCall.php';
         require_once dirname(__DIR__, 3) . '/src/DayBoard.php';
                 require_once dirname(__DIR__, 3) . '/src/mvc.php';
 

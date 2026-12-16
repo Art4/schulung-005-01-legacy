@@ -4,6 +4,7 @@ use Theater\Disposition\DispositionHelpers;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionPausen;
 use Theater\Disposition\DispositionSupport;
+use Theater\Rehearsal\RehearsalGuard;
 
 /**
  * @param mixed $u

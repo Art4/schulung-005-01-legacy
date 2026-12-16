@@ -2,6 +2,8 @@
 
 use Theater\Disposition\DispositionList;
 use Theater\Disposition\DispositionWahl;
+use Theater\Rehearsal\RehearsalCall;
+use Theater\Rehearsal\RehearsalScheduler;
 
 class DispositionController
 {

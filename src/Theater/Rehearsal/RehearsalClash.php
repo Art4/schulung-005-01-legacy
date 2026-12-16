@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
-use Theater\DispoFehler;
+namespace Theater\Rehearsal;
 
-require_once __DIR__ . '/RehearsalTransition.php';
+use PDO;
+use Theater\DispoFehler;
 
 /**
  * Room clash / Requisite formerly private on {@see RehearsalGuard}.
  * Personenübergänge live in {@see RehearsalTransition}.
  * Transitional module beside {@see RehearsalGuard} until the disposition edge is fully under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 final class RehearsalClash
 {
@@ -17,7 +21,7 @@ final class RehearsalClash
      * @param array<string, mixed> $rehearsal
      * @param array<string, mixed> $r0
      * @param array{0: int, 1: int} $z
-     * @param list<array<int, mixed>> $xx
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $xx
      *
      * @return list<array<string, mixed>>
      */
@@ -37,7 +41,8 @@ final class RehearsalClash
             WHERE t.id<>? AND t.status<>'X' AND t.day BETWEEN date(?,'-2 day') AND date(?,'+2 day')",
             [$rehearsal['id'], $rehearsal['day'], $rehearsal['day']],
         );
-        while ($s = $rs->fetch()) {
+        while (($s = $rs->fetch()) !== false) {
+            /** @var array<string, mixed> $s */
             $p = band($s);
             $overridden = $this->assertRaumKollision(
                 $rehearsal,
@@ -147,14 +152,16 @@ final class RehearsalClash
     /**
      * @param array<string, mixed> $s
      *
-     * @return array<string, mixed>|null overridden Vormerkung when Override applies
+     * @return array<string, mixed> overridden Vormerkung when Override applies
      */
-    private function raumKollisionErgebnis(array $s, bool $confirmed, int $overrideVormerkungen): ?array
+    private function raumKollisionErgebnis(array $s, bool $confirmed, int $overrideVormerkungen): array
     {
         if ($confirmed && $s['status'] == 'V' && $overrideVormerkungen) {
             return $s;
         }
-        throw new DispoFehler('Raumbelegung kollidiert mit „' . $s['title'] . '“.');
+        /** @var string|int|float $title */
+        $title = $s['title'];
+        throw new DispoFehler('Raumbelegung kollidiert mit „' . $title . '“.');
     }
 
     /**
@@ -167,7 +174,9 @@ final class RehearsalClash
     {
         if ($rehearsal['kind'] == 'F' && $rehearsal['photo_original'] && $s['kind'] == 'F' && $s['photo_original'] == $rehearsal['photo_original']
             && schnitt($z[0], $z[1], $p[0], $p[1])) {
-            throw new DispoFehler('Die Originalrequisite ist für „' . $s['title'] . '“ reserviert.');
+            /** @var string|int|float $title */
+            $title = $s['title'];
+            throw new DispoFehler('Die Originalrequisite ist für „' . $title . '“ reserviert.');
         }
     }
 

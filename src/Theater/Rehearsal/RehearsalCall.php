@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+namespace Theater\Rehearsal;
+
+use PDO;
 use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
@@ -9,6 +12,9 @@ use Theater\DispoFehler;
 /**
  * Slot Bestellung formerly inline in {@see DispositionController::aufrufAction()}.
  * Transitional module beside {@see RehearsalScheduler} until the disposition edge is fully under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 final class RehearsalCall
 {
@@ -17,21 +23,28 @@ final class RehearsalCall
      */
     public function apply(PDO $db, array $form): int
     {
-        $r = termin($db, (int) val($form, 'id'));
+        /** @var int|float|string $idRaw */
+        $idRaw = val($form, 'id');
+        $r = termin($db, (int) $idRaw);
         if ($r['status'] == 'X') {
             throw new DispoFehler('Die Probe ist abgesagt.');
         }
+        /** @var string $op */
         $op = val($form, 'op');
         if ($op == 'einsatz') {
             $this->einsatz($db, $r, $form);
-        } else {
+        }
+        if ($op != 'einsatz') {
             $this->slotAendern($db, $r, $form, $op);
         }
         pruef($db, $r);
         (new DispositionFreeze())->beiAushangFestschreiben($db, $r);
         freigabe($db, $r, 'Bestellung geändert');
 
-        return $r['id'];
+        /** @var int|string|float $id */
+        $id = $r['id'];
+
+        return (int) $id;
     }
 
     /**
@@ -55,7 +68,9 @@ final class RehearsalCall
         $person = $this->wahl($db, 'person', val($form, 'person'));
         $role = $this->wahl($db, 'role', val($form, 'role'));
         $troupe = val($form, 'troupe') == '1' ? 1 : null;
+        /** @var string $x */
         $x = val($form, 'a');
+        /** @var string $y */
         $y = val($form, 'b');
         if (!$this->einsatzAuswahlGueltig($db, $r, $person, $role, $troupe, $x, $y)) {
             throw new DispoFehler('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
@@ -120,10 +135,12 @@ final class RehearsalCall
         string $x,
         string $y,
     ): void {
+        /** @var string $scene */
+        $scene = val($form, 'scene');
         q(
             $db,
             'INSERT INTO slot(rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (?,?,?,?,?,?,?,?,?)',
-            [$r['id'], trim(val($form, 'scene')), $role, $person, $troupe, $x === '' ? null : (int) $x,
+            [$r['id'], trim($scene), $role, $person, $troupe, $x === '' ? null : (int) $x,
                 $y === '' ? null : (int) $y, (int) isset($form['costume']), (int) isset($form['recorded'])],
         );
     }
@@ -134,7 +151,9 @@ final class RehearsalCall
      */
     private function slotAendern(PDO $db, array $r, array $form, string $op): void
     {
-        $s = one($db, 'SELECT * FROM slot WHERE id=? AND rehearsal=?', [(int) val($form, 'slot'), $r['id']]);
+        /** @var int|float|string $slotRaw */
+        $slotRaw = val($form, 'slot');
+        $s = one($db, 'SELECT * FROM slot WHERE id=? AND rehearsal=?', [(int) $slotRaw, $r['id']]);
         if (!$s) {
             throw new DispoFehler('Bestellung nicht gefunden.');
         }
@@ -160,7 +179,9 @@ final class RehearsalCall
      */
     private function aufnahmeUmschalten(PDO $db, array $s): void
     {
-        q($db, 'UPDATE slot SET recorded=? WHERE id=?', [1 - $s['recorded'], $s['id']]);
+        /** @var int $recorded */
+        $recorded = $s['recorded'];
+        q($db, 'UPDATE slot SET recorded=? WHERE id=?', [1 - $recorded, $s['id']]);
     }
 
     /**
@@ -178,7 +199,9 @@ final class RehearsalCall
      */
     private function nachbestellen(PDO $db, array $r, array $s, int $person): void
     {
-        if ((new DispositionFreeze())->gefroren($db, $r['id'])) {
+        /** @var int|string $rehearsalId */
+        $rehearsalId = $r['id'];
+        if ((new DispositionFreeze())->gefroren($db, $rehearsalId)) {
             q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
 
             return;

@@ -2,20 +2,26 @@
 
 declare(strict_types=1);
 
+namespace Theater\Rehearsal;
+
+use PDO;
 use Theater\DispoFehler;
 
 /**
  * Personenübergänge formerly private on {@see RehearsalClash}.
  * Transitional beside Clash until the disposition edge sits under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.UnusedFormalParameter")
  */
 final class RehearsalTransition
 {
     /**
      * @param array<string, mixed> $rehearsal
      * @param array<string, mixed> $r0
-     * @param list<array<int, mixed>> $xx
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $xx
      * @param array<string, mixed> $s
-     * @param array{0: int, 1: int} $p
+     * @param array{0: int, 1: int} $p band of $s (kept for call-site symmetry with Clash)
      */
     public function assertPersonenUebergaenge(
         PDO $db,
@@ -33,19 +39,25 @@ final class RehearsalTransition
                 [$a, $b, $t] = $this->uebergangPaarung($aa, $bb, $rehearsal, $s);
                 $n = $this->uebergangsMinuten($db, $rehearsal, $r0, $s, $a, $b, $t);
                 if ($a[2] + $n > $b[1]) {
-                    throw new DispoFehler(personName($db, $aa[0]) . ' kollidiert mit „' . $s['title'] . '“.');
+                    /** @var int|string $person */
+                    $person = $aa[0];
+                    /** @var string $personLabel */
+                    $personLabel = personName($db, $person);
+                    /** @var string|int|float $title */
+                    $title = $s['title'];
+                    throw new DispoFehler($personLabel . ' kollidiert mit „' . $title . '“.');
                 }
             }
         }
     }
 
     /**
-     * @param array<int, mixed> $aa
-     * @param array<int, mixed> $bb
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $aa
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $bb
      * @param array<string, mixed> $rehearsal
      * @param array<string, mixed> $s
      *
-     * @return array{0: array<int, mixed>, 1: array<int, mixed>, 2: array<string, mixed>}
+     * @return array{0: array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}, 1: array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}, 2: array<string, mixed>}
      */
     private function uebergangPaarung(array $aa, array $bb, array $rehearsal, array $s): array
     {
@@ -60,8 +72,8 @@ final class RehearsalTransition
      * @param array<string, mixed> $rehearsal
      * @param array<string, mixed> $r0
      * @param array<string, mixed> $s
-     * @param array<int, mixed> $a
-     * @param array<int, mixed> $b
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $a
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $b
      * @param array<string, mixed> $t
      */
     private function uebergangsMinuten(
@@ -87,17 +99,20 @@ final class RehearsalTransition
     }
 
     /**
-     * @param array<int, mixed> $a
+     * @param array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string} $a
      */
     private function oeffentlicherDurchgangMinuten(PDO $db, array $a): int
     {
         $n = 5;
-        $dt = gmdate('Y-m-d', $a[2] * 60);
+        /** @var int $minuteStamp */
+        $minuteStamp = $a[2] * 60;
+        $dt = gmdate('Y-m-d', $minuteStamp);
         foreach (q(
             $db,
             "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
             [$dt, $dt],
         ) as $fenster) {
+            /** @var array<string, mixed> $fenster */
             $f = band($fenster);
             if (schnitt($a[2], $a[2] + 5, $f[0], $f[1])) {
                 $n = 12;
