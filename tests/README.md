@@ -14,6 +14,8 @@ PHPUnit layout for this repository. Create a folder only when the first test nee
 
 `Fakes/` and `Fixtures/` are not registered as PHPUnit testsuites: they hold support code, not test cases.
 
+Coverage metadata: a unit test covers exactly one class, the one it tests; everything else it runs it uses (`#[CoversClass]` / `#[UsesClass]`). A unit test lists what it uses; an integration test is `#[Medium]`, a functional test is `#[Large]`, and neither lists what it uses.
+
 `composer.json` `autoload-dev`: PSR-4 for `tests/Unit/` (`Theater\Tests\Unit\` mirrors `Theater\` in `src/Theater/`), `psr-0` for `tests/Psr0/`, `classmap` for `tests/Legacy/` when those folders are in use.
 
 Run the suite (Docker):

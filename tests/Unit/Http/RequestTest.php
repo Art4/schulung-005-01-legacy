@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Unit\Http;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Theater\Http\Request;
 
+#[CoversClass(Request::class)]
 final class RequestTest extends TestCase
 {
     public function testPathIsTakenFromUri(): void
