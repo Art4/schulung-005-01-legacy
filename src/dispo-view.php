@@ -69,7 +69,7 @@
 <?php foreach ($slots as $s): ?>
 <tr>
 <td><?= h($s['label']) ?>
-<?php if ($s['troupe'] && $s['member_names']): ?>
+<?php if ($s['troupe']): ?>
 <br><small><?= h(implode(', ', $s['member_names'])) ?></small>
 <?php endif; ?>
 </td>
