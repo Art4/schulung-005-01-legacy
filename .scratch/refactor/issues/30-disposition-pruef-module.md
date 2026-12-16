@@ -1,6 +1,6 @@
 # Gather Proben-Prüflogik behind one Disposition module
 
-Status: claimed
+Status: done
 Blocked by:
 
 Where: `src/dispo.php` — especially `pruef()` (from line 170), plus the helpers it leans on (`nummern`, `band`, `schnitt`, `raum`, `sprache`, `np`, overlap and transition loops). Callers today are `DispositionController` in `src/mvc.php`.
@@ -42,3 +42,7 @@ Change: src/RehearsalGuard.php holds the former pruef body; pruef() is a one-lin
 Checks (Docker): phpunit OK (4 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
 
 Merge after Driver approval: git checkout main && git merge --ff-only refactor/30-disposition-pruef-module, then set ticket 30 Status done and note the merge here. Tickets 31 and 32 stay open for later runs.
+
+### Merged
+
+Branch `refactor/30-disposition-pruef-module` merged into `main` (local ff-only).
