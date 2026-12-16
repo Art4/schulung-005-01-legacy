@@ -36,7 +36,7 @@ final class DispositionPausen
         $rehearsals = (new Db())->q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", [$day, $day])->fetchAll();
         foreach ($rehearsals as $r) {
             foreach ((new DispositionHelpers())->nummern($d, $r) as $o) {
-                if ($o[2] <= (new DispositionSupport())->z($day) || $o[1] >= (new DispositionSupport())->z($day) + 1440) {
+                if ($o[2] <= (new DispositionKalender())->z($day) || $o[1] >= (new DispositionKalender())->z($day) + 1440) {
                     continue;
                 }
                 /** @var int|string $person */
@@ -71,7 +71,7 @@ final class DispositionPausen
                 [$i, $day, $day],
             )->fetchAll();
             foreach ($auxRows as $row) {
-                $m[] = (new DispositionSupport())->band($row);
+                $m[] = (new DispositionKalender())->band($row);
             }
             sort($m);
             $p = [];
@@ -96,7 +96,7 @@ final class DispositionPausen
                 }
                 if (max($size, $b - $a) < 30) {
                     /** @var string|int|float $name */
-                    $name = (new DispositionSupport())->personName($d, $i);
+                    $name = (new DispositionLookups())->personName($d, $i);
                     $rtn[] = (string) $name . ' hat vor ' . gmdate('H:i', (int) ($b * 60)) . ' keine durchgehende Pause von 30 Minuten.';
                 }
             }

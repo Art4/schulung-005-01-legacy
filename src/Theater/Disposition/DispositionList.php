@@ -99,7 +99,7 @@ final class DispositionList
         foreach ($slots as &$s) {
             $s['member_names'] = $s['troupe']
                 ? array_map(static function ($id) use ($d) {
-                    return (new DispositionSupport())->personName($d, $id);
+                    return (new DispositionLookups())->personName($d, $id);
                 }, (new DispositionHelpers())->aufruf($d, $s))
                 : [];
         }

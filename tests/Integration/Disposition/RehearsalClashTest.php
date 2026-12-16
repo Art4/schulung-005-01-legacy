@@ -11,7 +11,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalClash;
 use Theater\Disposition\DispositionHelpers;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Persistence\Db;
 
 
@@ -62,10 +63,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
     {
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$rehearsalId]);
         self::assertNotNull($rehearsal);
-        $r0 = (new DispositionSupport())->raum($this->db, $rehearsal['room']);
+        $r0 = (new DispositionLookups())->raum($this->db, $rehearsal['room']);
         self::assertNotNull($r0);
 
-        return [$rehearsal, $r0, (new DispositionSupport())->band($rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal)];
+        return [$rehearsal, $r0, (new DispositionKalender())->band($rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal)];
     }
 
     public function testConfirmedRoomClashThrows(): void

@@ -9,7 +9,7 @@ use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionLookups;
 use Theater\Persistence\Db;
 use Theater\Http\ViewHelpers;
 
@@ -29,7 +29,7 @@ final class RehearsalCall
     {
         /** @var int|float|string $idRaw */
         $idRaw = (new ViewHelpers())->val($form, 'id');
-        $r = (new DispositionSupport())->termin($db, (int) $idRaw);
+        $r = (new DispositionLookups())->termin($db, (int) $idRaw);
         if ($r['status'] == 'X') {
             throw new DispoFehler('Die Probe ist abgesagt.');
         }

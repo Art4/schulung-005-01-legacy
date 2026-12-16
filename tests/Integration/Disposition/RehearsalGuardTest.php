@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
+use Theater\Disposition\DispositionKalender;
 use Theater\DispoFehler;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalGuard;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -238,7 +238,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
             ['Neue', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        $hold = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $hold = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
         (new Db())->q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,3,?,?)',

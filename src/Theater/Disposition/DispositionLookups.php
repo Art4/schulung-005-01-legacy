@@ -9,7 +9,9 @@ use Theater\DispoFehler;
 use Theater\Persistence\Db;
 
 /**
- * Probe/Raum/Person/Sprache lookups formerly on {@see DispositionSupport}.
+ * Probe/Raum/Person/Sprache lookups formerly half of DispositionSupport.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
  */
 final class DispositionLookups
 {

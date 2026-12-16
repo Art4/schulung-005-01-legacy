@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use Theater\Disposition\DispositionFreeze;
+use Theater\Disposition\DispositionLookups;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -88,7 +88,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
     public function testBeiAushangFestschreibenWhenConfirmedAndPublished(): void
     {
         (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
 
         (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
 
@@ -101,7 +101,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
     {
         (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
         (new Db())->q($this->db, "UPDATE rehearsal SET status='V' WHERE id=1");
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
 
         (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
 
@@ -110,7 +110,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
 
     public function testBeiAushangFestschreibenSkipsWithoutPublication(): void
     {
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
 
         (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
 

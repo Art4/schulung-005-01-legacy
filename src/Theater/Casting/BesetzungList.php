@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Theater\Casting;
 
+use Theater\Disposition\DispositionLookups;
 use PDO;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 /**
@@ -37,7 +37,7 @@ final class BesetzungList
             'roles' => $roles,
             'abdeckungen' => $probe ? $this->abdeckungenFuerProbe($d, $probe) : [],
             'dayProbes' => $this->probenMitRollenbestellung($d, $day),
-            'probeLanguage' => $probe ? (new DispositionSupport())->sprache($d, $probe) : null,
+            'probeLanguage' => $probe ? (new DispositionLookups())->sprache($d, $probe) : null,
         ];
     }
 

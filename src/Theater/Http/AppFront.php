@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Theater\Http;
 
+use Theater\Disposition\DispositionKalender;
 use PDO;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 /**
@@ -32,7 +32,7 @@ final class AppFront
         $helpers = new ViewHelpers();
         /** @var string $dayRaw */
         $dayRaw = $helpers->val($request->query(), 'day');
-        $day = (new DispositionSupport())->kalender($dayRaw);
+        $day = (new DispositionKalender())->kalender($dayRaw);
         /** @var int|float|string $idRaw */
         $idRaw = $helpers->val($request->query(), 'id');
         $id = (int) $idRaw;

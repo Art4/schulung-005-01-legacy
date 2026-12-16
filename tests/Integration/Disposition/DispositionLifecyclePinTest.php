@@ -10,13 +10,14 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Disposition\DispositionLifecycle;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Persistence\Db;
 
 
 /**
  * Pin for Absage / Freigabe and Kalender / Lookup helpers (tickets 42–43).
- * CoversNothing: characterization pin at the DispositionLifecycle / DispositionSupport seam.
+ * CoversNothing: characterization pin at the DispositionLifecycle / DispositionKalender+DispositionLookups seam.
  */
 #[Medium]
 #[CoversNothing]
@@ -61,7 +62,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
 
     public function testFreigabeWritesJournalNote(): void
     {
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
         (new DispositionLifecycle())->freigabe($this->db, $r, 'Pin-Notiz');
 
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
@@ -71,10 +72,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
 
     public function testRausSetsStatusXAndJournalsGrund(): void
     {
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
         (new DispositionLifecycle())->raus($this->db, $r, 'Probe abgesagt');
 
-        $row = (new DispositionSupport())->termin($this->db, 1);
+        $row = (new DispositionLookups())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
         self::assertSame('B', $row['previous_status']);
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
@@ -83,33 +84,33 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
 
     public function testKalenderKeepsValidDayAndFallsBack(): void
     {
-        self::assertSame('2026-11-16', (new DispositionSupport())->kalender('2026-11-16'));
-        self::assertSame('2026-11-16', (new DispositionSupport())->kalender('nonsense'));
+        self::assertSame('2026-11-16', (new DispositionKalender())->kalender('2026-11-16'));
+        self::assertSame('2026-11-16', (new DispositionKalender())->kalender('nonsense'));
     }
 
     public function testZeitraumRejectsEqualStartAndEnd(): void
     {
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Datum und Uhrzeiten prüfen. Beginn und Ende müssen verschieden sein.');
-        (new DispositionSupport())->zeitraum('2026-11-16', '10:00', '10:00');
+        (new DispositionKalender())->zeitraum('2026-11-16', '10:00', '10:00');
     }
 
     public function testTerminLoadsAndMissingThrows(): void
     {
-        $row = (new DispositionSupport())->termin($this->db, 1);
+        $row = (new DispositionLookups())->termin($this->db, 1);
         self::assertSame('Pin-Probe', $row['title']);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Probe nicht gefunden.');
-        (new DispositionSupport())->termin($this->db, 999);
+        (new DispositionLookups())->termin($this->db, 999);
     }
 
     public function testSpracheAndPersonNameLookups(): void
     {
-        $r = (new DispositionSupport())->termin($this->db, 1);
-        self::assertSame('de', (new DispositionSupport())->sprache($this->db, $r));
-        self::assertSame('Akteur', (new DispositionSupport())->personName($this->db, 2));
-        $room = (new DispositionSupport())->raum($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
+        self::assertSame('de', (new DispositionLookups())->sprache($this->db, $r));
+        self::assertSame('Akteur', (new DispositionLookups())->personName($this->db, 2));
+        $room = (new DispositionLookups())->raum($this->db, 1);
         self::assertSame('Probe 1', $room['name']);
     }
 }

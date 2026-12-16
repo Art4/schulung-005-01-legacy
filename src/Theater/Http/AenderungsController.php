@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Http;
 
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
 
 final class AenderungsController
 {
@@ -17,7 +17,7 @@ final class AenderungsController
 
     public function __invoke(Request $request): Response
     {
-        $day = (new DispositionSupport())->kalender((new ViewHelpers())->val($request->query(), 'day'));
+        $day = (new DispositionKalender())->kalender((new ViewHelpers())->val($request->query(), 'day'));
         $rows = $this->service->letzteAenderungen();
         ob_start();
         ?>

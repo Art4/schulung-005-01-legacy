@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionLookups;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -55,7 +55,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
 
     public function testFreigabeWritesJournalNote(): void
     {
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
         (new DispositionLifecycle())->freigabe($this->db, $r, 'Modul-Notiz');
         $row = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
 
@@ -64,9 +64,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
 
     public function testRausSetsStatusXAndJournal(): void
     {
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
         (new DispositionLifecycle())->raus($this->db, $r, 'Modul-Absage');
-        $row = (new DispositionSupport())->termin($this->db, 1);
+        $row = (new DispositionLookups())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
         self::assertSame('Modul-Absage', (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
     }
@@ -79,7 +79,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 3],
         );
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
 
         (new DispositionLifecycle())->raus($this->db, $r, 'Gast-Absage');
 
@@ -98,11 +98,11 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 3],
         );
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
 
         (new DispositionLifecycle())->raus($this->db, $r, 'Vormerk-Absage');
 
         self::assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM guest_hold WHERE rehearsal=?', [1]));
-        self::assertSame('X', (new DispositionSupport())->termin($this->db, 1)['status']);
+        self::assertSame('X', (new DispositionLookups())->termin($this->db, 1)['status']);
     }
 }

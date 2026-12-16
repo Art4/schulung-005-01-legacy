@@ -9,7 +9,8 @@ use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Persistence\Db;
 use Theater\Http\ViewHelpers;
 
@@ -37,14 +38,14 @@ final class RehearsalScheduler
             return $this->absagen($db, $id);
         }
 
-        $old = $id ? (new DispositionSupport())->termin($db, $id) : null;
+        $old = $id ? (new DispositionLookups())->termin($db, $id) : null;
         if ($old && ($old['status'] == 'X') != ($op == 'wieder')) {
             throw new DispoFehler('Diesen Vorgang zuerst in der Terminliste neu öffnen.');
         }
 
         $r = $this->validierenUndBauen($db, $form, $old, $op);
         $id = $this->persistieren($db, $r, $id, $old !== null);
-        $r = (new DispositionSupport())->termin($db, $id);
+        $r = (new DispositionLookups())->termin($db, $id);
         $this->nachbuchung($db, $form, $r, $old, $op);
 
         return $id;
@@ -52,7 +53,7 @@ final class RehearsalScheduler
 
     private function absagen(PDO $db, int $id): int
     {
-        $r = (new DispositionSupport())->termin($db, $id);
+        $r = (new DispositionLookups())->termin($db, $id);
         if ($r['status'] != 'X') {
             (new DispositionLifecycle())->raus($db, $r, 'Probe abgesagt');
         }
@@ -87,7 +88,7 @@ final class RehearsalScheduler
         $start = (new ViewHelpers())->val($form, 'start');
         /** @var string $end */
         $end = (new ViewHelpers())->val($form, 'end');
-        (new DispositionSupport())->zeitraum($day, $start, $end);
+        (new DispositionKalender())->zeitraum($day, $start, $end);
         /** @var int|float|string $roomRaw */
         $roomRaw = (new ViewHelpers())->val($form, 'room');
         $room = (int) $roomRaw;
@@ -102,7 +103,7 @@ final class RehearsalScheduler
         /** @var string $lang */
         $lang = (new ViewHelpers())->val($form, 'language');
         if ($title == '' || strlen($title) > 160 || !in_array($kind, ['L', 'R', 'T', 'F'], true)
-            || !in_array($lang, ['', 'de', 'en'], true) || !(new DispositionSupport())->raum($db, $room)
+            || !in_array($lang, ['', 'de', 'en'], true) || !(new DispositionLookups())->raum($db, $room)
             || !(new Db())->one($db, 'SELECT 1 FROM production WHERE id=?', [$prod])) {
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
         }
@@ -293,9 +294,9 @@ final class RehearsalScheduler
         /** @var int|string $newRoom */
         $newRoom = $r['room'];
         /** @var array<string, mixed> $oldRaum */
-        $oldRaum = (new DispositionSupport())->raum($db, $oldRoom);
+        $oldRaum = (new DispositionLookups())->raum($db, $oldRoom);
         /** @var array<string, mixed> $newRaum */
-        $newRaum = (new DispositionSupport())->raum($db, $newRoom);
+        $newRaum = (new DispositionLookups())->raum($db, $newRoom);
         /** @var string|int|float $oldName */
         $oldName = $oldRaum['name'];
         /** @var string|int|float $newName */

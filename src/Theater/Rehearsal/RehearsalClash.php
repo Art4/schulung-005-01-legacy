@@ -7,7 +7,7 @@ namespace Theater\Rehearsal;
 use PDO;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionHelpers;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
 use Theater\Persistence\Db;
 
 /**
@@ -46,7 +46,7 @@ final class RehearsalClash
         );
         while (($s = $rs->fetch()) !== false) {
             /** @var array<string, mixed> $s */
-            $p = (new DispositionSupport())->band($s);
+            $p = (new DispositionKalender())->band($s);
             $overridden = $this->assertRaumKollision(
                 $rehearsal,
                 $r0,
@@ -89,7 +89,7 @@ final class RehearsalClash
             return null;
         }
         [$h, $k, $x, $y] = $this->raumPuffer($rehearsal, $r0, $z, $s, $p);
-        if (!(new DispositionSupport())->schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
+        if (!(new DispositionKalender())->schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
             return null;
         }
 
@@ -176,7 +176,7 @@ final class RehearsalClash
     private function assertOriginalrequisite(array $rehearsal, array $z, array $s, array $p): void
     {
         if ($rehearsal['kind'] == 'F' && $rehearsal['photo_original'] && $s['kind'] == 'F' && $s['photo_original'] == $rehearsal['photo_original']
-            && (new DispositionSupport())->schnitt($z[0], $z[1], $p[0], $p[1])) {
+            && (new DispositionKalender())->schnitt($z[0], $z[1], $p[0], $p[1])) {
             /** @var string|int|float $title */
             $title = $s['title'];
             throw new DispoFehler('Die Originalrequisite ist für „' . $title . '“ reserviert.');

@@ -10,7 +10,7 @@ use Theater\Persistence\Db;
 
 /**
  * Foreign-key selection check formerly copied as wahl on Scheduler / Call / DayBoard / controller.
- * Transitional module beside {@see DispositionSupport} until the disposition edge is fully under Theater\.
+ * Transitional module beside {@see DispositionKalender} until the disposition edge is fully under Theater\.
  *
  * @SuppressWarnings("PHPMD.ShortVariable")
  */

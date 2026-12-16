@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Theater\Casting;
 
 use PDO;
-use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Rehearsal\RehearsalGuard;
 use Theater\Persistence\Db;
 use Theater\Http\ViewHelpers;
@@ -62,7 +63,7 @@ final class CastChange
     {
         /** @var int|float|string $idRaw */
         $idRaw = (new ViewHelpers())->val($form, 'id');
-        $p = (new DispositionSupport())->termin($db, (int) $idRaw);
+        $p = (new DispositionLookups())->termin($db, (int) $idRaw);
         if ($p['production'] != $r->production || !(new Db())->one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
             throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
         }
@@ -86,7 +87,7 @@ final class CastChange
         $person = (int) $personRaw;
         /** @var int|string $roleId */
         $roleId = $r->id;
-        if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $roleId, (new DispositionSupport())->sprache($db, $p))) {
+        if (!(new DispositionLookups())->hatSprachfreigabe($db, $person, $roleId, (new DispositionLookups())->sprache($db, $p))) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
         (new Db())->q(
@@ -114,7 +115,7 @@ final class CastChange
     {
         /** @var string $dayRaw */
         $dayRaw = (new ViewHelpers())->val($form, 'day');
-        $from = (new DispositionSupport())->kalender($dayRaw);
+        $from = (new DispositionKalender())->kalender($dayRaw);
         $bisher = $r->active;
         $this->stammbesetzungAnwenden($r, $op);
         $orm->save($r);
@@ -197,11 +198,11 @@ final class CastChange
             $active = $r->active;
             /** @var int|string $roleId */
             $roleId = $r->id;
-            if ($r->active && !(new DispositionSupport())->hatSprachfreigabe(
+            if ($r->active && !(new DispositionLookups())->hatSprachfreigabe(
                 $db,
                 $active,
                 $roleId,
-                (new DispositionSupport())->sprache($db, $p),
+                (new DispositionLookups())->sprache($db, $p),
             )) {
                 /** @var string|int|float $title */
                 $title = $p['title'];

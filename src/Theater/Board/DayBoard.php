@@ -10,7 +10,8 @@ use Theater\Disposition\DispositionPersonConstraints;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Rehearsal\RehearsalGuard;
 use Theater\Persistence\Db;
 use Theater\Http\ViewHelpers;
@@ -33,7 +34,7 @@ final class DayBoard
     {
         /** @var string $dayRaw */
         $dayRaw = (new ViewHelpers())->val($form, 'day');
-        $day = (new DispositionSupport())->kalender($dayRaw);
+        $day = (new DispositionKalender())->kalender($dayRaw);
         /** @var string $op */
         $op = (new ViewHelpers())->val($form, 'op');
         if ($op == 'gast') {
@@ -56,7 +57,7 @@ final class DayBoard
     {
         /** @var int|float|string $idRaw */
         $idRaw = (new ViewHelpers())->val($form, 'id');
-        $r = (new DispositionSupport())->termin($db, (int) $idRaw);
+        $r = (new DispositionLookups())->termin($db, (int) $idRaw);
         $reason = (new ViewHelpers())->val($form, 'release') == 'anderweitig' ? 'anderweitig zugesagt' : 'Absage empfangen';
         /** @var int|float|string $personRaw */
         $personRaw = (new ViewHelpers())->val($form, 'person');
@@ -92,13 +93,13 @@ final class DayBoard
         $start = (new ViewHelpers())->val($form, 'start');
         /** @var string $end */
         $end = (new ViewHelpers())->val($form, 'end');
-        (new DispositionSupport())->zeitraum($day, $start, $end);
+        (new DispositionKalender())->zeitraum($day, $start, $end);
         $art = (new ViewHelpers())->val($form, 'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
         if (!$p) {
             throw new DispoFehler('Eine Person für die Bestellung wählen.');
         }
 
-        return [$p, $start, $end, $art, (new DispositionSupport())->band(['day' => $day, 'start' => $start, 'end' => $end])];
+        return [$p, $start, $end, $art, (new DispositionKalender())->band(['day' => $day, 'start' => $start, 'end' => $end])];
     }
 
     /**

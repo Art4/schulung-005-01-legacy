@@ -7,7 +7,8 @@ namespace Theater\Rehearsal;
 use PDO;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionHelpers;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Persistence\Db;
 
 /**
@@ -45,7 +46,7 @@ final class RehearsalTransition
                     /** @var int|string $person */
                     $person = $aa[0];
                     /** @var string $personLabel */
-                    $personLabel = (new DispositionSupport())->personName($db, $person);
+                    $personLabel = (new DispositionLookups())->personName($db, $person);
                     /** @var string|int|float $title */
                     $title = $s['title'];
                     throw new DispoFehler($personLabel . ' kollidiert mit „' . $title . '“.');
@@ -116,8 +117,8 @@ final class RehearsalTransition
             [$dt, $dt],
         ) as $fenster) {
             /** @var array<string, mixed> $fenster */
-            $f = (new DispositionSupport())->band($fenster);
-            if ((new DispositionSupport())->schnitt($a[2], $a[2] + 5, $f[0], $f[1])) {
+            $f = (new DispositionKalender())->band($fenster);
+            if ((new DispositionKalender())->schnitt($a[2], $a[2] + 5, $f[0], $f[1])) {
                 $n = 12;
             }
         }

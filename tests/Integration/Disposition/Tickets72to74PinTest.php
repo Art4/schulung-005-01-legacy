@@ -8,12 +8,13 @@ use Theater\DispoFehler;
 use Theater\Casting\CastChange;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionList;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Casting\MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -89,10 +90,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,3)', ['1']);
 
-        $r = (new DispositionSupport())->termin($this->db, 1);
+        $r = (new DispositionLookups())->termin($this->db, 1);
         (new DispositionLifecycle())->raus($this->db, $r, 'Probe abgesagt');
 
-        $row = (new DispositionSupport())->termin($this->db, 1);
+        $row = (new DispositionLookups())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
         $hold = (new Db())->one($this->db, 'SELECT * FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
         self::assertNotNull($hold);
@@ -115,7 +116,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [4, '2026-11-16', '09:00', '09:30', 'Maske'],
         );
-        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
         (new Db())->q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,3,?,?)',

@@ -7,7 +7,7 @@ namespace Theater\Disposition;
 use Theater\DispoFehler;
 
 /**
- * Kalender / Zeit helpers (incl. band/schnitt) formerly on {@see DispositionSupport}.
+ * Kalender / Zeit helpers (incl. band/schnitt) formerly half of DispositionSupport.
  *
  * @SuppressWarnings("PHPMD.ShortVariable")
  * @SuppressWarnings("PHPMD.ShortMethodName")

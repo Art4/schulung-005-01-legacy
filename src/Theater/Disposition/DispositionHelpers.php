@@ -11,7 +11,7 @@ use Theater\Persistence\Db;
 
 /**
  * Person-slot expansion helpers formerly procedural in dispo.php.
- * Time-window primitives live in {@see DispositionSupport}.
+ * Time-window primitives live in {@see DispositionKalender}; language lookup in {@see DispositionLookups}.
  * Pause warnings live in {@see DispositionPausen}. Transitional beside {@see RehearsalGuard}.
  *
  * @SuppressWarnings("PHPMD.ShortVariable")
@@ -52,7 +52,7 @@ final class DispositionHelpers
      */
     public function nummern(PDO $d, array $r): array
     {
-        $p = (new DispositionSupport())->band($r);
+        $p = (new DispositionKalender())->band($r);
         [$l, $m] = $this->slotFenster($d, $r, $p);
         $l = $this->maskenAnhaengen($l, $m);
         $l = $this->technikAnhaengen($r, $p, $l);
@@ -71,7 +71,7 @@ final class DispositionHelpers
         $l = [];
         $m = [];
         $sx = $this->slotsMitCast($d, $r);
-        $lng = (new DispositionSupport())->sprache($d, $r);
+        $lng = (new DispositionLookups())->sprache($d, $r);
         while (($s = $sx->fetch()) !== false) {
             /** @var array<string, mixed> $s */
             if ($s['recorded']) {

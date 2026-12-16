@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use Theater\Disposition\DispositionPersonConstraints;
+use Theater\Disposition\DispositionKalender;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -61,7 +61,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '10:00', '10:30', 'Maske'],
         );
-        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
 
         $row = (new DispositionPersonConstraints())->overlappingAuxiliary(
             $this->db,
@@ -82,7 +82,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '08:00', '08:30', 'Maske'],
         );
-        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
 
         self::assertNull(
             (new DispositionPersonConstraints())->overlappingAuxiliary(
@@ -97,7 +97,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
 
     public function testHasOpenGastAbsageRespectsExceptRehearsal(): void
     {
-        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
         (new Db())->q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)',
@@ -116,14 +116,14 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],
         );
-        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
         $c = new DispositionPersonConstraints();
 
         self::assertSame(
             'Andere Probe',
             $c->overlappingProbeTitle($this->db, '2026-11-16', 2, $fenster[0], $fenster[1]),
         );
-        $frei = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
+        $frei = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
         self::assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $frei[0], $frei[1]));
     }
 }

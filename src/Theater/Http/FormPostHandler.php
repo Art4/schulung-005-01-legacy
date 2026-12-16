@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Theater\Http;
 
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use PDO;
 use Theater\DispoFehler;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 /**
@@ -47,7 +48,7 @@ final class FormPostHandler
         $action = $actions[$op];
         /** @var string $returnDayRaw */
         $returnDayRaw = $helpers->val($form, 'return_day');
-        $returnDay = (new DispositionSupport())->kalender($returnDayRaw);
+        $returnDay = (new DispositionKalender())->kalender($returnDayRaw);
         try {
             $id = (new Db())->schreibe($db, function () use ($controller, $action, $form) {
                 return $controller->$action($form);
@@ -64,7 +65,7 @@ final class FormPostHandler
             /** @var int|string $tid */
             $tid = $id;
             /** @var string $dayFromTermin */
-            $dayFromTermin = (new DispositionSupport())->termin($db, $tid)['day'];
+            $dayFromTermin = (new DispositionLookups())->termin($db, $tid)['day'];
             $returnDay = $dayFromTermin;
         }
 

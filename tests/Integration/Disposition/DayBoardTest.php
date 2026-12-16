@@ -8,12 +8,12 @@ use Theater\DispoFehler;
 use Theater\Board\DayBoard;
 use Theater\Http\DispositionController;
 use Theater\Disposition\DispositionFreeze;
+use Theater\Disposition\DispositionKalender;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -197,7 +197,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
 
     public function testZusatzBlockedByOpenGastAbsage(): void
     {
-        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
         (new Db())->q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,2,?,?,NULL)', [
             $fenster[0],
             $fenster[1],

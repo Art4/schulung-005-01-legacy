@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use Theater\Disposition\DispositionHelpers;
+use Theater\Disposition\DispositionKalender;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\DispoFehler;
-use Theater\Disposition\DispositionSupport;
 use Theater\Persistence\Db;
 
 
@@ -69,8 +69,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
 
         self::assertCount(1, $slots);
         self::assertSame(2, $slots[0][0]);
-        self::assertSame((new DispositionSupport())->band($rehearsal)[0], $slots[0][1]);
-        self::assertSame((new DispositionSupport())->band($rehearsal)[1], $slots[0][2]);
+        self::assertSame((new DispositionKalender())->band($rehearsal)[0], $slots[0][1]);
+        self::assertSame((new DispositionKalender())->band($rehearsal)[1], $slots[0][2]);
         self::assertSame('R', $slots[0][6]);
     }
 

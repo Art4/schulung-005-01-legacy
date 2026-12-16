@@ -11,7 +11,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalTransition;
 use Theater\Disposition\DispositionHelpers;
-use Theater\Disposition\DispositionSupport;
+use Theater\Disposition\DispositionKalender;
+use Theater\Disposition\DispositionLookups;
 use Theater\Persistence\Db;
 
 
@@ -85,9 +86,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         );
         self::assertNotNull($rehearsal);
         self::assertNotNull($other);
-        $r0 = (new DispositionSupport())->raum($this->db, $rehearsal['room']);
+        $r0 = (new DispositionLookups())->raum($this->db, $rehearsal['room']);
         $xx = (new DispositionHelpers())->nummern($this->db, $rehearsal);
-        $p = (new DispositionSupport())->band($other);
+        $p = (new DispositionKalender())->band($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
@@ -140,10 +141,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionLookups())->raum($this->db, $rehearsal['room']),
             (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            (new DispositionSupport())->band($other),
+            (new DispositionKalender())->band($other),
         );
     }
 
@@ -183,10 +184,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionLookups())->raum($this->db, $rehearsal['room']),
             (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            (new DispositionSupport())->band($other),
+            (new DispositionKalender())->band($other),
         );
 
         self::assertTrue(true);
@@ -231,10 +232,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionLookups())->raum($this->db, $rehearsal['room']),
             (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            (new DispositionSupport())->band($other),
+            (new DispositionKalender())->band($other),
         );
     }
 
@@ -278,10 +279,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionLookups())->raum($this->db, $rehearsal['room']),
             (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            (new DispositionSupport())->band($other),
+            (new DispositionKalender())->band($other),
         );
     }
 
@@ -324,10 +325,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionLookups())->raum($this->db, $rehearsal['room']),
             (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            (new DispositionSupport())->band($other),
+            (new DispositionKalender())->band($other),
         );
     }
 }
