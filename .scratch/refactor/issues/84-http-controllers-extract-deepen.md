@@ -1,0 +1,25 @@
+# Deepen Disposition and Besetzung controllers past extract and thin wahl
+
+Status: ready-for-agent
+
+Blocked by:
+
+Search words: DispositionController BesetzungController extract listeAction indexAction wahl PDO ViewHelpers
+
+Where: `Theater\Http\DispositionController` and `Theater\Http\BesetzungController` — GET actions still `extract()` the list view-model into the local scope for templates; PDO is a public `$d`; `DispositionController::wahl` and private `wahl` forwarders on `DayBoard` / `RehearsalScheduler` / `RehearsalCall` are one-line delegates to `DispositionWahl`.
+
+Problem: Template variable binding is invisible (`extract` + EXTR_SKIP), so a reader cannot see which keys `DispositionList` / `BesetzungList` must supply. Public PDO and leftover `wahl` pass-throughs keep a shallow HTTP edge after tickets 31, 47, and 54 moved domain work out. Coverage pins call `controller->wahl` only to keep the thin method green.
+
+Signal: Missing locality (list loaders and templates coupled through ambient variables) and Timing after the templates move — evidence: `extract(...)` in both controllers; private `wahl` forwarders; continues tickets 31, 47, 54. What the application does (HTTP paths, HTML, SQL) stays the same.
+
+Continues: tickets 31 (controller deepen), 47 (DispositionWahl gather), 54 (DispositionList gather).
+
+## Comments
+
+<!-- continuous-refactoring:comment -->
+Claimed by continuous-refactoring-run with ticket 82 as one larger HTTP-edge merge unit (Driver call). Ticket 83 left open. Housekeeping 29 left alone (due 2026-12-23).
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+Same plan as ticket 82 (combined merge unit). Deepened modules for this ticket: `DispositionController` / `BesetzungController` (typed private PDO; `ViewHelpers::renderTemplate` instead of inline `extract`; no public `wahl`) and call-site retirement of thin `wahl` forwarders on `DayBoard` / `RehearsalScheduler` / `RehearsalCall`. Seam / Done when / Decisions: see ticket 82 plan comment.
