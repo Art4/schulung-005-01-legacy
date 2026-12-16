@@ -1,6 +1,6 @@
 # Deepen DispositionController Bestellung and Tagesplan behind thinner modules
 
-Status: claimed
+Status: done
 Blocked by:
 
 Where: `src/mvc.php` — `DispositionController::aufrufAction` (from line 53), `tagAction` (from line 135), plus `festschreiben` / `gefroren` still on the controller after ticket 31 moved only `terminAction`.
@@ -46,3 +46,7 @@ Checks (Docker): phpunit OK (16 tests); phpstan analyse OK; php-cs-fixer check z
 Review notes: duplicated private `wahl` on both modules left for a later gather; one-line controller delegates are intentional (same pattern as tickets 30–32).
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/33-disposition-aufruf-tag-deepen`, then set ticket 33 `Status: done` and note the merge. Tickets 34 and 35 stay open.
+
+### Merged
+
+Branch `refactor/33-disposition-aufruf-tag-deepen` merged into `main` (local ff-only).
