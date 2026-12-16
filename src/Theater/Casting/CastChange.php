@@ -43,10 +43,10 @@ final class CastChange
         $this->einzelabdeckungCoverSchreiben($db, $r, $p, $form);
         $this->einzelabdeckungNachschreiben($db, $p);
 
-        /** @var int|string|float $id */
+        /** @var int $id */
         $id = $p['id'];
 
-        return (int) $id;
+        return $id;
     }
 
     /**
