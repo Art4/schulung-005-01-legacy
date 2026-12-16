@@ -1,6 +1,6 @@
 # Migrate root-level domain modules into Theater\ PSR-4
 
-Status: ready-for-agent
+Status: done
 
 Search words: PSR-4 Theater namespace migrate root modules
 
@@ -163,3 +163,11 @@ Branch `refactor/75-psr4-casting-board-appfront` addresses Driver request change
 **Checks re-run (Docker):** phpunit OK (162 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (948/948 lines).
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-casting-board-appfront`. After merge this ticket’s listed domain modules are all under `Theater\`; mark `Status: done` (controllers/templates remain a follow-up outside this ticket’s Where).
+
+### Merged part 4
+
+Branch `refactor/75-psr4-casting-board-appfront` merged into `main` (local ff-only). Casting/Board/AppFront under Theater\\; ticket 75 complete.
+
+### Merged
+
+Ticket 75 complete: all listed domain modules under Theater\\ PSR-4.
