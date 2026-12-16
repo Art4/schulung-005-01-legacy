@@ -17,3 +17,12 @@ Signal: Understandability (dense Absage path). Domain criticality: Absage and Ga
 Plan
 
 Combined with tickets 72 and 74 in one merge unit. See ticket 72 for the full plan text. This merge request delivers the whole of tickets 72, 73 and 74.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/72-74-sprachfreigabe-lifecycle-view` delivers tickets 72, 73 and 74 together.
+
+Tip: `0a42d0335ecb237b3a9af7e133b1a4c4c27150ca` (use `git rev-parse`) — see ticket 72 for pin, change and checks.

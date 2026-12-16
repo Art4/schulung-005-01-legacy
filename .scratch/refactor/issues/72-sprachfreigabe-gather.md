@@ -27,3 +27,20 @@ Combined with tickets 73 and 74 in one merge unit (Sprachfreigabe locality + Abs
 - **Slices:** (1) pin tests. (2) gather `hatSprachfreigabe` + update Guard/CastChange. (3) deepen `raus`. (4) split `dispo-view` partials with HTML pin green.
 - **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor holds; one Sprachfreigabe lookup implementation; `raus` is an orchestrator of named steps; `dispo-view.php` only requires section partials (no duplicated section markup).
 - **Decisions:** Default — German method name `hatSprachfreigabe` matching the codebase; boolean return so callers keep messages. View partials as sibling files `dispo-view-*.php` under `src/` (no new namespace). Same merge unit for 72–74. BC promise none → public seams unchanged except Support’s added method. No ADR-bar question. HTML must stay exactly the same when moving view markup.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/72-74-sprachfreigabe-lifecycle-view` delivers tickets 72, 73 and 74 together.
+
+Tip: `0a42d0335ecb237b3a9af7e133b1a4c4c27150ca` (use `git rev-parse refactor/72-74-sprachfreigabe-lifecycle-view`)
+
+Pin: Sprachfreigabe reject via CastChange, Absage guest_hold via Lifecycle, dispo-view HTML fixture before structure.
+
+Change: `DispositionSupport::hatSprachfreigabe`; Lifecycle `raus` named helpers; `dispo-view.php` orchestrates section partials. HTML byte-identical to fixture.
+
+Checks (Docker): phpunit OK (72 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/72-74-sprachfreigabe-lifecycle-view`, then set tickets 72–74 `Status: done`.
