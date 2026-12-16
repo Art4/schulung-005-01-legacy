@@ -6,16 +6,16 @@ namespace Theater\Tests\Integration\Disposition;
 
 use DayBoard;
 use DispositionController;
+use DispositionFreeze;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use RehearsalCall;
 
 #[Medium]
 #[CoversClass(DayBoard::class)]
-#[UsesClass(RehearsalCall::class)]
+#[UsesClass(DispositionFreeze::class)]
 final class DayBoardTest extends TestCase
 {
     private string $dbPath;

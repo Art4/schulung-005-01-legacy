@@ -25,7 +25,7 @@ final class RehearsalCall
         }
         pruef($db, $r);
         if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
-            $this->festschreiben($db, $r['id']);
+            (new DispositionFreeze())->festschreiben($db, $r['id']);
         }
         freigabe($db, $r, 'Bestellung geändert');
 
@@ -37,6 +37,18 @@ final class RehearsalCall
      * @param array<string, mixed> $form
      */
     private function einsatz(PDO $db, array $r, array $form): void
+    {
+        [$person, $role, $troupe, $x, $y] = $this->einsatzAuswahlPruefen($db, $r, $form);
+        $this->einsatzSlotEinfuegen($db, $r, $form, $person, $role, $troupe, $x, $y);
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed> $form
+     *
+     * @return array{0: ?int, 1: ?int, 2: ?int, 3: string, 4: string}
+     */
+    private function einsatzAuswahlPruefen(PDO $db, array $r, array $form): array
     {
         $person = $this->wahl($db, 'person', val($form, 'person'));
         $role = $this->wahl($db, 'role', val($form, 'role'));
@@ -51,6 +63,24 @@ final class RehearsalCall
         if ($troupe && one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$r['id']])) {
             throw new DispoFehler('Für bereits veröffentlichte Proben einzelne Personen nachbestellen.');
         }
+
+        return [$person, $role, $troupe, $x, $y];
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed> $form
+     */
+    private function einsatzSlotEinfuegen(
+        PDO $db,
+        array $r,
+        array $form,
+        ?int $person,
+        ?int $role,
+        ?int $troupe,
+        string $x,
+        string $y,
+    ): void {
         q(
             $db,
             'INSERT INTO slot(rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -82,33 +112,12 @@ final class RehearsalCall
         if ($op == 'gruppen_ausnahme') {
             q($db, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', [$s['id'], $person]);
             q($db, 'DELETE FROM called WHERE slot=? AND person=?', [$s['id'], $person]);
-        } elseif ($op == 'nachbestellen') {
-            if ($this->gefroren($db, $r['id'])) {
+        } else        if ($op == 'nachbestellen') {
+            if ((new DispositionFreeze())->gefroren($db, $r['id'])) {
                 q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
             } else {
                 q($db, 'DELETE FROM exclusion WHERE slot=? AND person=?', [$s['id'], $person]);
             }
-        }
-    }
-
-    public function gefroren(PDO $db, int $id): mixed
-    {
-        return one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$id]);
-    }
-
-    public function festschreiben(PDO $db, int $id): void
-    {
-        if ($this->gefroren($db, $id)) {
-            return;
-        }
-        $slots = q($db, 'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', [$id])->fetchAll();
-        foreach ($slots as $s) {
-            foreach (aufruf($db, $s) as $p) {
-                q($db, 'INSERT INTO called VALUES (?,?)', [$s['id'], $p]);
-            }
-        }
-        if ($slots) {
-            q($db, 'INSERT INTO frozen VALUES (?)', [$id]);
         }
     }
 

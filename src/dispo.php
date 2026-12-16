@@ -90,3 +90,4 @@ require_once __DIR__ . '/DispositionLifecycle.php';
 require_once __DIR__ . '/DispositionHelpers.php';
 require_once __DIR__ . '/DispositionPausen.php';
 require_once __DIR__ . '/DispositionWahl.php';
+require_once __DIR__ . '/DispositionFreeze.php';

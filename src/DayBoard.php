@@ -110,10 +110,10 @@ final class DayBoard
             throw new DispoFehler('Für diesen Tag hängt bereits ein Plan aus.');
         }
         q($db, 'INSERT INTO publication VALUES (?)', [$day]);
-        $call = new RehearsalCall();
+        $freeze = new DispositionFreeze();
         foreach (q($db, "SELECT * FROM rehearsal WHERE day=? AND status='B'", [$day]) as $r) {
             q($db, 'INSERT INTO published VALUES (?,?,?,?,?,?)', [$day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']]);
-            $call->festschreiben($db, (int) $r['id']);
+            $freeze->festschreiben($db, (int) $r['id']);
             freigabe($db, $r, 'Im Tagesplan veröffentlicht');
         }
     }
