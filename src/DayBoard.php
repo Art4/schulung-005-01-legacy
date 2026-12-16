@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/DispositionPersonConstraints.php';
+
 /**
  * Day-level Disposition ops formerly inline in {@see DispositionController::tagAction()}.
+ * Gast-Absage / Auxiliary overlap live in {@see DispositionPersonConstraints}.
  * Transitional module beside {@see RehearsalCall} until the disposition edge is fully under Theater\.
  */
 final class DayBoard
@@ -79,11 +82,7 @@ final class DayBoard
      */
     private function assertKeineOffeneGastAbsage(PDO $db, int $p, array $fenster): void
     {
-        if (one(
-            $db,
-            'SELECT 1 FROM guest_hold WHERE person=? AND release IS NULL AND a<? AND b>?',
-            [$p, $fenster[1], $fenster[0]],
-        )) {
+        if ((new DispositionPersonConstraints())->hasOpenGastAbsage($db, $p, $fenster[0], $fenster[1])) {
             throw new DispoFehler('Die Absage für diese Person ist noch offen.');
         }
     }
@@ -111,15 +110,14 @@ final class DayBoard
      */
     private function assertKeineAuxiliaryKollision(PDO $db, string $day, int $p, array $fenster): void
     {
-        foreach (q(
+        if ((new DispositionPersonConstraints())->overlappingAuxiliary(
             $db,
-            "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-            [$p, $day, $day],
-        ) as $x) {
-            $b = band($x);
-            if (schnitt($b[0], $b[1], $fenster[0], $fenster[1])) {
-                throw new DispoFehler('Es gibt bereits eine Zusatzbestellung.');
-            }
+            $p,
+            $day,
+            $fenster[0],
+            $fenster[1],
+        ) !== null) {
+            throw new DispoFehler('Es gibt bereits eine Zusatzbestellung.');
         }
     }
 

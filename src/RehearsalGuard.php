@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/RehearsalClash.php';
+require_once __DIR__ . '/DispositionPersonConstraints.php';
 
 /**
  * Proben-Prüflogik formerly inline in {@see pruef()}.
- * Room / Übergang checks live in {@see RehearsalClash}. Transitional beside {@see RaumplanService}.
+ * Room / Übergang checks live in {@see RehearsalClash}.
+ * Gast-Absage / Auxiliary overlap live in {@see DispositionPersonConstraints}.
+ * Transitional beside {@see RaumplanService}.
  */
 final class RehearsalGuard
 {
@@ -118,15 +121,15 @@ final class RehearsalGuard
      */
     private function assertKeineAuxiliaryKollision(PDO $db, array $rehearsal, array $aa): void
     {
-        foreach (q(
+        $aw = (new DispositionPersonConstraints())->overlappingAuxiliary(
             $db,
-            'SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,\'-1 day\') AND date(?,\'+1 day\')',
-            [$aa[0], $rehearsal['day'], $rehearsal['day']],
-        ) as $aw) {
-            $b = band($aw);
-            if (schnitt($aa[1], $aa[2], $b[0], $b[1])) {
-                throw new DispoFehler(personName($db, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.');
-            }
+            (int) $aa[0],
+            (string) $rehearsal['day'],
+            (int) $aa[1],
+            (int) $aa[2],
+        );
+        if ($aw !== null) {
+            throw new DispoFehler(personName($db, $aa[0]) . ' ist in ' . $aw['kind'] . ' bestellt.');
         }
     }
 
@@ -136,10 +139,12 @@ final class RehearsalGuard
      */
     private function assertKeineOffeneGastAbsage(PDO $db, array $rehearsal, array $aa): void
     {
-        if (one(
+        if ((new DispositionPersonConstraints())->hasOpenGastAbsage(
             $db,
-            'SELECT 1 FROM guest_hold WHERE rehearsal<>? AND person=? AND release IS NULL AND a<? AND b>?',
-            [$rehearsal['id'], $aa[0], $aa[2], $aa[1]],
+            (int) $aa[0],
+            (int) $aa[1],
+            (int) $aa[2],
+            (int) $rehearsal['id'],
         )) {
             throw new DispoFehler('Beim Gast ' . personName($db, $aa[0]) . ' ist eine Absage noch offen.');
         }
