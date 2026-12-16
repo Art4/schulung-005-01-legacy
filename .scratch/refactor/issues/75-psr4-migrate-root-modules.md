@@ -63,3 +63,25 @@ Branch `refactor/75-psr4-migrate-root-modules` delivers **part** of ticket 75: m
 ### Merged part 1
 
 Branch `refactor/75-psr4-migrate-root-modules` merged into `main` (local ff-only). Response + DispoFehler under Theater\\; remainder still open.
+
+<!-- continuous-refactoring:comment -->
+### Prepared for Driver (local, no forge) — part 2 (Disposition cluster)
+
+Branch `refactor/75-psr4-disposition-cluster` delivers **part** of ticket 75: migrate the whole Disposition\* cluster into `Theater\Disposition\` under the existing PSR-4 map.
+
+**What this part holds:**
+- `Theater\Disposition\{DispositionSupport, DispositionLifecycle, DispositionHelpers, DispositionPausen, DispositionWahl, DispositionFreeze, DispositionList, DispositionPersonConstraints}`
+- Characterization tests brought each module to 100% line coverage before the move; call sites and Integration tests updated with `use` imports
+- `db.php` / `dispo.php` helpers typed so PHPStan level 10 analyses the migrated tree cleanly
+- Root `src/Disposition*.php` removed; `index.php` no longer `require_once`s them
+- Browser paths / HTTP behaviour unchanged
+
+**Still open for later parts:** Rehearsal\*, Casting (incl. Rolle/MiniOrm split), Board (DayBoard, BrettBoard), AppFront.
+
+**Checks (Docker):** phpunit OK (92 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%.
+
+**One fact:** each migrated FQCN loads via Composer PSR-4 (`class_exists`); proved by running `class_exists` in Docker after the move.
+
+**Review:** Spec matches plan slice 4 (Disposition cluster); pin commit precedes the move; no Standards findings to fix.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-disposition-cluster`. Ticket stays open for remaining modules.
