@@ -24,7 +24,7 @@ Same plan as ticket 80 (combined merge unit). Deepened module for this ticket: `
 
 
 <!-- continuous-refactoring:comment -->
-Prepared branch (UNMERGED — leave for Driver): `refactor/80-81-gather-bootstrap-modules` at `dc492914c0570d5796a9c5ae30f5621a62000696`. Holds: `Theater\Persistence\Db` and `Theater\Http\ViewHelpers` (instance methods); every former bootstrap helper call site migrated; `src/bootstrap/db.php` and `view.php` deleted; empty `src/var/` removed earlier; `phpstan.neon` scanFiles cleared; `public/index.php` / `database/seed.php` use Composer autoload. Browser URLs unchanged.
+Prepared branch (UNMERGED — leave for Driver): `refactor/80-81-gather-bootstrap-modules` at `eacede37c63c31c9a0cfd1223b9f3643405a2e6f`. Holds: `Theater\Persistence\Db` and `Theater\Http\ViewHelpers` (instance methods); every former bootstrap helper call site migrated; `src/bootstrap/db.php` and `view.php` deleted; empty `src/var/` removed earlier; `phpstan.neon` scanFiles cleared; `public/index.php` / `database/seed.php` use Composer autoload. Browser URLs unchanged.
 
 **Checks (Docker):** phpunit OK (190 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1056/1056 lines).
 
