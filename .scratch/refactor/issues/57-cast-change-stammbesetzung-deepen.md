@@ -31,3 +31,22 @@ Combined with tickets 58 and 59 in one merge unit (same Besetzung / Bestellung l
 - **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor holds; `stammbesetzung` / `slotAendern` are orchestrators of named helpers; `indexAction` no longer holds the role-table query block; `casting-view.php` no longer opens its own cover/qual/day-probe SQL.
 - **Decisions:** Default — transitional non-`Theater\` classes (same pattern as tickets 42–56), not a full Theater\ move yet. Default — private helpers on CastChange/Call; new `BesetzungList` beside `DispositionList`. Same merge unit for 57–59. BC promise none → HTML and SQL outcomes stay identical. Principle weighed: reader load — named helpers and one read module over dense method/view bags; technique: extract module + deepen private bodies.
 - **This merge request:** delivers the whole of tickets 57, 58 and 59.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/57-59-besetzung-call-deepen` delivers tickets 57, 58 and 59 together.
+
+Tip: `40c1342fa135784a212c9f761076e34bb26a2e0e` (structure tip; use git rev-parse)
+
+Pin: CastChangeTest (abdeckung; Bond/Vampir; aufheben; controller) and RehearsalCallTest (einsatz; cancelled; aufnahme; gruppen_ausnahme; nachbestellen; controller) committed before structure moved; BesetzungListTest committed with the extract.
+
+Change: CastChange Stammbesetzung helpers; BesetzungList + slim indexAction/casting-view; RehearsalCall slotAendern helpers.
+
+Checks (Docker): phpunit OK (50 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%. PHPMD codesize at default limits clean on CastChange / RehearsalCall / BesetzungList / casting.php.
+
+**Review:** Spec matches plan. Standards: reader load down on stammbesetzung / indexAction+view SQL / slotAendern; `extract()` in indexAction kept as the thinnest wire to casting-view locals (same as listeAction).
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/57-59-besetzung-call-deepen`, then set tickets 57–59 `Status: done`. Housekeeping 29 stays open (due 2026-12-23).

@@ -19,3 +19,14 @@ Observable behaviour of the application stays the same; this is structure only.
 Plan
 
 Combined with tickets 57 and 59 in one merge unit (same Besetzung / Bestellung leftover surface; larger merge unit). See ticket 57 for the full plan text (`CastChange` Stammbesetzung deepen, `BesetzungList` extract, RehearsalCall `slotAendern` deepen). This merge request delivers the whole of tickets 57, 58 and 59.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/57-59-besetzung-call-deepen` delivers tickets 57, 58 and 59 together.
+
+Tip: `40c1342fa135784a212c9f761076e34bb26a2e0e` (structure tip; use git rev-parse)
+
+See ticket 57 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/57-59-besetzung-call-deepen, then set tickets 57-59 Status: done.
