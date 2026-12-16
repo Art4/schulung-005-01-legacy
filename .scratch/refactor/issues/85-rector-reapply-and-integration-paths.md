@@ -51,13 +51,14 @@ Branch
 
 Prepared for Driver review (local, unmerged; no forge).
 
-Branch `refactor/85-rector-reapply-integration` at `2f5d50d5892a4ccfbabfcbcd49680a78646bf76d` (docs tip; refactor tip `fd44531b692660a5bf6cc8a8b139125755bc9dfc`).
+Branch `refactor/85-rector-reapply-integration` at `43ad78c16b96477b9b166321809ae10d92044a47` (docs tip; refactor tip `8182998699f3c87b1fab32caffcd5da00c1eecb6`).
 
 Holds:
 - `rector.php` paths: `src/Theater`, `tests/Unit`, `tests/Integration`
 - Rector re-apply of PHP 8.5 / dead-code / code-quality / PHPUnit / type-coverage sets (multi-pass until dry-run clean)
 - `withTypeCoverageLevel(10)` — levels 2–10 needed no further code changes on this tree; dry-run stayed clean (native Rector path; no `art4/rector-bc-library`)
 - php-cs-fixer follow-up on five files Rector left off style
+- Rework: removed leftover no-op / 6th-arg `(new DispositionKalender())->band($other)` from `RehearsalTransitionTest` after unused `$p` removal
 
 **Checks (Docker):**
 - `rector process --dry-run` — OK (no remaining changes)
@@ -70,3 +71,9 @@ Holds:
 Browser URLs and observable behaviour unchanged. Thin entry/views left out of Rector paths on purpose.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/85-rector-reapply-integration`; set Status done on ticket 85 and note merge here.
+
+### Rework (request changes)
+
+<!-- continuous-refactoring:comment -->
+
+Driver request changes: drop leftover `DispositionKalender::band($other)` no-op and 6th-arg call sites in `tests/Integration/Disposition/RehearsalTransitionTest.php` after unused `$p` removal from `assertPersonenUebergaenge`. Tip SHA synced to branch HEAD after the fix.
