@@ -125,3 +125,7 @@ Branch `refactor/75-psr4-rehearsal-cluster` delivers **part** of ticket 75: migr
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-rehearsal-cluster`. Ticket stays open for remaining modules.
 
+
+### Merged part 3
+
+Branch `refactor/75-psr4-rehearsal-cluster` merged into `main` (local ff-only). Rehearsal* under Theater\\Rehearsal\\; remainder still open.
