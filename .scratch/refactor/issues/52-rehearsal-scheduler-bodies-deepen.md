@@ -1,6 +1,6 @@
 # Deepen RehearsalScheduler by splitting validierenUndBauen and nachbuchung
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalScheduler.php` — `validierenUndBauen()` from line 51 and `nachbuchung()` from line 110, the dense bodies left after ticket 36 split the Termin lifecycle into named private methods.
@@ -32,3 +32,7 @@ Tip: `d3d91c21f246d880533c3e8c748d6a853fc0c967` (branch tip; use git rev-parse)
 
 See ticket 51 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/51-53-dispatch-scheduler-clash-deepen, then set tickets 51-53 Status: done.
 
+
+### Merged
+
+Branch `refactor/51-53-dispatch-scheduler-clash-deepen` merged into `main` (local ff-only).
