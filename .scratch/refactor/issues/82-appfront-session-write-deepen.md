@@ -1,6 +1,6 @@
 # Deepen AppFront session and form-write behind thinner modules
 
-Status: ready-for-agent
+Status: done
 
 Blocked by:
 
@@ -38,3 +38,7 @@ Combined with ticket 84 in one merge unit (same HTTP edge; call prefers larger u
 
 <!-- continuous-refactoring:comment -->
 Prepared branch (UNMERGED — leave for Driver): `refactor/82-84-http-edge-deepen` at `778bb105ba221861e56c9df7f0f52ac5e1608182` (refactor tip; docs commits follow). Holds: `SessionBootstrap` + `FormPostHandler`; AppFront delegates session/POST writes; controllers use `ViewHelpers::renderTemplate` (no inline extract); public controller `wahl` and private wahl forwarders removed; Theater coverage 100% (1061/1061). Checks (Docker): phpunit OK (196 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK. Browser URLs unchanged. Ticket 83 left open.
+
+### Merged
+
+Branch `refactor/82-84-http-edge-deepen` merged into `main` (local ff-only).
