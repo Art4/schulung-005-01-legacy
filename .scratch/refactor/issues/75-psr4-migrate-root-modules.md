@@ -59,3 +59,7 @@ Branch `refactor/75-psr4-migrate-root-modules` delivers **part** of ticket 75: m
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-migrate-root-modules`. Ticket stays open for remaining modules.
 
+
+### Merged part 1
+
+Branch `refactor/75-psr4-migrate-root-modules` merged into `main` (local ff-only). Response + DispoFehler under Theater\\; remainder still open.
