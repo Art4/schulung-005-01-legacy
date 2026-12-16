@@ -85,3 +85,16 @@ Branch `refactor/75-psr4-disposition-cluster` delivers **part** of ticket 75: mi
 **Review:** Spec matches plan slice 4 (Disposition cluster); pin commit precedes the move; no Standards findings to fix.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-disposition-cluster`. Ticket stays open for remaining modules.
+
+<!-- continuous-refactoring:comment -->
+### Rework — request changes (behaviour preservation) — part 2
+
+Branch `refactor/75-psr4-disposition-cluster` (HEAD `0a4bd7f`) addresses Driver request changes without merging:
+
+1. `DispositionHelpers::technikAnhaengen` — restored `array_unique(array_filter($tech))` (via annotated `$kept`) so falsy person ids (`0` / `"0"` / `""` / `null`) are dropped again.
+2. `DispositionHelpers::bestellFenster` — restored `$a += $slotA` / `$b = $p[0] + $slotB` without `(int)` casts; PHPStan kept happy with `@var int|float`.
+3. `DispositionSupport::zeitraum` — dropped `!is_string` guards; `@var string` annotations only so non-string times still TypeError from `preg_match` as before.
+
+**Checks re-run (Docker):** phpunit OK (92 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (280/280 lines).
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-disposition-cluster`. Ticket stays open for remaining modules.
