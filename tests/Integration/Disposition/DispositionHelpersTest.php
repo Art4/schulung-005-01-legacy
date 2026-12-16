@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
+use DispositionHelpers;
 use PDO;
-use PHPUnit\Framework\Attributes\CoversFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 
 #[Medium]
-#[CoversFunction('nummern')]
-#[CoversFunction('pausen')]
+#[CoversClass(DispositionHelpers::class)]
 final class DispositionHelpersTest extends TestCase
 {
     private string $dbPath;
@@ -64,17 +64,34 @@ final class DispositionHelpersTest extends TestCase
         $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
-        $slots = nummern($this->db, $rehearsal);
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
 
         self::assertCount(1, $slots);
         self::assertSame(2, $slots[0][0]);
-        self::assertSame(band($rehearsal)[0], $slots[0][1]);
-        self::assertSame(band($rehearsal)[1], $slots[0][2]);
+        self::assertSame((new DispositionHelpers())->band($rehearsal)[0], $slots[0][1]);
+        self::assertSame((new DispositionHelpers())->band($rehearsal)[1], $slots[0][2]);
         self::assertSame('R', $slots[0][6]);
     }
 
     public function testPausenOnQuietDayReturnsEmpty(): void
     {
-        self::assertSame([], pausen($this->db, '2026-11-16'));
+        self::assertSame([], (new DispositionHelpers())->pausen($this->db, '2026-11-16'));
+    }
+
+    public function testWrappersMatchHelpers(): void
+    {
+        q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 2],
+        );
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+        $helpers = new DispositionHelpers();
+
+        self::assertSame($helpers->nummern($this->db, $rehearsal), nummern($this->db, $rehearsal));
+        self::assertSame($helpers->pausen($this->db, '2026-11-16'), pausen($this->db, '2026-11-16'));
+        self::assertSame($helpers->band($rehearsal), band($rehearsal));
+        self::assertSame($helpers->np($rehearsal, ['studio' => 0]), np($rehearsal, ['studio' => 0]));
     }
 }
