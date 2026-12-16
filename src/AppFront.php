@@ -88,11 +88,13 @@ final class AppFront
     private function ensureSession(): void
     {
         $sessions = theaterFile() . '.sessions';
-        if (!is_dir($sessions) && !mkdir($sessions, 0700, true) && !is_dir($sessions)) {
+        if (!is_dir($sessions) && !@mkdir($sessions, 0700, true) && !is_dir($sessions)) {
             throw new RuntimeException('Sitzungsverzeichnis konnte nicht angelegt werden.');
         }
-        session_save_path($sessions);
-        session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_save_path($sessions);
+            session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
+        }
         if (!isset($_SESSION['token'])) {
             $_SESSION['token'] = bin2hex(random_bytes(24));
         }

@@ -163,4 +163,126 @@ final class CastChangeTest extends TestCase
         self::assertSame(2, (int) $row['active']);
         self::assertSame(4, (int) $row['alternate']);
     }
+
+    public function testAbdeckungRoleNotOnPlanThrows(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Die Rolle steht in dieser Probe nicht auf dem Plan.');
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'abdeckung',
+            'role' => '2',
+            'id' => '1',
+            'person' => '3',
+            'day' => '2026-11-16',
+        ]);
+    }
+
+    public function testAbdeckungWithoutSprachfreigabeThrows(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (5,?,?)', ['OhneQual', 0]);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für diese Rolle fehlt die Sprachfreigabe.');
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'abdeckung',
+            'role' => '1',
+            'id' => '1',
+            'person' => '5',
+            'day' => '2026-11-16',
+        ]);
+    }
+
+    public function testUebernehmenWithoutAlternateThrows(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für diese Rolle gibt es keine Zweitbesetzung.');
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'uebernehmen',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+    }
+
+    public function testAufhebenWithoutAlternateKeepsPreviousAsAlternate(): void
+    {
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'aufheben',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+
+        $role = one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
+        self::assertNull($role['active']);
+        self::assertSame(2, (int) $role['alternate']);
+    }
+
+    public function testAufhebenWithNullActiveFreezesPastRoles(): void
+    {
+        q($this->db, 'UPDATE role SET active=NULL,alternate=NULL WHERE id=1');
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'V','L')",
+            ['Alt', 1, '2026-11-10', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (2,?,1)', ['1']);
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'aufheben',
+            'role' => '1',
+            'day' => '2026-11-16',
+            'person' => '',
+        ]);
+
+        self::assertNotNull(one($this->db, 'SELECT 1 FROM frozen_role WHERE rehearsal=? AND role=?', [2, 1]));
+    }
+
+    public function testStammbesetzungUpdatesFutureProben(): void
+    {
+        q($this->db, 'UPDATE role SET active=NULL,alternate=4 WHERE id=1');
+        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (3,?,?,?,?,?,?,'V','L')",
+            ['Zukunft', 1, '2026-11-25', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (3,?,1)', ['1']);
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'uebernehmen',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+
+        $role = one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
+        self::assertSame(4, (int) $role['active']);
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [3]);
+        self::assertSame('Stammbesetzung geändert', $note['note']);
+    }
+
+    public function testStammbesetzungFutureOhneSprachfreigabeThrows(): void
+    {
+        q($this->db, 'UPDATE role SET active=NULL,alternate=3 WHERE id=1');
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (4,?,?,?,?,?,?,'V','L')",
+            ['ZukunftOhne', 1, '2026-11-25', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (4,?,1)', ['1']);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Sprachfreigabe fehlt für „ZukunftOhne“.');
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'uebernehmen',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+    }
 }

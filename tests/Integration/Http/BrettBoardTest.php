@@ -63,4 +63,40 @@ final class BrettBoardTest extends TestCase
         self::assertNotFalse($board['published']);
         self::assertSame('Nachtrag · Neu', $board['rows'][0]['state']);
     }
+
+    public function testLoadPublishedCancelledMarksNachtragAbgesagt(): void
+    {
+        $db = new PDO('sqlite:' . $this->dbPath);
+        $db->exec("INSERT INTO publication VALUES ('2026-11-16')");
+        $db->exec("INSERT INTO published VALUES ('2026-11-16',1,'10:00','11:00',1,'B')");
+        $db->exec("UPDATE rehearsal SET status='X' WHERE id=1");
+
+        $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
+
+        self::assertSame('Nachtrag · Abgesagt', $board['rows'][0]['state']);
+    }
+
+    public function testLoadPublishedChangedMarksNachtragGeaendert(): void
+    {
+        $db = new PDO('sqlite:' . $this->dbPath);
+        $db->exec("INSERT INTO publication VALUES ('2026-11-16')");
+        $db->exec("INSERT INTO published VALUES ('2026-11-16',1,'10:00','11:00',1,'B')");
+        $db->exec("UPDATE rehearsal SET start='10:30' WHERE id=1");
+
+        $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
+
+        self::assertSame('Nachtrag · Geändert', $board['rows'][0]['state']);
+    }
+
+    public function testLoadIncludesBestellungNames(): void
+    {
+        $db = new PDO('sqlite:' . $this->dbPath);
+        $db->exec("INSERT INTO person(id,name,guest) VALUES (2,'Akteur',0)");
+        $db->exec("INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
+        $db->exec("INSERT INTO slot(rehearsal,scene,role,recorded) VALUES (1,'1',1,0)");
+
+        $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
+
+        self::assertSame('Akteur', $board['rows'][0]['names']);
+    }
 }

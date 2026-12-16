@@ -145,4 +145,135 @@ final class DayBoardTest extends TestCase
             [2, '2026-11-16', '12:00'],
         ));
     }
+
+    public function testGastReleasesOpenHold(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,3,0,100,NULL)');
+
+        $id = (new DayBoard())->apply($this->db, [
+            'op' => 'gast',
+            'day' => '2026-11-16',
+            'id' => '1',
+            'person' => '3',
+            'release' => 'anderweitig',
+        ]);
+
+        self::assertSame(0, $id);
+        $hold = one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
+        self::assertSame('anderweitig zugesagt', $hold['release']);
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        self::assertSame('Gastfreigabe: anderweitig zugesagt', $note['note']);
+    }
+
+    public function testGastAbsageEmpfangen(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Gast2', 1]);
+        q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,4,0,100,NULL)');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'gast',
+            'day' => '2026-11-16',
+            'id' => '1',
+            'person' => '4',
+            'release' => 'absage',
+        ]);
+
+        $hold = one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 4]);
+        self::assertSame('Absage empfangen', $hold['release']);
+    }
+
+    public function testZusatzWithoutPersonThrows(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Eine Person für die Bestellung wählen.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '',
+            'start' => '12:00',
+            'end' => '12:30',
+            'kind' => 'Kostüm',
+        ]);
+    }
+
+    public function testZusatzBlockedByOpenGastAbsage(): void
+    {
+        $fenster = band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
+        q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,2,?,?,NULL)', [
+            $fenster[0],
+            $fenster[1],
+        ]);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Die Absage für diese Person ist noch offen.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '12:00',
+            'end' => '12:30',
+            'kind' => 'Maske',
+        ]);
+    }
+
+    public function testZusatzBlockedByExistingAuxiliary(): void
+    {
+        q($this->db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (2,?,?,?,?)', [
+            '2026-11-16', '12:00', '12:30', 'Maske',
+        ]);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Es gibt bereits eine Zusatzbestellung.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '12:00',
+            'end' => '12:30',
+            'kind' => 'Maske',
+        ]);
+    }
+
+    public function testMitgliedWithoutPersonThrows(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Eine Person für das Ensemble wählen.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'mitglied',
+            'day' => '2026-11-16',
+            'person' => '',
+        ]);
+    }
+
+    public function testMitgliedRePrueftTroupeSlots(): void
+    {
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,recorded) VALUES (1,?,1,0)', ['1']);
+
+        $id = (new DayBoard())->apply($this->db, [
+            'op' => 'mitglied',
+            'day' => '2026-11-16',
+            'person' => '2',
+        ]);
+
+        self::assertSame(0, $id);
+        self::assertNotNull(one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
+    }
+
+    public function testAushangAlreadyPublishedThrows(): void
+    {
+        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für diesen Tag hängt bereits ein Plan aus.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'aushang',
+            'day' => '2026-11-16',
+        ]);
+    }
 }
