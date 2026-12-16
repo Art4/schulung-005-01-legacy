@@ -31,3 +31,21 @@ Combined with tickets 42 and 44 in one merge unit (same leftover `dispo.php` / H
 - **Done when:** same Docker checks as ticket 42; Kalender / Lookup pin cases unchanged; bodies live in `DispositionSupport`.
 - **Decisions:** Default — separate `DispositionSupport` from `DispositionLifecycle` (Kalender/lookups vs Absage/journal). Same merge unit as 42 and 44. BC promise none → wrappers stay.
 - **This merge request:** delivers the whole of tickets 42, 43 and 44.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/42-44-disposition-gather-deepen` delivers tickets 42, 43 and 44 together.
+
+Tip: `a8fdaf9d14342d940875feced26b1b8213845784`
+
+Pin: `DispositionLifecyclePinTest` (freigabe journal; raus → status X; kalender/zeitraum/termin/lookups) committed before structure moved. Class pins in `DispositionLifecycleTest` / `DispositionSupportTest`; existing Helpers / Scheduler / Call / CastChange / DayBoard / Guard pins stayed green.
+
+Change: `DispositionLifecycle` holds `freigabe` / `raus`; `DispositionSupport` holds Kalender and Probe/Raum/Person/Sprache lookups; `dispo.php` keeps one-line wrappers; `DispositionHelpers::slotFenster` orchestrates `slotsMitCast` / `slotPersonen` / `bestellFenster` / `slotZeilenAnhaengen`.
+
+Checks (Docker): phpunit OK (29 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%. Helpers class complexity at default PHPMD limits rose slightly (method-count effect of the slotFenster split); `slotFenster` itself no longer exceeds method complexity / NPath thresholds.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/42-44-disposition-gather-deepen`, then set tickets 42–44 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
+
