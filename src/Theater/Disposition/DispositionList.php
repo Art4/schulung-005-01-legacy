@@ -51,7 +51,7 @@ final class DispositionList
         /** @var list<array<string, mixed>> $holds */
         $holds = q($d, 'SELECT DISTINCT g.rehearsal,g.person,p.name,r.title FROM guest_hold g JOIN person p ON p.id=g.person
             JOIN rehearsal r ON r.id=g.rehearsal WHERE r.day=? AND release IS NULL', [$day])->fetchAll();
-        $warn = pausen($d, $day);
+        $warn = (new DispositionPausen())->pausen($d, $day);
         /** @var list<array<string, mixed>> $auxiliaries */
         $auxiliaries = q(
             $d,
@@ -98,8 +98,8 @@ final class DispositionList
         foreach ($slots as &$s) {
             $s['member_names'] = $s['troupe']
                 ? array_map(static function ($id) use ($d) {
-                    return personName($d, $id);
-                }, aufruf($d, $s))
+                    return (new DispositionSupport())->personName($d, $id);
+                }, (new DispositionHelpers())->aufruf($d, $s))
                 : [];
         }
         unset($s);

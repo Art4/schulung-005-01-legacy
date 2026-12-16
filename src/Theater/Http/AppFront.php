@@ -7,6 +7,7 @@ namespace Theater\Http;
 use PDO;
 use RuntimeException;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionSupport;
 
 /**
  * HTTP front formerly inlined in {@see dispatch()} in index.php.
@@ -33,7 +34,7 @@ final class AppFront
 
         /** @var string $dayRaw */
         $dayRaw = val($request->query(), 'day');
-        $day = kalender($dayRaw);
+        $day = (new DispositionSupport())->kalender($dayRaw);
         /** @var int|float|string $idRaw */
         $idRaw = val($request->query(), 'id');
         $id = (int) $idRaw;
@@ -153,7 +154,7 @@ final class AppFront
         $action = $actions[$op];
         /** @var string $returnDayRaw */
         $returnDayRaw = val($form, 'return_day');
-        $returnDay = kalender($returnDayRaw);
+        $returnDay = (new DispositionSupport())->kalender($returnDayRaw);
         try {
             $id = schreibe($d, function () use ($controller, $action, $form) {
                 return $controller->$action($form);
@@ -170,7 +171,7 @@ final class AppFront
             /** @var int|string $tid */
             $tid = $id;
             /** @var string $dayFromTermin */
-            $dayFromTermin = termin($d, $tid)['day'];
+            $dayFromTermin = (new DispositionSupport())->termin($d, $tid)['day'];
             $returnDay = $dayFromTermin;
         }
 

@@ -8,6 +8,8 @@ use PDO;
 use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionSupport;
 
 /**
  * Termin lifecycle formerly inline in {@see DispositionController::terminAction()}.
@@ -33,14 +35,14 @@ final class RehearsalScheduler
             return $this->absagen($db, $id);
         }
 
-        $old = $id ? termin($db, $id) : null;
+        $old = $id ? (new DispositionSupport())->termin($db, $id) : null;
         if ($old && ($old['status'] == 'X') != ($op == 'wieder')) {
             throw new DispoFehler('Diesen Vorgang zuerst in der Terminliste neu öffnen.');
         }
 
         $r = $this->validierenUndBauen($db, $form, $old, $op);
         $id = $this->persistieren($db, $r, $id, $old !== null);
-        $r = termin($db, $id);
+        $r = (new DispositionSupport())->termin($db, $id);
         $this->nachbuchung($db, $form, $r, $old, $op);
 
         return $id;
@@ -48,9 +50,9 @@ final class RehearsalScheduler
 
     private function absagen(PDO $db, int $id): int
     {
-        $r = termin($db, $id);
+        $r = (new DispositionSupport())->termin($db, $id);
         if ($r['status'] != 'X') {
-            raus($db, $r, 'Probe abgesagt');
+            (new DispositionLifecycle())->raus($db, $r, 'Probe abgesagt');
         }
 
         return $id;
@@ -83,7 +85,7 @@ final class RehearsalScheduler
         $start = val($form, 'start');
         /** @var string $end */
         $end = val($form, 'end');
-        zeitraum($day, $start, $end);
+        (new DispositionSupport())->zeitraum($day, $start, $end);
         /** @var int|float|string $roomRaw */
         $roomRaw = val($form, 'room');
         $room = (int) $roomRaw;
@@ -98,7 +100,7 @@ final class RehearsalScheduler
         /** @var string $lang */
         $lang = val($form, 'language');
         if ($title == '' || strlen($title) > 160 || !in_array($kind, ['L', 'R', 'T', 'F'], true)
-            || !in_array($lang, ['', 'de', 'en'], true) || !raum($db, $room)
+            || !in_array($lang, ['', 'de', 'en'], true) || !(new DispositionSupport())->raum($db, $room)
             || !one($db, 'SELECT 1 FROM production WHERE id=?', [$prod])) {
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
         }
@@ -199,13 +201,13 @@ final class RehearsalScheduler
      */
     private function vormerkungenFreigeben(PDO $db, array $form, array $r): void
     {
-        foreach (pruef($db, $r, isset($form['override'])) as $x) {
+        foreach ((new RehearsalGuard())->assertAllowed($db, $r, (int) isset($form['override'])) as $x) {
             /** @var string|int|float $rTitle */
             $rTitle = $r['title'];
             /** @var string|int|float $xTitle */
             $xTitle = $x['title'];
-            raus($db, $x, 'Vormerkung wegen „' . $rTitle . '“ freigegeben');
-            freigabe($db, $r, 'Vorrang vor „' . $xTitle . '“ bestätigt');
+            (new DispositionLifecycle())->raus($db, $x, 'Vormerkung wegen „' . $rTitle . '“ freigegeben');
+            (new DispositionLifecycle())->freigabe($db, $r, 'Vorrang vor „' . $xTitle . '“ bestätigt');
         }
     }
 
@@ -240,7 +242,7 @@ final class RehearsalScheduler
     private function wiederAnsetzenJournal(PDO $db, array $r): void
     {
         q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
-        freigabe($db, $r, 'Probe wieder angesetzt');
+        (new DispositionLifecycle())->freigabe($db, $r, 'Probe wieder angesetzt');
     }
 
     /**
@@ -248,7 +250,7 @@ final class RehearsalScheduler
      */
     private function neuAnsetzenJournal(PDO $db, array $r): void
     {
-        freigabe($db, $r, $r['status'] == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
+        (new DispositionLifecycle())->freigabe($db, $r, $r['status'] == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
     }
 
     /**
@@ -289,14 +291,14 @@ final class RehearsalScheduler
         /** @var int|string $newRoom */
         $newRoom = $r['room'];
         /** @var array<string, mixed> $oldRaum */
-        $oldRaum = raum($db, $oldRoom);
+        $oldRaum = (new DispositionSupport())->raum($db, $oldRoom);
         /** @var array<string, mixed> $newRaum */
-        $newRaum = raum($db, $newRoom);
+        $newRaum = (new DispositionSupport())->raum($db, $newRoom);
         /** @var string|int|float $oldName */
         $oldName = $oldRaum['name'];
         /** @var string|int|float $newName */
         $newName = $newRaum['name'];
-        freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . $oldName
+        (new DispositionLifecycle())->freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . $oldName
             . ' → ' . $neu . ' / ' . $newName);
     }
 
@@ -306,7 +308,7 @@ final class RehearsalScheduler
      */
     private function statusOderDatenJournal(PDO $db, array $r, array $old): void
     {
-        freigabe($db, $r, $old['status'] != $r['status'] ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
+        (new DispositionLifecycle())->freigabe($db, $r, $old['status'] != $r['status'] ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
     }
 
     /**
@@ -316,7 +318,7 @@ final class RehearsalScheduler
     private function dispositionsfreigabeJournal(PDO $db, array $r, ?array $old): void
     {
         if ($r['approved'] && (!$old || !$old['approved'])) {
-            freigabe($db, $r, 'Dispositionsfreigabe erteilt');
+            (new DispositionLifecycle())->freigabe($db, $r, 'Dispositionsfreigabe erteilt');
         }
     }
 

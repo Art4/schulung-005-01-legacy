@@ -8,8 +8,6 @@ use Theater\Http\Response;
 
 require_once __DIR__ . '/../src/bootstrap/db.php';
 require_once __DIR__ . '/../src/bootstrap/view.php';
-require_once __DIR__ . '/../src/bootstrap/dispo.php';
-
 if (!function_exists('dispatch')) {
     function dispatch(Request $request)
     {

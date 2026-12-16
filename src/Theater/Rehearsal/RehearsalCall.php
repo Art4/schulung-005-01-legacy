@@ -8,6 +8,8 @@ use PDO;
 use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionSupport;
 
 /**
  * Slot Bestellung formerly inline in {@see DispositionController::aufrufAction()}.
@@ -25,7 +27,7 @@ final class RehearsalCall
     {
         /** @var int|float|string $idRaw */
         $idRaw = val($form, 'id');
-        $r = termin($db, (int) $idRaw);
+        $r = (new DispositionSupport())->termin($db, (int) $idRaw);
         if ($r['status'] == 'X') {
             throw new DispoFehler('Die Probe ist abgesagt.');
         }
@@ -37,9 +39,9 @@ final class RehearsalCall
         if ($op != 'einsatz') {
             $this->slotAendern($db, $r, $form, $op);
         }
-        pruef($db, $r);
+        (new RehearsalGuard())->assertAllowed($db, $r);
         (new DispositionFreeze())->beiAushangFestschreiben($db, $r);
-        freigabe($db, $r, 'Bestellung geändert');
+        (new DispositionLifecycle())->freigabe($db, $r, 'Bestellung geändert');
 
         /** @var int|string|float $id */
         $id = $r['id'];

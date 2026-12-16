@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(DayBoard::class)]
@@ -29,7 +30,6 @@ final class DayBoardTest extends TestCase
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
         require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -197,7 +197,7 @@ final class DayBoardTest extends TestCase
 
     public function testZusatzBlockedByOpenGastAbsage(): void
     {
-        $fenster = band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
+        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
         q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,2,?,?,NULL)', [
             $fenster[0],
             $fenster[1],

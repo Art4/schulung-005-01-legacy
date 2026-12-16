@@ -5,7 +5,6 @@ parameters:
         - tests/Unit
     scanFiles:
         - src/bootstrap/db.php
-        - src/bootstrap/dispo.php
         - src/bootstrap/view.php
     excludePaths:
         - vendor

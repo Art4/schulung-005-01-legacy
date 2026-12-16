@@ -9,6 +9,9 @@ use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionPersonConstraints;
 use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionSupport;
+use Theater\Rehearsal\RehearsalGuard;
 
 /**
  * Day-level Disposition ops formerly inline in {@see DispositionController::tagAction()}.
@@ -28,7 +31,7 @@ final class DayBoard
     {
         /** @var string $dayRaw */
         $dayRaw = val($form, 'day');
-        $day = kalender($dayRaw);
+        $day = (new DispositionSupport())->kalender($dayRaw);
         /** @var string $op */
         $op = val($form, 'op');
         if ($op == 'gast') {
@@ -51,7 +54,7 @@ final class DayBoard
     {
         /** @var int|float|string $idRaw */
         $idRaw = val($form, 'id');
-        $r = termin($db, (int) $idRaw);
+        $r = (new DispositionSupport())->termin($db, (int) $idRaw);
         $reason = val($form, 'release') == 'anderweitig' ? 'anderweitig zugesagt' : 'Absage empfangen';
         /** @var int|float|string $personRaw */
         $personRaw = val($form, 'person');
@@ -60,7 +63,7 @@ final class DayBoard
             'UPDATE guest_hold SET release=? WHERE rehearsal=? AND person=? AND release IS NULL',
             [$reason, $r['id'], (int) $personRaw],
         );
-        freigabe($db, $r, 'Gastfreigabe: ' . $reason);
+        (new DispositionLifecycle())->freigabe($db, $r, 'Gastfreigabe: ' . $reason);
     }
 
     /**
@@ -87,13 +90,13 @@ final class DayBoard
         $start = val($form, 'start');
         /** @var string $end */
         $end = val($form, 'end');
-        zeitraum($day, $start, $end);
+        (new DispositionSupport())->zeitraum($day, $start, $end);
         $art = val($form, 'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
         if (!$p) {
             throw new DispoFehler('Eine Person für die Bestellung wählen.');
         }
 
-        return [$p, $start, $end, $art, band(['day' => $day, 'start' => $start, 'end' => $end])];
+        return [$p, $start, $end, $art, (new DispositionSupport())->band(['day' => $day, 'start' => $start, 'end' => $end])];
     }
 
     /**
@@ -152,7 +155,7 @@ final class DayBoard
         foreach (q($db, "SELECT DISTINCT r.* FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
             WHERE s.troupe=1 AND r.status<>'X' AND NOT EXISTS (SELECT 1 FROM frozen f WHERE f.rehearsal=r.id)") as $r) {
             /** @var array<string, mixed> $r */
-            pruef($db, $r);
+            (new RehearsalGuard())->assertAllowed($db, $r);
         }
     }
 
@@ -193,7 +196,7 @@ final class DayBoard
         /** @var int|string|float $rid */
         $rid = $r['id'];
         $freeze->festschreiben($db, (int) $rid);
-        freigabe($db, $r, 'Im Tagesplan veröffentlicht');
+        (new DispositionLifecycle())->freigabe($db, $r, 'Im Tagesplan veröffentlicht');
     }
 
     private function wahl(PDO $db, string $table, mixed $val): ?int

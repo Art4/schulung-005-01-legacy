@@ -70,7 +70,7 @@ final class DispositionHelpers
         $l = [];
         $m = [];
         $sx = $this->slotsMitCast($d, $r);
-        $lng = sprache($d, $r);
+        $lng = (new DispositionSupport())->sprache($d, $r);
         while (($s = $sx->fetch()) !== false) {
             /** @var array<string, mixed> $s */
             if ($s['recorded']) {

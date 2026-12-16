@@ -8,9 +8,10 @@ use PDO;
 use Theater\Disposition\DispositionPersonConstraints;
 use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionHelpers;
 
 /**
- * Proben-Prüflogik formerly inline in {@see pruef()}.
+ * Proben-Prüflogik formerly inline in procedural {@see pruef()} (retired with ticket 79).
  * Room / Übergang checks live in {@see RehearsalClash}.
  * Gast-Absage / Auxiliary overlap live in {@see DispositionPersonConstraints}.
  * Transitional beside {@see RaumplanService}.
@@ -26,12 +27,12 @@ final class RehearsalGuard
      */
     public function assertAllowed(PDO $db, array $rehearsal, int $overrideVormerkungen = 0): array
     {
-        $z = band($rehearsal);
+        $z = (new DispositionSupport())->band($rehearsal);
         /** @var int|string $roomId */
         $roomId = $rehearsal['room'];
         /** @var array<string, mixed> $r0 */
-        $r0 = raum($db, $roomId);
-        $xx = nummern($db, $rehearsal);
+        $r0 = (new DispositionSupport())->raum($db, $roomId);
+        $xx = (new DispositionHelpers())->nummern($db, $rehearsal);
         $confirmed = $rehearsal['status'] == 'B';
         $this->assertBestaetigung($rehearsal, $r0, $confirmed);
         $this->assertPersonen($db, $rehearsal, $xx, $confirmed);
@@ -110,7 +111,7 @@ final class RehearsalGuard
             $db,
             $person,
             $role,
-            sprache($db, $rehearsal),
+            (new DispositionSupport())->sprache($db, $rehearsal),
         )) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
@@ -124,12 +125,12 @@ final class RehearsalGuard
     {
         for ($j = 0; $j < $i; $j++) {
             $bb = $xx[$j];
-            if ($aa[0] == $bb[0] && schnitt($aa[1], $aa[2], $bb[1], $bb[2])
+            if ($aa[0] == $bb[0] && (new DispositionSupport())->schnitt($aa[1], $aa[2], $bb[1], $bb[2])
                 && (($aa[4] && $bb[4] && $aa[4] != $bb[4]) || $aa[6] != $bb[6])) {
                 /** @var int|string $person */
                 $person = $aa[0];
                 /** @var string $personLabel */
-                $personLabel = personName($db, $person);
+                $personLabel = (new DispositionSupport())->personName($db, $person);
                 throw new DispoFehler($personLabel . ' hat zwei gleichzeitige Einsätze in dieser Probe.');
             }
         }
@@ -156,7 +157,7 @@ final class RehearsalGuard
             /** @var int|string $person */
             $person = $aa[0];
             /** @var string $personLabel */
-            $personLabel = personName($db, $person);
+            $personLabel = (new DispositionSupport())->personName($db, $person);
             /** @var string|int|float $kind */
             $kind = $aw['kind'];
             throw new DispoFehler($personLabel . ' ist in ' . $kind . ' bestellt.');
@@ -183,7 +184,7 @@ final class RehearsalGuard
             /** @var int|string $person */
             $person = $aa[0];
             /** @var string $personLabel */
-            $personLabel = personName($db, $person);
+            $personLabel = (new DispositionSupport())->personName($db, $person);
             throw new DispoFehler('Beim Gast ' . $personLabel . ' ist eine Absage noch offen.');
         }
     }

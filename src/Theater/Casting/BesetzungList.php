@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Casting;
 
 use PDO;
+use Theater\Disposition\DispositionSupport;
 
 /**
  * Besetzung index view model formerly inline in {@see BesetzungController::indexAction()}
@@ -35,7 +36,7 @@ final class BesetzungList
             'roles' => $roles,
             'abdeckungen' => $probe ? $this->abdeckungenFuerProbe($d, $probe) : [],
             'dayProbes' => $this->probenMitRollenbestellung($d, $day),
-            'probeLanguage' => $probe ? sprache($d, $probe) : null,
+            'probeLanguage' => $probe ? (new DispositionSupport())->sprache($d, $probe) : null,
         ];
     }
 

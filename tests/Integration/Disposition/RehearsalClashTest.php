@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalClash;
+use Theater\Disposition\DispositionHelpers;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(RehearsalClash::class)]
@@ -22,8 +24,6 @@ final class RehearsalClashTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -61,10 +61,10 @@ final class RehearsalClashTest extends TestCase
     {
         $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$rehearsalId]);
         self::assertNotNull($rehearsal);
-        $r0 = raum($this->db, $rehearsal['room']);
+        $r0 = (new DispositionSupport())->raum($this->db, $rehearsal['room']);
         self::assertNotNull($r0);
 
-        return [$rehearsal, $r0, band($rehearsal), nummern($this->db, $rehearsal)];
+        return [$rehearsal, $r0, (new DispositionSupport())->band($rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal)];
     }
 
     public function testConfirmedRoomClashThrows(): void

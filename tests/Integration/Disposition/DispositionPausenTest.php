@@ -21,8 +21,6 @@ final class DispositionPausenTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-        
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -52,14 +50,6 @@ final class DispositionPausenTest extends TestCase
     public function testPausenOnQuietDayReturnsEmpty(): void
     {
         self::assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
-    }
-
-    public function testWrapperMatchesModule(): void
-    {
-        self::assertSame(
-            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
-            pausen($this->db, '2026-11-16'),
-        );
     }
 
     public function testWarnsWhenGapBetweenRoleBlocksUnderThirtyMinutes(): void

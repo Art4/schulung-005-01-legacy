@@ -9,6 +9,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(DispositionPersonConstraints::class)]
@@ -21,8 +22,6 @@ final class DispositionPersonConstraintsTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-        
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -61,7 +60,7 @@ final class DispositionPersonConstraintsTest extends TestCase
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '10:00', '10:30', 'Maske'],
         );
-        $fenster = band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
+        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
 
         $row = (new DispositionPersonConstraints())->overlappingAuxiliary(
             $this->db,
@@ -82,7 +81,7 @@ final class DispositionPersonConstraintsTest extends TestCase
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '08:00', '08:30', 'Maske'],
         );
-        $fenster = band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
 
         self::assertNull(
             (new DispositionPersonConstraints())->overlappingAuxiliary(
@@ -97,7 +96,7 @@ final class DispositionPersonConstraintsTest extends TestCase
 
     public function testHasOpenGastAbsageRespectsExceptRehearsal(): void
     {
-        $fenster = band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
         q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)',
@@ -116,14 +115,14 @@ final class DispositionPersonConstraintsTest extends TestCase
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],
         );
-        $fenster = band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
+        $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
         $c = new DispositionPersonConstraints();
 
         self::assertSame(
             'Andere Probe',
             $c->overlappingProbeTitle($this->db, '2026-11-16', 2, $fenster[0], $fenster[1]),
         );
-        $frei = band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
+        $frei = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
         self::assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $frei[0], $frei[1]));
     }
 }

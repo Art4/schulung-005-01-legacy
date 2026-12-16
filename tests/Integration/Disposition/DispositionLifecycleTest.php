@@ -9,6 +9,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(DispositionLifecycle::class)]
@@ -21,8 +22,6 @@ final class DispositionLifecycleTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -53,24 +52,20 @@ final class DispositionLifecycleTest extends TestCase
         }
     }
 
-    public function testFreigabeMatchesWrapper(): void
+    public function testFreigabeWritesJournalNote(): void
     {
-        $r = termin($this->db, 1);
+        $r = (new DispositionSupport())->termin($this->db, 1);
         (new DispositionLifecycle())->freigabe($this->db, $r, 'Modul-Notiz');
-        $viaClass = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $row = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
 
-        freigabe($this->db, $r, 'Wrapper-Notiz');
-        $viaWrapper = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-
-        self::assertSame('Modul-Notiz', $viaClass['note']);
-        self::assertSame('Wrapper-Notiz', $viaWrapper['note']);
+        self::assertSame('Modul-Notiz', $row['note']);
     }
 
-    public function testRausMatchesWrapper(): void
+    public function testRausSetsStatusXAndJournal(): void
     {
-        $r = termin($this->db, 1);
+        $r = (new DispositionSupport())->termin($this->db, 1);
         (new DispositionLifecycle())->raus($this->db, $r, 'Modul-Absage');
-        $row = termin($this->db, 1);
+        $row = (new DispositionSupport())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
         self::assertSame('Modul-Absage', one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
     }
@@ -83,7 +78,7 @@ final class DispositionLifecycleTest extends TestCase
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 3],
         );
-        $r = termin($this->db, 1);
+        $r = (new DispositionSupport())->termin($this->db, 1);
 
         (new DispositionLifecycle())->raus($this->db, $r, 'Gast-Absage');
 
@@ -102,11 +97,11 @@ final class DispositionLifecycleTest extends TestCase
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 3],
         );
-        $r = termin($this->db, 1);
+        $r = (new DispositionSupport())->termin($this->db, 1);
 
         (new DispositionLifecycle())->raus($this->db, $r, 'Vormerk-Absage');
 
         self::assertNull(one($this->db, 'SELECT 1 AS ok FROM guest_hold WHERE rehearsal=?', [1]));
-        self::assertSame('X', termin($this->db, 1)['status']);
+        self::assertSame('X', (new DispositionSupport())->termin($this->db, 1)['status']);
     }
 }

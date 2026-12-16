@@ -7,6 +7,8 @@ namespace Theater\Casting;
 use PDO;
 use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionLifecycle;
+use Theater\Rehearsal\RehearsalGuard;
 
 /**
  * Besetzung changes formerly inline in {@see BesetzungController::wechselAction()}.
@@ -58,7 +60,7 @@ final class CastChange
     {
         /** @var int|float|string $idRaw */
         $idRaw = val($form, 'id');
-        $p = termin($db, (int) $idRaw);
+        $p = (new DispositionSupport())->termin($db, (int) $idRaw);
         if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
             throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
         }
@@ -82,7 +84,7 @@ final class CastChange
         $person = (int) $personRaw;
         /** @var int|string $roleId */
         $roleId = $r->id;
-        if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $roleId, sprache($db, $p))) {
+        if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $roleId, (new DispositionSupport())->sprache($db, $p))) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
         q(
@@ -98,9 +100,9 @@ final class CastChange
     private function einzelabdeckungNachschreiben(PDO $db, array $p): void
     {
         if ($p['status'] != 'X') {
-            pruef($db, $p);
+            (new RehearsalGuard())->assertAllowed($db, $p);
         }
-        freigabe($db, $p, 'Einzelabdeckung geändert');
+        (new DispositionLifecycle())->freigabe($db, $p, 'Einzelabdeckung geändert');
     }
 
     /**
@@ -110,7 +112,7 @@ final class CastChange
     {
         /** @var string $dayRaw */
         $dayRaw = val($form, 'day');
-        $from = kalender($dayRaw);
+        $from = (new DispositionSupport())->kalender($dayRaw);
         $bisher = $r->active;
         $this->stammbesetzungAnwenden($r, $op);
         $orm->save($r);
@@ -197,14 +199,14 @@ final class CastChange
                 $db,
                 $active,
                 $roleId,
-                sprache($db, $p),
+                (new DispositionSupport())->sprache($db, $p),
             )) {
                 /** @var string|int|float $title */
                 $title = $p['title'];
                 throw new DispoFehler('Sprachfreigabe fehlt für „' . $title . '“.');
             }
-            pruef($db, $p);
-            freigabe($db, $p, 'Stammbesetzung geändert');
+            (new RehearsalGuard())->assertAllowed($db, $p);
+            (new DispositionLifecycle())->freigabe($db, $p, 'Stammbesetzung geändert');
         }
     }
 }

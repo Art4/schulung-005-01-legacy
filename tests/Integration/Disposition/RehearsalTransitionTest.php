@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalTransition;
+use Theater\Disposition\DispositionHelpers;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(RehearsalTransition::class)]
@@ -22,8 +24,6 @@ final class RehearsalTransitionTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -84,9 +84,9 @@ final class RehearsalTransitionTest extends TestCase
         );
         self::assertNotNull($rehearsal);
         self::assertNotNull($other);
-        $r0 = raum($this->db, $rehearsal['room']);
-        $xx = nummern($this->db, $rehearsal);
-        $p = band($other);
+        $r0 = (new DispositionSupport())->raum($this->db, $rehearsal['room']);
+        $xx = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+        $p = (new DispositionSupport())->band($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
@@ -139,10 +139,10 @@ final class RehearsalTransitionTest extends TestCase
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            raum($this->db, $rehearsal['room']),
-            nummern($this->db, $rehearsal),
+            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            band($other),
+            (new DispositionSupport())->band($other),
         );
     }
 
@@ -182,10 +182,10 @@ final class RehearsalTransitionTest extends TestCase
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            raum($this->db, $rehearsal['room']),
-            nummern($this->db, $rehearsal),
+            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            band($other),
+            (new DispositionSupport())->band($other),
         );
 
         self::assertTrue(true);
@@ -230,10 +230,10 @@ final class RehearsalTransitionTest extends TestCase
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            raum($this->db, $rehearsal['room']),
-            nummern($this->db, $rehearsal),
+            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            band($other),
+            (new DispositionSupport())->band($other),
         );
     }
 
@@ -277,10 +277,10 @@ final class RehearsalTransitionTest extends TestCase
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            raum($this->db, $rehearsal['room']),
-            nummern($this->db, $rehearsal),
+            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            band($other),
+            (new DispositionSupport())->band($other),
         );
     }
 
@@ -323,10 +323,10 @@ final class RehearsalTransitionTest extends TestCase
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
             $rehearsal,
-            raum($this->db, $rehearsal['room']),
-            nummern($this->db, $rehearsal),
+            (new DispositionSupport())->raum($this->db, $rehearsal['room']),
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
             $other,
-            band($other),
+            (new DispositionSupport())->band($other),
         );
     }
 }

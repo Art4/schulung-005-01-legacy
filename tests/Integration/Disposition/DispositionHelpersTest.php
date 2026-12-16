@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(DispositionHelpers::class)]
@@ -22,8 +23,6 @@ final class DispositionHelpersTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -69,8 +68,8 @@ final class DispositionHelpersTest extends TestCase
 
         self::assertCount(1, $slots);
         self::assertSame(2, $slots[0][0]);
-        self::assertSame(band($rehearsal)[0], $slots[0][1]);
-        self::assertSame(band($rehearsal)[1], $slots[0][2]);
+        self::assertSame((new DispositionSupport())->band($rehearsal)[0], $slots[0][1]);
+        self::assertSame((new DispositionSupport())->band($rehearsal)[1], $slots[0][2]);
         self::assertSame('R', $slots[0][6]);
     }
 
@@ -85,8 +84,8 @@ final class DispositionHelpersTest extends TestCase
         self::assertNotNull($rehearsal);
         $helpers = new DispositionHelpers();
 
-        self::assertSame($helpers->nummern($this->db, $rehearsal), nummern($this->db, $rehearsal));
-        self::assertSame($helpers->np($rehearsal, ['studio' => 0]), np($rehearsal, ['studio' => 0]));
+        self::assertSame($helpers->nummern($this->db, $rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal));
+        self::assertSame($helpers->np($rehearsal, ['studio' => 0]), (new DispositionHelpers())->np($rehearsal, ['studio' => 0]));
     }
 
     public function testAufrufUsesCalledWhenFrozen(): void

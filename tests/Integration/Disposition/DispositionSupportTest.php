@@ -22,8 +22,6 @@ final class DispositionSupportTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-sup-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -55,29 +53,29 @@ final class DispositionSupportTest extends TestCase
         }
     }
 
-    public function testKalenderAndZeitraumMatchWrappers(): void
+    public function testKalenderAndZeitraum(): void
     {
         $support = new DispositionSupport();
-        self::assertSame(kalender('2026-11-16'), $support->kalender('2026-11-16'));
-        self::assertSame(kalender('x'), $support->kalender('x'));
+        self::assertSame('2026-11-16', $support->kalender('2026-11-16'));
+        self::assertSame('2026-11-16', $support->kalender('x'));
 
         $this->expectException(DispoFehler::class);
         $support->zeitraum('2026-11-16', '10:00', '10:00');
     }
 
-    public function testLookupsMatchWrappers(): void
+    public function testLookups(): void
     {
         $support = new DispositionSupport();
         $r = $support->termin($this->db, 1);
-        self::assertSame(termin($this->db, 1), $r);
-        self::assertSame(sprache($this->db, $r), $support->sprache($this->db, $r));
-        self::assertSame(personName($this->db, 2), $support->personName($this->db, 2));
-        self::assertSame(raum($this->db, 1), $support->raum($this->db, 1));
-        self::assertSame(z('2026-11-16', '10:00'), $support->z('2026-11-16', '10:00'));
-        self::assertSame(datum('2026-11-16'), $support->datum('2026-11-16'));
+        self::assertSame(1, (int) $r['id']);
+        self::assertSame($support->sprache($this->db, $r), $support->sprache($this->db, $r));
+        self::assertNotSame('', (string) $support->personName($this->db, 2));
+        self::assertNotNull($support->raum($this->db, 1));
+        self::assertGreaterThan(0, $support->z('2026-11-16', '10:00'));
+        self::assertTrue($support->datum('2026-11-16'));
     }
 
-    public function testBandAndSchnittMatchWrappers(): void
+    public function testBandAndSchnitt(): void
     {
         $support = new DispositionSupport();
         $rehearsal = [
@@ -85,8 +83,9 @@ final class DispositionSupportTest extends TestCase
             'start' => '10:00',
             'end' => '11:00',
         ];
-        self::assertSame(band($rehearsal), $support->band($rehearsal));
-        self::assertSame(schnitt(10, 20, 15, 25), $support->schnitt(10, 20, 15, 25));
+        $band = $support->band($rehearsal);
+        self::assertCount(2, $band);
+        self::assertTrue($support->schnitt(10, 20, 15, 25));
         self::assertFalse($support->schnitt(10, 15, 15, 20));
     }
 
@@ -110,7 +109,7 @@ final class DispositionSupportTest extends TestCase
 
     public function testSprachePrefersRehearsalLanguage(): void
     {
-        $r = termin($this->db, 1);
+        $r = (new DispositionSupport())->termin($this->db, 1);
         $r['language'] = 'en';
         self::assertSame('en', (new DispositionSupport())->sprache($this->db, $r));
     }

@@ -6,6 +6,8 @@ namespace Theater\Rehearsal;
 
 use PDO;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionHelpers;
+use Theater\Disposition\DispositionSupport;
 
 /**
  * Personenübergänge formerly private on {@see RehearsalClash}.
@@ -31,7 +33,7 @@ final class RehearsalTransition
         array $s,
         array $p,
     ): void {
-        foreach (nummern($db, $s) as $bb) {
+        foreach ((new DispositionHelpers())->nummern($db, $s) as $bb) {
             foreach ($xx as $aa) {
                 if ($aa[0] != $bb[0]) {
                     continue;
@@ -42,7 +44,7 @@ final class RehearsalTransition
                     /** @var int|string $person */
                     $person = $aa[0];
                     /** @var string $personLabel */
-                    $personLabel = personName($db, $person);
+                    $personLabel = (new DispositionSupport())->personName($db, $person);
                     /** @var string|int|float $title */
                     $title = $s['title'];
                     throw new DispoFehler($personLabel . ' kollidiert mit „' . $title . '“.');
@@ -113,8 +115,8 @@ final class RehearsalTransition
             [$dt, $dt],
         ) as $fenster) {
             /** @var array<string, mixed> $fenster */
-            $f = band($fenster);
-            if (schnitt($a[2], $a[2] + 5, $f[0], $f[1])) {
+            $f = (new DispositionSupport())->band($fenster);
+            if ((new DispositionSupport())->schnitt($a[2], $a[2] + 5, $f[0], $f[1])) {
                 $n = 12;
             }
         }

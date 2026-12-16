@@ -10,6 +10,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalGuard;
+use Theater\Disposition\DispositionSupport;
 
 #[Medium]
 #[CoversClass(RehearsalGuard::class)]
@@ -22,8 +23,6 @@ final class RehearsalGuardTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -60,7 +59,7 @@ final class RehearsalGuardTest extends TestCase
         $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
-        $result = pruef($this->db, $rehearsal);
+        $result = (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
 
         self::assertSame([], $result);
     }
@@ -78,10 +77,10 @@ final class RehearsalGuardTest extends TestCase
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Die Bodenfreigabe für diese Probe fehlt.');
 
-        pruef($this->db, $rehearsal);
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
 
-    public function testGuardMatchesPruefWrapper(): void
+    public function testAssertAllowedAllowsVormerkungWithoutClash(): void
     {
         q(
             $this->db,
@@ -91,10 +90,7 @@ final class RehearsalGuardTest extends TestCase
         $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
-        $viaWrapper = pruef($this->db, $rehearsal);
-        $viaGuard = (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
-
-        self::assertSame($viaWrapper, $viaGuard);
+        self::assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
     }
 
     public function testConfirmedRoomClashIsBlocked(): void
@@ -115,7 +111,7 @@ final class RehearsalGuardTest extends TestCase
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Raumbelegung kollidiert mit „Erste“.');
 
-        pruef($this->db, $rehearsal);
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
 
     public function testConfirmedCuesWithoutInspIsBlocked(): void
@@ -241,7 +237,7 @@ final class RehearsalGuardTest extends TestCase
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
             ['Neue', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        $hold = band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        $hold = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
         q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,3,?,?)',

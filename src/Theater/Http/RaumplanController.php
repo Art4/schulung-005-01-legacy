@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Theater\Http;
 
+use Theater\Disposition\DispositionSupport;
+
 /**
  * @SuppressWarnings("PHPMD.UnusedLocalVariable")
  */
@@ -18,7 +20,7 @@ final class RaumplanController
 
     public function __invoke(Request $request): Response
     {
-        $day = kalender(val($request->query(), 'day'));
+        $day = (new DispositionSupport())->kalender(val($request->query(), 'day'));
         $rows = $this->service->belegungAm($day);
         ob_start();
         dayPicker('/raumplan', $day);

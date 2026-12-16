@@ -9,10 +9,12 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Disposition\DispositionLifecycle;
+use Theater\Disposition\DispositionSupport;
 
 /**
- * Pin for Absage / Freigabe and Kalender / Lookup helpers before gather (tickets 42–43).
- * CoversNothing: pins procedural wrappers in dispo.php until DispositionLifecycle / DispositionSupport exist.
+ * Pin for Absage / Freigabe and Kalender / Lookup helpers (tickets 42–43).
+ * CoversNothing: characterization pin at the DispositionLifecycle / DispositionSupport seam.
  */
 #[Medium]
 #[CoversNothing]
@@ -25,8 +27,6 @@ final class DispositionLifecyclePinTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/dispo.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
@@ -60,8 +60,8 @@ final class DispositionLifecyclePinTest extends TestCase
 
     public function testFreigabeWritesJournalNote(): void
     {
-        $r = termin($this->db, 1);
-        freigabe($this->db, $r, 'Pin-Notiz');
+        $r = (new DispositionSupport())->termin($this->db, 1);
+        (new DispositionLifecycle())->freigabe($this->db, $r, 'Pin-Notiz');
 
         $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
         self::assertNotNull($note);
@@ -70,10 +70,10 @@ final class DispositionLifecyclePinTest extends TestCase
 
     public function testRausSetsStatusXAndJournalsGrund(): void
     {
-        $r = termin($this->db, 1);
-        raus($this->db, $r, 'Probe abgesagt');
+        $r = (new DispositionSupport())->termin($this->db, 1);
+        (new DispositionLifecycle())->raus($this->db, $r, 'Probe abgesagt');
 
-        $row = termin($this->db, 1);
+        $row = (new DispositionSupport())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
         self::assertSame('B', $row['previous_status']);
         $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
@@ -82,33 +82,33 @@ final class DispositionLifecyclePinTest extends TestCase
 
     public function testKalenderKeepsValidDayAndFallsBack(): void
     {
-        self::assertSame('2026-11-16', kalender('2026-11-16'));
-        self::assertSame('2026-11-16', kalender('nonsense'));
+        self::assertSame('2026-11-16', (new DispositionSupport())->kalender('2026-11-16'));
+        self::assertSame('2026-11-16', (new DispositionSupport())->kalender('nonsense'));
     }
 
     public function testZeitraumRejectsEqualStartAndEnd(): void
     {
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Datum und Uhrzeiten prüfen. Beginn und Ende müssen verschieden sein.');
-        zeitraum('2026-11-16', '10:00', '10:00');
+        (new DispositionSupport())->zeitraum('2026-11-16', '10:00', '10:00');
     }
 
     public function testTerminLoadsAndMissingThrows(): void
     {
-        $row = termin($this->db, 1);
+        $row = (new DispositionSupport())->termin($this->db, 1);
         self::assertSame('Pin-Probe', $row['title']);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Probe nicht gefunden.');
-        termin($this->db, 999);
+        (new DispositionSupport())->termin($this->db, 999);
     }
 
     public function testSpracheAndPersonNameLookups(): void
     {
-        $r = termin($this->db, 1);
-        self::assertSame('de', sprache($this->db, $r));
-        self::assertSame('Akteur', personName($this->db, 2));
-        $room = raum($this->db, 1);
+        $r = (new DispositionSupport())->termin($this->db, 1);
+        self::assertSame('de', (new DispositionSupport())->sprache($this->db, $r));
+        self::assertSame('Akteur', (new DispositionSupport())->personName($this->db, 2));
+        $room = (new DispositionSupport())->raum($this->db, 1);
         self::assertSame('Probe 1', $room['name']);
     }
 }

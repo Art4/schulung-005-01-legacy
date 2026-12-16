@@ -6,6 +6,8 @@ namespace Theater\Rehearsal;
 
 use PDO;
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionHelpers;
+use Theater\Disposition\DispositionSupport;
 
 /**
  * Room clash / Requisite formerly private on {@see RehearsalGuard}.
@@ -43,7 +45,7 @@ final class RehearsalClash
         );
         while (($s = $rs->fetch()) !== false) {
             /** @var array<string, mixed> $s */
-            $p = band($s);
+            $p = (new DispositionSupport())->band($s);
             $overridden = $this->assertRaumKollision(
                 $rehearsal,
                 $r0,
@@ -86,7 +88,7 @@ final class RehearsalClash
             return null;
         }
         [$h, $k, $x, $y] = $this->raumPuffer($rehearsal, $r0, $z, $s, $p);
-        if (!schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
+        if (!(new DispositionSupport())->schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
             return null;
         }
 
@@ -106,8 +108,8 @@ final class RehearsalClash
     {
         $h = $rehearsal['kind'] == 'T' ? 20 : 0;
         $k = $s['kind'] == 'T' ? 20 : 0;
-        $x = np($rehearsal, $r0);
-        $y = np($s, $s);
+        $x = (new DispositionHelpers())->np($rehearsal, $r0);
+        $y = (new DispositionHelpers())->np($s, $s);
 
         return $this->gemeinsamerAufbauPuffer($rehearsal, $z, $s, $p, $h, $k, $x, $y);
     }
@@ -173,7 +175,7 @@ final class RehearsalClash
     private function assertOriginalrequisite(array $rehearsal, array $z, array $s, array $p): void
     {
         if ($rehearsal['kind'] == 'F' && $rehearsal['photo_original'] && $s['kind'] == 'F' && $s['photo_original'] == $rehearsal['photo_original']
-            && schnitt($z[0], $z[1], $p[0], $p[1])) {
+            && (new DispositionSupport())->schnitt($z[0], $z[1], $p[0], $p[1])) {
             /** @var string|int|float $title */
             $title = $s['title'];
             throw new DispoFehler('Die Originalrequisite ist für „' . $title . '“ reserviert.');

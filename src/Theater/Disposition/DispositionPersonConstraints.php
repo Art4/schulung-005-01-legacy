@@ -26,8 +26,8 @@ final class DispositionPersonConstraints
             [$person, $day, $day],
         )->fetchAll();
         foreach ($rows as $aw) {
-            $b = band($aw);
-            if (schnitt($from, $to, $b[0], $b[1])) {
+            $b = (new DispositionSupport())->band($aw);
+            if ((new DispositionSupport())->schnitt($from, $to, $b[0], $b[1])) {
                 return $aw;
             }
         }
@@ -69,8 +69,8 @@ final class DispositionPersonConstraints
             [$day, $day],
         )->fetchAll();
         foreach ($rows as $r) {
-            foreach (nummern($db, $r) as $x) {
-                if ($x[0] == $person && schnitt($x[1], $x[2], $from, $to)) {
+            foreach ((new DispositionHelpers())->nummern($db, $r) as $x) {
+                if ($x[0] == $person && (new DispositionSupport())->schnitt($x[1], $x[2], $from, $to)) {
                     /** @var string|int|float $title */
                     $title = $r['title'];
 

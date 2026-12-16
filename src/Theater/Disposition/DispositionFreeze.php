@@ -28,7 +28,7 @@ final class DispositionFreeze
         /** @var list<array<string, mixed>> $slots */
         $slots = q($db, 'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', [$id])->fetchAll();
         foreach ($slots as $s) {
-            foreach (aufruf($db, $s) as $p) {
+            foreach ((new DispositionHelpers())->aufruf($db, $s) as $p) {
                 q($db, 'INSERT INTO called VALUES (?,?)', [$s['id'], $p]);
             }
         }

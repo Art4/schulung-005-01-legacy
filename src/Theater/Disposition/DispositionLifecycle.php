@@ -49,7 +49,7 @@ final class DispositionLifecycle
         if ($r['status'] != 'B') {
             return;
         }
-        foreach (nummern($d, $r) as $o) {
+        foreach ((new DispositionHelpers())->nummern($d, $r) as $o) {
             if (one($d, 'SELECT guest FROM person WHERE id=? AND guest=1', [$o[0]])) {
                 q(
                     $d,
