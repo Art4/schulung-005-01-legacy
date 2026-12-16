@@ -13,6 +13,8 @@ require_once __DIR__ . '/RehearsalGuard.php';
 require_once __DIR__ . '/RehearsalScheduler.php';
 require_once __DIR__ . '/RehearsalCall.php';
 require_once __DIR__ . '/DayBoard.php';
+require_once __DIR__ . '/DispositionList.php';
+require_once __DIR__ . '/BrettBoard.php';
 require_once __DIR__ . '/CastChange.php';
 require_once __DIR__ . '/mvc.php';
 require_once __DIR__ . '/casting.php';

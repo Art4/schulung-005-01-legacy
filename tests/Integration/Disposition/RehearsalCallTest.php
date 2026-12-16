@@ -31,6 +31,7 @@ final class RehearsalCallTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalCall.php';
         require_once dirname(__DIR__, 3) . '/src/DayBoard.php';
+        require_once dirname(__DIR__, 3) . '/src/DispositionList.php';
         require_once dirname(__DIR__, 3) . '/src/mvc.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');

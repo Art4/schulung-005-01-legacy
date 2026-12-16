@@ -48,6 +48,20 @@ final class DayBoard
      */
     private function zusatz(PDO $db, string $day, array $form): void
     {
+        [$p, $start, $end, $art, $fenster] = $this->zusatzEingabe($db, $day, $form);
+        $this->assertKeineOffeneGastAbsage($db, $p, $fenster);
+        $this->assertKeineProbeKollision($db, $day, $p, $fenster);
+        $this->assertKeineAuxiliaryKollision($db, $day, $p, $fenster);
+        q($db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)', [$p, $day, $start, $end, $art]);
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     *
+     * @return array{0: int, 1: string, 2: string, 3: string, 4: array{0: int, 1: int}}
+     */
+    private function zusatzEingabe(PDO $db, string $day, array $form): array
+    {
         $p = $this->wahl($db, 'person', val($form, 'person'));
         $start = val($form, 'start');
         $end = val($form, 'end');
@@ -56,7 +70,15 @@ final class DayBoard
         if (!$p) {
             throw new DispoFehler('Eine Person für die Bestellung wählen.');
         }
-        $fenster = band(['day' => $day, 'start' => $start, 'end' => $end]);
+
+        return [$p, $start, $end, $art, band(['day' => $day, 'start' => $start, 'end' => $end])];
+    }
+
+    /**
+     * @param array{0: int, 1: int} $fenster
+     */
+    private function assertKeineOffeneGastAbsage(PDO $db, int $p, array $fenster): void
+    {
         if (one(
             $db,
             'SELECT 1 FROM guest_hold WHERE person=? AND release IS NULL AND a<? AND b>?',
@@ -64,6 +86,13 @@ final class DayBoard
         )) {
             throw new DispoFehler('Die Absage für diese Person ist noch offen.');
         }
+    }
+
+    /**
+     * @param array{0: int, 1: int} $fenster
+     */
+    private function assertKeineProbeKollision(PDO $db, string $day, int $p, array $fenster): void
+    {
         foreach (q(
             $db,
             "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
@@ -75,6 +104,13 @@ final class DayBoard
                 }
             }
         }
+    }
+
+    /**
+     * @param array{0: int, 1: int} $fenster
+     */
+    private function assertKeineAuxiliaryKollision(PDO $db, string $day, int $p, array $fenster): void
+    {
         foreach (q(
             $db,
             "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
@@ -85,7 +121,6 @@ final class DayBoard
                 throw new DispoFehler('Es gibt bereits eine Zusatzbestellung.');
             }
         }
-        q($db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)', [$p, $day, $start, $end, $art]);
     }
 
     /**
