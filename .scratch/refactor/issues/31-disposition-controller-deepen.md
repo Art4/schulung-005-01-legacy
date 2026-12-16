@@ -1,6 +1,6 @@
 # Deepen DispositionController behind a thinner HTTP edge
 
-Status: ready-for-agent
+Status: done
 Blocked by: 30
 
 Where: `src/mvc.php` — class `DispositionController` (`terminAction`, `aufrufAction`, `tagAction`, `listeAction`).
@@ -45,3 +45,7 @@ Review notes: duplicated `festschreiben` / `gefroren` remain on the controller f
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/31-32-disposition-cast-deepen`, then set tickets 31 and 32 `Status: done` and note the merge on both.
 
+
+### Merged
+
+Branch `refactor/31-32-disposition-cast-deepen` merged into `main` (local ff-only).

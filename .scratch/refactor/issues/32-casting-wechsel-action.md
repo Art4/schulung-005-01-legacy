@@ -1,6 +1,6 @@
 # Deepen Casting wechselAction into a clearer Besetzung module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/casting.php` — method `wechselAction()` (from line 63) and nearby casting helpers/views (`src/casting-view.php`).
@@ -42,3 +42,7 @@ Change: `src/CastChange.php` holds the former `wechselAction` body; `BesetzungCo
 Checks (Docker): phpunit OK (10 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/31-32-disposition-cast-deepen`, then set tickets 31 and 32 `Status: done` and note the merge on both.
+
+### Merged
+
+Branch `refactor/31-32-disposition-cast-deepen` merged into `main` (local ff-only).
