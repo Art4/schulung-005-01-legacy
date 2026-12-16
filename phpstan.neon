@@ -4,9 +4,9 @@ parameters:
         - src/Theater
         - tests/Unit
     scanFiles:
-        - src/db.php
-        - src/dispo.php
-        - src/view.php
+        - src/bootstrap/db.php
+        - src/bootstrap/dispo.php
+        - src/bootstrap/view.php
     excludePaths:
         - vendor
 

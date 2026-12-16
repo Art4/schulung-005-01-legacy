@@ -5,7 +5,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require __DIR__ . '/db.php';
+require __DIR__ . '/../src/bootstrap/db.php';
 
 if (PHP_VERSION_ID < 70400 || !extension_loaded('pdo_sqlite') || !extension_loaded('sqlite3')) {
     fwrite(STDERR, "PHP ab 7.4 mit sqlite3 und pdo_sqlite wird benötigt.\n");

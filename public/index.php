@@ -1,0 +1,32 @@
+<?php
+
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use Theater\Http\AppFront;
+use Theater\Http\Request;
+use Theater\Http\Response;
+
+require_once __DIR__ . '/../src/bootstrap/db.php';
+require_once __DIR__ . '/../src/bootstrap/view.php';
+require_once __DIR__ . '/../src/bootstrap/dispo.php';
+
+if (!function_exists('dispatch')) {
+    function dispatch(Request $request)
+    {
+        return (new AppFront())->dispatch($request);
+    }
+}
+
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
+    $request = new Request($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET, $_POST);
+    $buffer = ob_get_level();
+    try {
+        dispatch($request)->send();
+    } catch (Throwable $e) {
+        while (ob_get_level() > $buffer) {
+            ob_end_clean();
+        }
+        error_log((string) $e);
+        (new Response('Die Anwendung konnte diese Anfrage nicht verarbeiten.', 500))->send();
+    }
+}

@@ -4,7 +4,7 @@ function theaterFile(): string
 {
     $file = getenv('THEATER_DB');
 
-    return $file === false || $file === '' ? __DIR__ . '/var/theater.sqlite' : $file;
+    return $file === false || $file === '' ? dirname(__DIR__, 2) . '/var/theater.sqlite' : $file;
 }
 
 function theaterDb(): PDO

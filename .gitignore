@@ -21,4 +21,4 @@
 .windsurf/
 .phpunit.cache/
 .php-cs-fixer.cache
-src/var/coverage/
+/var/

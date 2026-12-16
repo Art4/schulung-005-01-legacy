@@ -24,11 +24,11 @@ final class MiniOrmTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/db.php';
+        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-orm-');
         self::assertNotFalse($this->dbPath);
-        $schema = file_get_contents(dirname(__DIR__, 3) . '/src/schema.sql');
+        $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);

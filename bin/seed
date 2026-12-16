@@ -7,4 +7,4 @@ cd "$project_dir"
 export HOST_UID=$(id -u)
 export HOST_GID=$(id -g)
 
-exec docker compose run --rm --build --entrypoint php app src/seed.php "$@"
+exec docker compose run --rm --build --entrypoint php app database/seed.php "$@"
