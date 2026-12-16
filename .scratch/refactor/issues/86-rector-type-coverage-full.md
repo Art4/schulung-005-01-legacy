@@ -45,3 +45,28 @@ Decisions
 
 Branch
 `refactor/86-rector-type-coverage-full`
+
+### Prepared branch (UNMERGED)
+
+<!-- continuous-refactoring:comment -->
+
+Prepared for Driver review (local, unmerged; no forge).
+
+Branch `refactor/86-rector-type-coverage-full` at `4a0aceef1a10236e0e22150d12476e24ffe2cbbd`.
+
+Holds:
+- `rector.php`: `withTypeCoverageLevel(64)` — all 65 TypeDeclarationLevel rules (native Rector path; no `art4/rector-bc-library`)
+- Rector `process` multi-pass until dry-run clean on `src/Theater`, `tests/Unit`, `tests/Integration`
+- Return/void/`never` and related type declarations plus useless tag cleanup from the enabled sets
+
+**Checks (Docker):**
+- `rector process --dry-run` — OK (no remaining changes)
+- phpunit — OK (197 tests)
+- phpstan analyse — OK
+- php-cs-fixer check — zero fixable
+- phpmd analyze src/Theater — OK
+- Theater coverage floor — Lines 100% (1059/1059), `.coverage-floor` = 100
+
+Browser URLs and observable behaviour unchanged.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/86-rector-type-coverage-full`; set Status done on ticket 86 and note merge here.
