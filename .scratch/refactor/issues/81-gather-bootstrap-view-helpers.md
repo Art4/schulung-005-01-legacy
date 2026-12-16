@@ -13,3 +13,12 @@ Problem: Page helpers sit outside `Theater\` as globals loaded only via `require
 Signal: Timing / missing locality after the templates and document-root moves — evidence: `seite()` only wraps `templates/layout.php`; helpers are still free functions; `AppFront::brett` and controllers call `seite` / `val` / `kalender` across the bootstrap boundary. Observable HTML stays the same.
 
 Continues: after tickets 77 and 78.
+
+<!-- continuous-refactoring:comment -->
+Claimed by continuous-refactoring-run together with ticket 80 as one larger merge unit (Driver call). Housekeeping 29 left alone (due 2026-12-23).
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+Same plan as ticket 80 (combined merge unit). Deepened module for this ticket: `Theater\Http\ViewHelpers`. Seam: static methods `val`, `h`, `linkTo`, `postTo`, `options`, `statusText`, `dayPicker`, `seite`. Templates and controllers switch to `ViewHelpers::…`; `seite` still requires `templates/layout.php`. Done when and Decisions: see ticket 80 plan comment (one MR for 80+81, static methods, migrate-then-delete, URLs/HTML unchanged).
+
