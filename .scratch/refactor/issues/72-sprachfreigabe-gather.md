@@ -1,6 +1,6 @@
 # Gather Sprachfreigabe behind DispositionSupport
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: identical `qual` Sprachfreigabe lookups in `src/RehearsalGuard.php` (`assertRollenSprachfreigabe`, from line 92), `src/CastChange.php` (`einzelabdeckungCoverSchreiben`, from line 66, and `kuenftigeProbenNachStammbesetzung`, from line 168). `DispositionSupport` already owns `sprache()` (Probe vs Produktion language).
@@ -44,3 +44,7 @@ Change: `DispositionSupport::hatSprachfreigabe`; Lifecycle `raus` named helpers;
 Checks (Docker): phpunit OK (72 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%.
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/72-74-sprachfreigabe-lifecycle-view`, then set tickets 72–74 `Status: done`.
+
+### Merged
+
+Branch `refactor/72-74-sprachfreigabe-lifecycle-view` merged into `main` (local ff-only).

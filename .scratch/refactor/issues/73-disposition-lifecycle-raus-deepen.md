@@ -1,6 +1,6 @@
 # Deepen DispositionLifecycle by splitting raus
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/DispositionLifecycle.php` — public `raus` (from line 22). Ticket 42 gathered Absage and Freigabe out of `dispo.php`; the Absage body still packs status flip, Gast-Hold inserts, Cover snapshot, frozen_role rows and the journal note in one method.
@@ -26,3 +26,7 @@ Prepared branch for merge (no remote forge).
 Branch `refactor/72-74-sprachfreigabe-lifecycle-view` delivers tickets 72, 73 and 74 together.
 
 Tip: `c88385f0bd265a1a2f30e9dcf7d45ce03258c9e5` (use `git rev-parse`) — see ticket 72 for pin, change and checks.
+
+### Merged
+
+Branch `refactor/72-74-sprachfreigabe-lifecycle-view` merged into `main` (local ff-only).

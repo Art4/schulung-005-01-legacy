@@ -1,6 +1,6 @@
 # Deepen dispo-view by splitting section partials
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/dispo-view.php` (145 lines) — one template for Probenliste/Aushang, Termin form, Bestellungen, Gastabsagen, Zusatzbestellung and Ensemble. Loaded from `DispositionController::listeAction` via `require`.
@@ -26,3 +26,7 @@ Prepared branch for merge (no remote forge).
 Branch `refactor/72-74-sprachfreigabe-lifecycle-view` delivers tickets 72, 73 and 74 together.
 
 Tip: `c88385f0bd265a1a2f30e9dcf7d45ce03258c9e5` (use `git rev-parse`) — see ticket 72 for pin, change and checks.
+
+### Merged
+
+Branch `refactor/72-74-sprachfreigabe-lifecycle-view` merged into `main` (local ff-only).
