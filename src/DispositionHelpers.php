@@ -66,48 +66,98 @@ final class DispositionHelpers
     {
         $l = [];
         $m = [];
-        $sx = q(
+        $sx = $this->slotsMitCast($d, $r);
+        $lng = sprache($d, $r);
+        while ($s = $sx->fetch()) {
+            if ($s['recorded']) {
+                continue;
+            }
+            [$a, $b] = $this->bestellFenster($r, $s, $p);
+            $this->slotZeilenAnhaengen($d, $s, $this->slotPersonen($d, $s), $a, $b, $lng, $l, $m);
+        }
+
+        return [$l, $m];
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function slotsMitCast(PDO $d, array $r): PDOStatement
+    {
+        return q(
             $d,
             'SELECT s.*, coalesce(c.person, CASE WHEN NOT EXISTS (
             SELECT 1 FROM frozen_role f WHERE f.rehearsal=s.rehearsal AND f.role=s.role) THEN rr.active END) AS cast FROM slot s LEFT JOIN role rr ON rr.id=s.role
         LEFT JOIN cover c ON c.role=s.role AND c.rehearsal=s.rehearsal WHERE s.rehearsal=? ORDER BY s.id',
             [$r['id']],
         );
-        $lng = sprache($d, $r);
-        while ($s = $sx->fetch()) {
-            if ($s['recorded']) {
-                continue;
-            }
-            $ar = $s['troupe'] ? $this->aufruf($d, $s) : [$s['role'] ? $s['cast'] : $s['person']];
-            $a = $p[0];
-            $b = $p[1];
-            if ($r['order_fixed'] && $s['a'] !== null && $s['b'] !== null) {
-                $a += $s['a'];
-                $b = $p[0] + $s['b'];
-                if ($a < $p[0] || $a >= $b || $b > $p[1]) {
-                    throw new DispoFehler('Ein Bestellfenster liegt außerhalb der Probe.');
-                }
-            }
-            foreach ($ar as $n) {
-                if (!$n) {
-                    continue;
-                }
-                $l[] = [$n, $a, $b, $s['costume'], $s['role'], $s['scene'], 'R'];
-                if ($s['role']) {
-                    $k = $n . '/' . $s['role'];
-                    if (!isset($m[$k]) || $a < $m[$k][1]) {
-                        $v = one(
-                            $d,
-                            'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
-                            [$s['role'], $n, $lng],
-                        );
-                        $m[$k] = [$n, $a, $v ? $v['mask'] : 0];
-                    }
-                }
+    }
+
+    /**
+     * @param array<string, mixed> $s
+     *
+     * @return list<int|string|null>
+     */
+    private function slotPersonen(PDO $d, array $s): array
+    {
+        return $s['troupe'] ? $this->aufruf($d, $s) : [$s['role'] ? $s['cast'] : $s['person']];
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed> $s
+     * @param array{0: int, 1: int} $p
+     *
+     * @return array{0: int|float, 1: int|float}
+     */
+    private function bestellFenster(array $r, array $s, array $p): array
+    {
+        $a = $p[0];
+        $b = $p[1];
+        if ($r['order_fixed'] && $s['a'] !== null && $s['b'] !== null) {
+            $a += $s['a'];
+            $b = $p[0] + $s['b'];
+            if ($a < $p[0] || $a >= $b || $b > $p[1]) {
+                throw new DispoFehler('Ein Bestellfenster liegt außerhalb der Probe.');
             }
         }
 
-        return [$l, $m];
+        return [$a, $b];
+    }
+
+    /**
+     * @param array<string, mixed> $s
+     * @param list<int|string|null> $ar
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $l
+     * @param array<string, array{0: mixed, 1: int|float, 2: int|float}> $m
+     */
+    private function slotZeilenAnhaengen(
+        PDO $d,
+        array $s,
+        array $ar,
+        int|float $a,
+        int|float $b,
+        mixed $lng,
+        array &$l,
+        array &$m,
+    ): void {
+        foreach ($ar as $n) {
+            if (!$n) {
+                continue;
+            }
+            $l[] = [$n, $a, $b, $s['costume'], $s['role'], $s['scene'], 'R'];
+            if ($s['role']) {
+                $k = $n . '/' . $s['role'];
+                if (!isset($m[$k]) || $a < $m[$k][1]) {
+                    $v = one(
+                        $d,
+                        'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
+                        [$s['role'], $n, $lng],
+                    );
+                    $m[$k] = [$n, $a, $v ? $v['mask'] : 0];
+                }
+            }
+        }
     }
 
     /**
