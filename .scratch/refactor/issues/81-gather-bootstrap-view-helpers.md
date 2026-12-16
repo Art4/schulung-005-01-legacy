@@ -1,6 +1,6 @@
 # Gather bootstrap view.php helpers into a Theater module
 
-Status: ready-for-agent
+Status: done
 
 Blocked by:
 
@@ -29,3 +29,7 @@ Prepared branch (UNMERGED — leave for Driver): `refactor/80-81-gather-bootstra
 **Checks (Docker):** phpunit OK (190 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1056/1056 lines).
 
 **Decision note:** plan default of static methods was switched to instance methods during implement so PHPMD StaticAccess stays green (same style as ticket 79).
+
+### Merged
+
+Branch `refactor/80-81-gather-bootstrap-modules` merged into `main` (local ff-only).
