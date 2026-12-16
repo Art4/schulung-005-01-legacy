@@ -29,29 +29,59 @@ final class CastChange
      */
     private function einzelabdeckung(PDO $db, Rolle $r, array $form): int
     {
+        $p = $this->einzelabdeckungProbePruefen($db, $r, $form);
+        $this->einzelabdeckungCoverSchreiben($db, $r, $p, $form);
+        $this->einzelabdeckungNachschreiben($db, $p);
+
+        return $p['id'];
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     *
+     * @return array<string, mixed>
+     */
+    private function einzelabdeckungProbePruefen(PDO $db, Rolle $r, array $form): array
+    {
         $p = termin($db, (int) val($form, 'id'));
         if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
             throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
         }
+
+        return $p;
+    }
+
+    /**
+     * @param array<string, mixed> $p
+     * @param array<string, mixed> $form
+     */
+    private function einzelabdeckungCoverSchreiben(PDO $db, Rolle $r, array $p, array $form): void
+    {
         if (!val($form, 'person')) {
             q($db, 'DELETE FROM cover WHERE rehearsal=? AND role=?', [$p['id'], $r->id]);
-        } else {
-            $person = (int) val($form, 'person');
-            if (!one($db, 'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?', [$r->id, $person, sprache($db, $p)])) {
-                throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
-            }
-            q(
-                $db,
-                'INSERT INTO cover VALUES (?,?,?) ON CONFLICT(rehearsal,role) DO UPDATE SET person=excluded.person',
-                [$p['id'], $r->id, $person],
-            );
+
+            return;
         }
+        $person = (int) val($form, 'person');
+        if (!one($db, 'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?', [$r->id, $person, sprache($db, $p)])) {
+            throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
+        }
+        q(
+            $db,
+            'INSERT INTO cover VALUES (?,?,?) ON CONFLICT(rehearsal,role) DO UPDATE SET person=excluded.person',
+            [$p['id'], $r->id, $person],
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $p
+     */
+    private function einzelabdeckungNachschreiben(PDO $db, array $p): void
+    {
         if ($p['status'] != 'X') {
             pruef($db, $p);
         }
         freigabe($db, $p, 'Einzelabdeckung geändert');
-
-        return $p['id'];
     }
 
     /**
