@@ -40,7 +40,7 @@ Prepared branch for merge (no remote forge).
 
 Branch `refactor/45-47-disposition-deepen-gather` delivers tickets 45, 46 and 47 together.
 
-Tip: `be0256799f3850c026d7983d53fbcac05e8f987a`
+Tip: `934ecaaaef15206169b8d1960d0a9456217322b7`
 
 Pin: `DispositionWahlTest` / `DispositionPausenTest` committed before callers moved. Existing Guard / Helpers / Scheduler / Call / DayBoard pins stayed green.
 
