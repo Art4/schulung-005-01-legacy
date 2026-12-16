@@ -46,7 +46,7 @@ class BesetzungController
         /** @var int|float|string $id */
         extract((new BesetzungList())->load($d, $day, (int) $id), EXTR_SKIP);
         ob_start();
-        require dirname(__DIR__, 2) . '/casting-view.php';
+        require dirname(__DIR__, 3) . '/templates/casting-view.php';
         /** @var string $html */
         $html = ob_get_clean();
 

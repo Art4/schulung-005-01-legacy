@@ -44,7 +44,7 @@ class DispositionController
         /** @var int|float|string $id */
         extract((new DispositionList())->load($d, $day, (int) $id), EXTR_SKIP);
         ob_start();
-        require dirname(__DIR__, 2) . '/dispo-view.php';
+        require dirname(__DIR__, 3) . '/templates/dispo-view.php';
         /** @var string $html */
         $html = ob_get_clean();
 

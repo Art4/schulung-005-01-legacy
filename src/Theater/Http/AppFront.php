@@ -70,7 +70,7 @@ final class AppFront
     private function brett(string $day): Response
     {
         ob_start();
-        require dirname(__DIR__, 2) . '/brett.php';
+        require dirname(__DIR__, 3) . '/templates/brett.php';
         /** @var string $html */
         $html = ob_get_clean();
         /** @var string $page */

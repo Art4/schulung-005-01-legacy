@@ -44,6 +44,6 @@ return (new Config())
     ->setCacheFile('.php-cs-fixer.cache')
     ->setFinder(
         (new Finder())
-            ->in(__DIR__ . '/src')
+            ->in([__DIR__ . '/src', __DIR__ . '/templates'])
             ->name('*.php')
     );

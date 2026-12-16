@@ -132,7 +132,7 @@ final class Tickets72to74PinTest extends TestCase
         $meldung = 'Hinweis';
         extract((new DispositionList())->load($this->db, $day, 1), EXTR_SKIP);
         ob_start();
-        require dirname(__DIR__, 3) . '/src/dispo-view.php';
+        require dirname(__DIR__, 3) . '/templates/dispo-view.php';
         $html = ob_get_clean();
         self::assertNotFalse($html);
 
