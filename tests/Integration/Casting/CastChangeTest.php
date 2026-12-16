@@ -7,6 +7,7 @@ namespace Theater\Tests\Integration\Casting;
 use BesetzungController;
 use CastChange;
 use DispoFehler;
+use MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -128,5 +129,20 @@ final class CastChangeTest extends TestCase
         $role = one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
         self::assertNull($role['active']);
         self::assertSame(4, (int) $role['alternate']);
+    }
+
+    public function testMiniOrmLoadsAndSavesRolle(): void
+    {
+        $orm = new MiniOrm($this->db);
+        $rolle = $orm->rolle(1);
+        self::assertSame(1, (int) $rolle->id);
+        self::assertSame('Bond', $rolle->name);
+        self::assertSame(2, (int) $rolle->active);
+
+        $rolle->alternate = 4;
+        $orm->save($rolle);
+        $row = one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
+        self::assertSame(2, (int) $row['active']);
+        self::assertSame(4, (int) $row['alternate']);
     }
 }

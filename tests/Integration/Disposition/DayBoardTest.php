@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use DayBoard;
+use DispoFehler;
 use DispositionController;
 use DispositionFreeze;
 use PDO;
@@ -101,5 +102,51 @@ final class DayBoardTest extends TestCase
         ]);
         self::assertSame(0, $id);
         self::assertNotNull(one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+    }
+
+    public function testZusatzCollidesWithProbePersonSlot(): void
+    {
+        q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 2],
+        );
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Zusatzbestellung kollidiert mit „Tagesplan-Probe“.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '10:15',
+            'end' => '10:45',
+            'kind' => 'Maske',
+        ]);
+    }
+
+    public function testZusatzOutsideProbeWindowSucceeds(): void
+    {
+        q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 2],
+        );
+
+        $id = (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '12:00',
+            'end' => '12:30',
+            'kind' => 'Maske',
+        ]);
+
+        self::assertSame(0, $id);
+        self::assertNotNull(one(
+            $this->db,
+            'SELECT 1 FROM auxiliary WHERE person=? AND day=? AND start=?',
+            [2, '2026-11-16', '12:00'],
+        ));
     }
 }
