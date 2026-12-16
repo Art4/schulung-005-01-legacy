@@ -8,6 +8,7 @@ use PDO;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionHelpers;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
 
 /**
  * Room clash / Requisite formerly private on {@see RehearsalGuard}.
@@ -37,7 +38,7 @@ final class RehearsalClash
         int $overrideVormerkungen,
     ): array {
         $w = [];
-        $rs = q(
+        $rs = (new Db())->q(
             $db,
             "SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room
             WHERE t.id<>? AND t.status<>'X' AND t.day BETWEEN date(?,'-2 day') AND date(?,'+2 day')",

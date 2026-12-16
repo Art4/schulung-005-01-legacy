@@ -8,6 +8,7 @@ use PDO;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionHelpers;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
 
 /**
  * Personenübergänge formerly private on {@see RehearsalClash}.
@@ -109,7 +110,7 @@ final class RehearsalTransition
         /** @var int $minuteStamp */
         $minuteStamp = $a[2] * 60;
         $dt = gmdate('Y-m-d', $minuteStamp);
-        foreach (q(
+        foreach ((new Db())->q(
             $db,
             "SELECT * FROM admission WHERE day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
             [$dt, $dt],

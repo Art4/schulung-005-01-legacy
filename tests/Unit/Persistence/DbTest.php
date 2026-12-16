@@ -22,7 +22,7 @@ final class DbTest extends TestCase
     public function testTheaterFileDefaultsToRepoVarSqlite(): void
     {
         putenv('THEATER_DB');
-        $file = Db::theaterFile();
+        $file = (new Db())->theaterFile();
 
         self::assertStringEndsWith('/var/theater.sqlite', $file);
         self::assertSame(dirname(__DIR__, 3) . '/var/theater.sqlite', $file);
@@ -32,7 +32,7 @@ final class DbTest extends TestCase
     {
         putenv('THEATER_DB=/tmp/custom-theater.sqlite');
 
-        self::assertSame('/tmp/custom-theater.sqlite', Db::theaterFile());
+        self::assertSame('/tmp/custom-theater.sqlite', (new Db())->theaterFile());
     }
 
     public function testTheaterDbReturnsConfiguredSqlitePdo(): void
@@ -40,13 +40,13 @@ final class DbTest extends TestCase
         $path = sys_get_temp_dir() . '/theater-db-unit-' . uniqid('', true) . '.sqlite';
         putenv('THEATER_DB=' . $path);
         try {
-            $pdo = Db::theaterDb();
+            $pdo = (new Db())->theaterDb();
             self::assertInstanceOf(PDO::class, $pdo);
             self::assertSame(PDO::ERRMODE_EXCEPTION, $pdo->getAttribute(PDO::ATTR_ERRMODE));
             self::assertSame(PDO::FETCH_ASSOC, $pdo->getAttribute(PDO::ATTR_DEFAULT_FETCH_MODE));
             $pdo->exec('CREATE TABLE t (id INTEGER PRIMARY KEY)');
-            Db::q($pdo, 'INSERT INTO t(id) VALUES (?)', [1]);
-            self::assertSame(['id' => 1], Db::one($pdo, 'SELECT id FROM t WHERE id=?', [1]));
+            (new Db())->q($pdo, 'INSERT INTO t(id) VALUES (?)', [1]);
+            self::assertSame(['id' => 1], (new Db())->one($pdo, 'SELECT id FROM t WHERE id=?', [1]));
         } finally {
             @unlink($path);
         }
@@ -59,7 +59,7 @@ final class DbTest extends TestCase
         $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $pdo->exec('CREATE TABLE t (id INTEGER PRIMARY KEY)');
 
-        self::assertNull(Db::one($pdo, 'SELECT id FROM t WHERE id=?', [99]));
+        self::assertNull((new Db())->one($pdo, 'SELECT id FROM t WHERE id=?', [99]));
     }
 
     public function testSchreibeCommitsAndRollsBack(): void
@@ -69,23 +69,25 @@ final class DbTest extends TestCase
         $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $pdo->exec('CREATE TABLE t (id INTEGER PRIMARY KEY)');
 
-        $result = Db::schreibe($pdo, static function () use ($pdo): int {
-            Db::q($pdo, 'INSERT INTO t(id) VALUES (?)', [1]);
+        $result = (new Db())->schreibe($pdo, static function () use ($pdo): int {
+            (new Db())->q($pdo, 'INSERT INTO t(id) VALUES (?)', [1]);
 
             return 42;
         });
         self::assertSame(42, $result);
-        self::assertSame(['id' => 1], Db::one($pdo, 'SELECT id FROM t WHERE id=?', [1]));
+        self::assertSame(['id' => 1], (new Db())->one($pdo, 'SELECT id FROM t WHERE id=?', [1]));
 
+        $caught = null;
         try {
-            Db::schreibe($pdo, static function () use ($pdo): void {
-                Db::q($pdo, 'INSERT INTO t(id) VALUES (?)', [2]);
+            (new Db())->schreibe($pdo, static function () use ($pdo): void {
+                (new Db())->q($pdo, 'INSERT INTO t(id) VALUES (?)', [2]);
                 throw new \RuntimeException('boom');
             });
-            self::fail('expected exception');
         } catch (Throwable $e) {
-            self::assertSame('boom', $e->getMessage());
+            $caught = $e;
         }
-        self::assertNull(Db::one($pdo, 'SELECT id FROM t WHERE id=?', [2]));
+        self::assertInstanceOf(\RuntimeException::class, $caught);
+        self::assertSame('boom', $caught->getMessage());
+        self::assertNull((new Db())->one($pdo, 'SELECT id FROM t WHERE id=?', [2]));
     }
 }

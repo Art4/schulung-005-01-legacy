@@ -9,6 +9,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Http\AenderungsService;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(AenderungsService::class)]
@@ -22,9 +24,7 @@ final class AenderungsServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-svc-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-svc-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -35,11 +35,11 @@ final class AenderungsServiceTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Journal-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -63,8 +63,8 @@ final class AenderungsServiceTest extends TestCase
 
     public function testLetzteAenderungenReturnsJournalNewestFirst(): void
     {
-        q($this->db, 'INSERT INTO journal(rehearsal,stamp,note) VALUES (1,?,?)', ['2026-11-16 10:00:00', 'Erste']);
-        q($this->db, 'INSERT INTO journal(rehearsal,stamp,note) VALUES (1,?,?)', ['2026-11-16 11:00:00', 'Zweite']);
+        (new Db())->q($this->db, 'INSERT INTO journal(rehearsal,stamp,note) VALUES (1,?,?)', ['2026-11-16 10:00:00', 'Erste']);
+        (new Db())->q($this->db, 'INSERT INTO journal(rehearsal,stamp,note) VALUES (1,?,?)', ['2026-11-16 11:00:00', 'Zweite']);
 
         $rows = $this->service->letzteAenderungen();
 

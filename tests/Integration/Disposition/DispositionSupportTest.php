@@ -10,6 +10,8 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(DispositionSupport::class)]
@@ -21,8 +23,7 @@ final class DispositionSupportTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-sup-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-sup-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -33,12 +34,12 @@ final class DispositionSupportTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 0, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,language) VALUES (1,?,?,?,?,?,?,'B','L','')",
             ['Sup-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -91,8 +92,8 @@ final class DispositionSupportTest extends TestCase
 
     public function testHatSprachfreigabeReadsQual(): void
     {
-        q($this->db, "INSERT INTO role(id,production,name,tag) VALUES (1,1,'Hamlet','')");
-        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag) VALUES (1,1,'Hamlet','')");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
 
         $support = new DispositionSupport();
         self::assertTrue($support->hatSprachfreigabe($this->db, 2, 1, 'de'));

@@ -14,6 +14,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+
 
 /**
  * Pin for tickets 72–74: Sprachfreigabe call sites, Absage guest_hold path, Disposition view HTML.
@@ -28,9 +30,7 @@ final class Tickets72to74PinTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -41,14 +41,14 @@ final class Tickets72to74PinTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?), (3,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?), (3,?,?)', [
             'Akteur', 0, 'Gast', 1,
         ]);
-        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
     }
 
     protected function tearDown(): void
@@ -61,12 +61,12 @@ final class Tickets72to74PinTest extends TestCase
 
     public function testAbdeckungWithoutSprachfreigabeIsBlocked(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Cover-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für diese Rolle fehlt die Sprachfreigabe.');
@@ -82,41 +82,41 @@ final class Tickets72to74PinTest extends TestCase
 
     public function testRausOnConfirmedProbeWritesGuestHold(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Gast-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,3)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,3)', ['1']);
 
         $r = (new DispositionSupport())->termin($this->db, 1);
         (new DispositionLifecycle())->raus($this->db, $r, 'Probe abgesagt');
 
         $row = (new DispositionSupport())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
-        $hold = one($this->db, 'SELECT * FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
+        $hold = (new Db())->one($this->db, 'SELECT * FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
         self::assertNotNull($hold);
         self::assertNull($hold['release']);
-        self::assertSame('Probe abgesagt', one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
+        self::assertSame('Probe abgesagt', (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
     }
 
     public function testDispoViewHtmlSnapshotMatchesFixture(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Insp', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Insp', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Listen-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
-        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        (new Db())->q(
             $this->db,
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [4, '2026-11-16', '09:00', '09:30', 'Maske'],
         );
         $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,3,?,?)',
             [$fenster[0], $fenster[1]],

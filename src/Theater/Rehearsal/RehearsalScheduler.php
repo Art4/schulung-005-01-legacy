@@ -10,6 +10,8 @@ use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+use Theater\Http\ViewHelpers;
 
 /**
  * Termin lifecycle formerly inline in {@see DispositionController::terminAction()}.
@@ -27,10 +29,10 @@ final class RehearsalScheduler
     public function apply(PDO $db, array $form): int
     {
         /** @var int|float|string $idRaw */
-        $idRaw = val($form, 'id');
+        $idRaw = (new ViewHelpers())->val($form, 'id');
         $id = (int) $idRaw;
         /** @var string $op */
-        $op = val($form, 'op');
+        $op = (new ViewHelpers())->val($form, 'op');
         if ($op == 'absagen') {
             return $this->absagen($db, $id);
         }
@@ -80,28 +82,28 @@ final class RehearsalScheduler
     private function terminFelderPruefen(PDO $db, array $form, ?array $old): array
     {
         /** @var string $day */
-        $day = val($form, 'day');
+        $day = (new ViewHelpers())->val($form, 'day');
         /** @var string $start */
-        $start = val($form, 'start');
+        $start = (new ViewHelpers())->val($form, 'start');
         /** @var string $end */
-        $end = val($form, 'end');
+        $end = (new ViewHelpers())->val($form, 'end');
         (new DispositionSupport())->zeitraum($day, $start, $end);
         /** @var int|float|string $roomRaw */
-        $roomRaw = val($form, 'room');
+        $roomRaw = (new ViewHelpers())->val($form, 'room');
         $room = (int) $roomRaw;
         /** @var int|string|float $prodRaw */
-        $prodRaw = $old ? $old['production'] : val($form, 'production');
+        $prodRaw = $old ? $old['production'] : (new ViewHelpers())->val($form, 'production');
         $prod = (int) $prodRaw;
         /** @var string $titleRaw */
-        $titleRaw = val($form, 'title');
+        $titleRaw = (new ViewHelpers())->val($form, 'title');
         $title = trim($titleRaw);
         /** @var string $kind */
-        $kind = val($form, 'kind');
+        $kind = (new ViewHelpers())->val($form, 'kind');
         /** @var string $lang */
-        $lang = val($form, 'language');
+        $lang = (new ViewHelpers())->val($form, 'language');
         if ($title == '' || strlen($title) > 160 || !in_array($kind, ['L', 'R', 'T', 'F'], true)
             || !in_array($lang, ['', 'de', 'en'], true) || !(new DispositionSupport())->raum($db, $room)
-            || !one($db, 'SELECT 1 FROM production WHERE id=?', [$prod])) {
+            || !(new Db())->one($db, 'SELECT 1 FROM production WHERE id=?', [$prod])) {
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
         }
 
@@ -129,7 +131,7 @@ final class RehearsalScheduler
         $s = $this->terminStatusWaehlen($op, $old);
         $kind = $felder['kind'];
         /** @var string $setupRaw */
-        $setupRaw = val($form, 'setup');
+        $setupRaw = (new ViewHelpers())->val($form, 'setup');
         $setup = trim($setupRaw);
 
         return [
@@ -138,10 +140,10 @@ final class RehearsalScheduler
             'kind' => $kind, 'setup' => $setup, 'fog' => (int) isset($form['fog']),
             'language' => $felder['language'],
             'order_fixed' => (int) isset($form['order_fixed']), 'cues' => (int) isset($form['cues']),
-            'insp' => $this->wahl($db, 'person', val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
+            'insp' => $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
             'stunt' => (int) isset($form['stunt']), 'full_run' => (int) ($kind != 'L' && isset($form['full_run'])),
-            'stunt_coord' => $this->wahl($db, 'person', val($form, 'stunt_coord')),
-            'photo_original' => $this->wahl($db, 'prop', val($form, 'photo_original')), 'approved' => (int) isset($form['approved']),
+            'stunt_coord' => $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'stunt_coord')),
+            'photo_original' => $this->wahl($db, 'prop', (new ViewHelpers())->val($form, 'photo_original')), 'approved' => (int) isset($form['approved']),
         ];
     }
 
@@ -171,12 +173,12 @@ final class RehearsalScheduler
             foreach (array_keys($r) as $k) {
                 $set[] = $k . '=?';
             }
-            q($db, 'UPDATE rehearsal SET ' . implode(',', $set) . ' WHERE id=?', array_merge(array_values($r), [$id]));
+            (new Db())->q($db, 'UPDATE rehearsal SET ' . implode(',', $set) . ' WHERE id=?', array_merge(array_values($r), [$id]));
 
             return $id;
         }
 
-        q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($r)) . ') VALUES ('
+        (new Db())->q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($r)) . ') VALUES ('
             . implode(',', array_fill(0, count($r), '?')) . ')', array_values($r));
 
         return (int) $db->lastInsertId();
@@ -241,7 +243,7 @@ final class RehearsalScheduler
      */
     private function wiederAnsetzenJournal(PDO $db, array $r): void
     {
-        q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
+        (new Db())->q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
         (new DispositionLifecycle())->freigabe($db, $r, 'Probe wieder angesetzt');
     }
 

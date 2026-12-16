@@ -9,6 +9,8 @@ use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Rehearsal\RehearsalGuard;
+use Theater\Persistence\Db;
+use Theater\Http\ViewHelpers;
 
 /**
  * Besetzung changes formerly inline in {@see BesetzungController::wechselAction()}.
@@ -25,10 +27,10 @@ final class CastChange
     public function apply(PDO $db, MiniOrm $orm, array $form): int
     {
         /** @var int|float|string $roleRaw */
-        $roleRaw = val($form, 'role');
+        $roleRaw = (new ViewHelpers())->val($form, 'role');
         $r = $orm->rolle((int) $roleRaw);
         /** @var string $op */
-        $op = val($form, 'op');
+        $op = (new ViewHelpers())->val($form, 'op');
         if ($op == 'abdeckung') {
             return $this->einzelabdeckung($db, $r, $form);
         }
@@ -59,9 +61,9 @@ final class CastChange
     private function einzelabdeckungProbePruefen(PDO $db, Rolle $r, array $form): array
     {
         /** @var int|float|string $idRaw */
-        $idRaw = val($form, 'id');
+        $idRaw = (new ViewHelpers())->val($form, 'id');
         $p = (new DispositionSupport())->termin($db, (int) $idRaw);
-        if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
+        if ($p['production'] != $r->production || !(new Db())->one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
             throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
         }
 
@@ -74,20 +76,20 @@ final class CastChange
      */
     private function einzelabdeckungCoverSchreiben(PDO $db, Rolle $r, array $p, array $form): void
     {
-        if (!val($form, 'person')) {
-            q($db, 'DELETE FROM cover WHERE rehearsal=? AND role=?', [$p['id'], $r->id]);
+        if (!(new ViewHelpers())->val($form, 'person')) {
+            (new Db())->q($db, 'DELETE FROM cover WHERE rehearsal=? AND role=?', [$p['id'], $r->id]);
 
             return;
         }
         /** @var int|float|string $personRaw */
-        $personRaw = val($form, 'person');
+        $personRaw = (new ViewHelpers())->val($form, 'person');
         $person = (int) $personRaw;
         /** @var int|string $roleId */
         $roleId = $r->id;
         if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $roleId, (new DispositionSupport())->sprache($db, $p))) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
-        q(
+        (new Db())->q(
             $db,
             'INSERT INTO cover VALUES (?,?,?) ON CONFLICT(rehearsal,role) DO UPDATE SET person=excluded.person',
             [$p['id'], $r->id, $person],
@@ -111,7 +113,7 @@ final class CastChange
     private function stammbesetzung(PDO $db, MiniOrm $orm, Rolle $r, array $form, string $op): int
     {
         /** @var string $dayRaw */
-        $dayRaw = val($form, 'day');
+        $dayRaw = (new ViewHelpers())->val($form, 'day');
         $from = (new DispositionSupport())->kalender($dayRaw);
         $bisher = $r->active;
         $this->stammbesetzungAnwenden($r, $op);
@@ -144,7 +146,7 @@ final class CastChange
 
     private function assertKeineBondVampirKonflikt(PDO $db, Rolle $r): void
     {
-        if (one(
+        if ((new Db())->one(
             $db,
             "SELECT 1 FROM role a JOIN role b ON a.production=b.production
             WHERE a.production=? AND a.tag='B' AND b.tag='V' AND a.active IS NOT NULL AND b.active IS NOT NULL",
@@ -160,7 +162,7 @@ final class CastChange
     private function stammbesetzungBetroffeneProben(PDO $db, Rolle $r, string $from): array
     {
         /** @var list<array<string, mixed>> $rows */
-        $rows = q(
+        $rows = (new Db())->q(
             $db,
             "SELECT DISTINCT t.* FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
             LEFT JOIN cover c ON c.rehearsal=t.id AND c.role=s.role
@@ -175,13 +177,13 @@ final class CastChange
     {
         // Keep the cast of the already elapsed performances.
         if ($bisher) {
-            q($db, 'INSERT OR IGNORE INTO cover SELECT DISTINCT t.id,s.role,? FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
+            (new Db())->q($db, 'INSERT OR IGNORE INTO cover SELECT DISTINCT t.id,s.role,? FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
                 WHERE s.role=? AND t.day<? AND NOT EXISTS
                 (SELECT 1 FROM frozen_role f WHERE f.rehearsal=t.id AND f.role=s.role)', [$bisher, $r->id, $from]);
 
             return;
         }
-        q($db, 'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT t.id,s.role FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
+        (new Db())->q($db, 'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT t.id,s.role FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
             WHERE s.role=? AND t.day<?', [$r->id, $from]);
     }
 

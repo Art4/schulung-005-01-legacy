@@ -17,7 +17,7 @@ final class AenderungsController
 
     public function __invoke(Request $request): Response
     {
-        $day = (new DispositionSupport())->kalender(val($request->query(), 'day'));
+        $day = (new DispositionSupport())->kalender((new ViewHelpers())->val($request->query(), 'day'));
         $rows = $this->service->letzteAenderungen();
         ob_start();
         ?>
@@ -28,14 +28,14 @@ final class AenderungsController
 <tbody><?php foreach ($rows as $row):
     /** @var array{stamp: string, title: string, note: string} $row */
     ?>
-<tr><td><?= h($row['stamp']) ?></td><td><?= h($row['title']) ?></td><td><?= h($row['note']) ?></td></tr>
+<tr><td><?= (new ViewHelpers())->h($row['stamp']) ?></td><td><?= (new ViewHelpers())->h($row['title']) ?></td><td><?= (new ViewHelpers())->h($row['note']) ?></td></tr>
 <?php endforeach; ?></tbody>
 </table></div></section>
         <?php
         /** @var string $html */
         $html = ob_get_clean();
         /** @var string $page */
-        $page = seite('Änderungsprotokoll', $html, $day);
+        $page = (new ViewHelpers())->seite('Änderungsprotokoll', $html, $day);
 
         return new Response($page);
     }

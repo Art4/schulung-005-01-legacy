@@ -13,6 +13,8 @@ use Theater\Http\AenderungsController;
 use Theater\Http\AenderungsService;
 use Theater\Http\Request;
 use Theater\Http\Response;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(AenderungsController::class)]
@@ -26,9 +28,7 @@ final class AenderungsControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-ctl-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-ctl-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -39,11 +39,11 @@ final class AenderungsControllerTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Journal-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -72,7 +72,7 @@ final class AenderungsControllerTest extends TestCase
 
     public function testInvokeListsJournalRows(): void
     {
-        q($this->db, 'INSERT INTO journal(rehearsal,stamp,note) VALUES (1,?,?)', ['2026-11-16 12:00:00', 'Gebucht']);
+        (new Db())->q($this->db, 'INSERT INTO journal(rehearsal,stamp,note) VALUES (1,?,?)', ['2026-11-16 12:00:00', 'Gebucht']);
 
         $response = ($this->controller)(new Request('/aenderungen', 'GET', ['day' => '2026-11-16'], []));
 

@@ -11,6 +11,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalScheduler;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(RehearsalScheduler::class)]
@@ -24,9 +26,7 @@ final class RehearsalSchedulerTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -37,10 +37,10 @@ final class RehearsalSchedulerTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
 
         $this->controller = new DispositionController($this->db);
     }
@@ -73,20 +73,20 @@ final class RehearsalSchedulerTest extends TestCase
         $id = (new RehearsalScheduler())->apply($this->db, $form);
 
         self::assertSame(1, $id);
-        $row = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$id]);
+        $row = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$id]);
         self::assertNotNull($row);
         self::assertSame('B', $row['status']);
         self::assertSame('Leseprobe', $row['title']);
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [$id]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [$id]);
         self::assertSame('Probe angesetzt und bestätigt', $note['note']);
     }
 
     public function testSpeichernNotesTerminChangeWhenDayOrRoomMoves(): void
     {
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (2,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (2,?,?,?,?,?)', [
             'Probe 2', 1, 0, 1, 0,
         ]);
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Alt', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -109,7 +109,7 @@ final class RehearsalSchedulerTest extends TestCase
             'photo_original' => '',
         ]);
 
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
         self::assertStringStartsWith('Termin geändert:', $note['note']);
         self::assertStringContainsString('Probe 1', $note['note']);
         self::assertStringContainsString('Probe 2', $note['note']);
@@ -117,7 +117,7 @@ final class RehearsalSchedulerTest extends TestCase
 
     public function testWiederAnsetzenNotesJournal(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,previous_status,kind) VALUES (1,?,?,?,?,?,?,'X','V','L')",
             ['Wieder', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -140,7 +140,7 @@ final class RehearsalSchedulerTest extends TestCase
             'photo_original' => '',
         ]);
 
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
         self::assertSame('Probe wieder angesetzt', $note['note']);
     }
 
@@ -184,14 +184,14 @@ final class RehearsalSchedulerTest extends TestCase
             'photo_original' => '',
         ];
         $id = $this->controller->terminAction($form);
-        $row = one($this->db, 'SELECT title,status FROM rehearsal WHERE id=?', [$id]);
+        $row = (new Db())->one($this->db, 'SELECT title,status FROM rehearsal WHERE id=?', [$id]);
         self::assertSame('Via Controller', $row['title']);
         self::assertSame('B', $row['status']);
     }
 
     public function testAbsagenCancelsConfirmedProbe(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Absage', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -203,12 +203,12 @@ final class RehearsalSchedulerTest extends TestCase
         ]);
 
         self::assertSame(1, $id);
-        self::assertSame('X', one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        self::assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
     }
 
     public function testAbsagenOnAlreadyCancelledIsNoOp(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,previous_status,kind) VALUES (1,?,?,?,?,?,?,'X','V','L')",
             ['Schon weg', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -220,12 +220,12 @@ final class RehearsalSchedulerTest extends TestCase
         ]);
 
         self::assertSame(1, $id);
-        self::assertSame('X', one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        self::assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
     }
 
     public function testSpeichernOnCancelledWithoutWiederIsRejected(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,previous_status,kind) VALUES (1,?,?,?,?,?,?,'X','V','L')",
             ['Gesperrt', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -254,7 +254,7 @@ final class RehearsalSchedulerTest extends TestCase
 
     public function testOverrideReleasesCollidingVormerkung(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Vormerk', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -278,13 +278,13 @@ final class RehearsalSchedulerTest extends TestCase
         ]);
 
         self::assertSame(2, $id);
-        self::assertSame('X', one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
-        self::assertSame('B', one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [2])['status']);
+        self::assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        self::assertSame('B', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [2])['status']);
     }
 
     public function testSpeichernWithoutWindowChangeNotesDaten(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Alt', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -307,9 +307,9 @@ final class RehearsalSchedulerTest extends TestCase
             'photo_original' => '',
         ]);
 
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
         self::assertSame('Dispositionsdaten geändert', $note['note']);
-        self::assertSame('Neu', one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [1])['title']);
+        self::assertSame('Neu', (new Db())->one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [1])['title']);
     }
 
     public function testBuchenWithApprovedNotesDispositionsfreigabe(): void
@@ -331,13 +331,13 @@ final class RehearsalSchedulerTest extends TestCase
             'approved' => '1',
         ]);
 
-        $notes = q($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id', [$id])->fetchAll(PDO::FETCH_COLUMN);
+        $notes = (new Db())->q($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id', [$id])->fetchAll(PDO::FETCH_COLUMN);
         self::assertContains('Dispositionsfreigabe erteilt', $notes);
     }
 
     public function testSpeichernConfirmsVormerkungNotesBestaetigt(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Wird B', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -360,9 +360,9 @@ final class RehearsalSchedulerTest extends TestCase
             'photo_original' => '',
         ]);
 
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
         self::assertSame('Probe bestätigt', $note['note']);
-        self::assertSame('B', one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        self::assertSame('B', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
     }
 }
 

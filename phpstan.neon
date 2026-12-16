@@ -3,9 +3,6 @@ parameters:
     paths:
         - src/Theater
         - tests/Unit
-    scanFiles:
-        - src/bootstrap/db.php
-        - src/bootstrap/view.php
     excludePaths:
         - vendor
 

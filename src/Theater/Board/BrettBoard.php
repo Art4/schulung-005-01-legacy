@@ -7,6 +7,7 @@ namespace Theater\Board;
 use SQLite3;
 use SQLite3Result;
 use SQLite3Stmt;
+use Theater\Http\ViewHelpers;
 
 /**
  * Schwarzes Brett query and Nachtrag status formerly inline in brett.php.
@@ -76,7 +77,7 @@ final class BrettBoard
         /** @var string $status */
         $status = $rr['status'];
         /** @var string $label */
-        $label = $status == 'X' ? 'Abgesagt' : statusText($status);
+        $label = $status == 'X' ? 'Abgesagt' : (new ViewHelpers())->statusText($status);
 
         return $label;
     }

@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Casting\MiniOrm;
 use Theater\Http\BesetzungController;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(BesetzungController::class)]
@@ -23,9 +25,7 @@ final class BesetzungControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-bes-ctl-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-bes-ctl-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -36,19 +36,19 @@ final class BesetzungControllerTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Bes-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
-        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
 
         $_SESSION = ['token' => 'test-token'];
         $this->controller = new BesetzungController($this->db);
@@ -88,7 +88,7 @@ final class BesetzungControllerTest extends TestCase
         ]);
 
         self::assertSame(1, $id);
-        $cover = one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
+        $cover = (new Db())->one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
         self::assertSame(2, (int) $cover['person']);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Disposition;
 
 use PDO;
+use Theater\Persistence\Db;
 
 /**
  * Ensemble freeze formerly duplicated on {@see RehearsalScheduler} and {@see RehearsalCall}.
@@ -17,7 +18,7 @@ final class DispositionFreeze
 {
     public function gefroren(PDO $db, int|string $id): mixed
     {
-        return one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$id]);
+        return (new Db())->one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$id]);
     }
 
     public function festschreiben(PDO $db, int|string $id): void
@@ -26,14 +27,14 @@ final class DispositionFreeze
             return;
         }
         /** @var list<array<string, mixed>> $slots */
-        $slots = q($db, 'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', [$id])->fetchAll();
+        $slots = (new Db())->q($db, 'SELECT * FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', [$id])->fetchAll();
         foreach ($slots as $s) {
             foreach ((new DispositionHelpers())->aufruf($db, $s) as $p) {
-                q($db, 'INSERT INTO called VALUES (?,?)', [$s['id'], $p]);
+                (new Db())->q($db, 'INSERT INTO called VALUES (?,?)', [$s['id'], $p]);
             }
         }
         if ($slots) {
-            q($db, 'INSERT INTO frozen VALUES (?)', [$id]);
+            (new Db())->q($db, 'INSERT INTO frozen VALUES (?)', [$id]);
         }
     }
 
@@ -44,7 +45,7 @@ final class DispositionFreeze
      */
     public function beiAushangFestschreiben(PDO $db, array $r): void
     {
-        if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
+        if ($r['status'] == 'B' && (new Db())->one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
             /** @var int|string|float $id */
             $id = $r['id'];
             $this->festschreiben($db, (int) $id);

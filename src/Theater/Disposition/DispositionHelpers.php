@@ -7,6 +7,7 @@ namespace Theater\Disposition;
 use PDO;
 use PDOStatement;
 use Theater\DispoFehler;
+use Theater\Persistence\Db;
 
 /**
  * Person-slot expansion helpers formerly procedural in dispo.php.
@@ -27,15 +28,15 @@ final class DispositionHelpers
      */
     public function aufruf(PDO $d, array $s): array
     {
-        if (one($d, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$s['rehearsal']])) {
+        if ((new Db())->one($d, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$s['rehearsal']])) {
             /** @var list<int|string> $called */
-            $called = q($d, 'SELECT person FROM called WHERE slot=?', [$s['id']])->fetchAll(PDO::FETCH_COLUMN);
+            $called = (new Db())->q($d, 'SELECT person FROM called WHERE slot=?', [$s['id']])->fetchAll(PDO::FETCH_COLUMN);
 
             return $called;
         }
 
         /** @var list<int|string> $members */
-        $members = q(
+        $members = (new Db())->q(
             $d,
             'SELECT person FROM member WHERE troupe=? AND person NOT IN (SELECT person FROM exclusion WHERE slot=?)',
             [$s['troupe'], $s['id']],
@@ -88,7 +89,7 @@ final class DispositionHelpers
      */
     private function slotsMitCast(PDO $d, array $r): PDOStatement
     {
-        return q(
+        return (new Db())->q(
             $d,
             'SELECT s.*, coalesce(c.person, CASE WHEN NOT EXISTS (
             SELECT 1 FROM frozen_role f WHERE f.rehearsal=s.rehearsal AND f.role=s.role) THEN rr.active END) AS cast FROM slot s LEFT JOIN role rr ON rr.id=s.role
@@ -166,7 +167,7 @@ final class DispositionHelpers
                 $role = $s['role'];
                 $k = $n . '/' . $role;
                 if (!isset($m[$k]) || $a < $m[$k][1]) {
-                    $v = one(
+                    $v = (new Db())->one(
                         $d,
                         'SELECT mask FROM qual WHERE role=? AND person=? AND lang=?',
                         [$role, $n, $lng],

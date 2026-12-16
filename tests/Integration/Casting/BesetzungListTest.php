@@ -9,6 +9,8 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(BesetzungList::class)]
@@ -20,8 +22,7 @@ final class BesetzungListTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -32,15 +33,15 @@ final class BesetzungListTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?), (3,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?), (3,?,?)', [
             'Akteur', 0, 'Cover', 0,
         ]);
-        q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
-        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (1,3,?,0)', ['de', 'de']);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (1,3,?,0)', ['de', 'de']);
     }
 
     protected function tearDown(): void
@@ -66,13 +67,13 @@ final class BesetzungListTest extends TestCase
 
     public function testLoadIncludesProbeAbdeckungenAndDayProbes(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Besetzungs-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
-        q($this->db, 'INSERT INTO cover(rehearsal,role,person) VALUES (1,1,3)');
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO cover(rehearsal,role,person) VALUES (1,1,3)');
 
         $data = (new BesetzungList())->load($this->db, '2026-11-16', 1);
 

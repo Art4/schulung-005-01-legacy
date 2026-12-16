@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(DispositionPersonConstraints::class)]
@@ -21,8 +23,7 @@ final class DispositionPersonConstraintsTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -33,12 +34,12 @@ final class DispositionPersonConstraintsTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Andere Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -55,7 +56,7 @@ final class DispositionPersonConstraintsTest extends TestCase
 
     public function testOverlappingAuxiliaryFindsCollision(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '10:00', '10:30', 'Maske'],
@@ -76,7 +77,7 @@ final class DispositionPersonConstraintsTest extends TestCase
 
     public function testOverlappingAuxiliaryReturnsNullWhenNoCollision(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '08:00', '08:30', 'Maske'],
@@ -97,7 +98,7 @@ final class DispositionPersonConstraintsTest extends TestCase
     public function testHasOpenGastAbsageRespectsExceptRehearsal(): void
     {
         $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)',
             [1, 2, $fenster[0], $fenster[1]],
@@ -110,7 +111,7 @@ final class DispositionPersonConstraintsTest extends TestCase
 
     public function testOverlappingProbeTitleFindsPersonSlot(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],

@@ -1,11 +1,13 @@
 <?php
 
+require_once __DIR__ . '/../vendor/autoload.php';
+
+use Theater\Persistence\Db;
+
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
-
-require __DIR__ . '/../src/bootstrap/db.php';
 
 if (PHP_VERSION_ID < 70400 || !extension_loaded('pdo_sqlite') || !extension_loaded('sqlite3')) {
     fwrite(STDERR, "PHP ab 7.4 mit sqlite3 und pdo_sqlite wird benötigt.\n");
@@ -28,7 +30,7 @@ foreach (array_slice($argv, 1) as $arg) {
 function fixtureInsert($db, $table, $values)
 {
     $params = implode(',', array_fill(0, count($values), '?'));
-    q($db, "INSERT INTO $table VALUES ($params)", $values);
+    (new Db())->q($db, "INSERT INTO $table VALUES ($params)", $values);
 }
 
 function fixtureRehearsal($db, $values, $options = [])
@@ -36,7 +38,7 @@ function fixtureRehearsal($db, $values, $options = [])
     $row = array_combine(['id', 'title', 'production', 'day', 'start', 'end', 'room', 'status', 'kind'], $values);
     $row = array_merge($row, $options);
     $params = implode(',', array_fill(0, count($row), '?'));
-    q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($row)) . ") VALUES ($params)", array_values($row));
+    (new Db())->q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($row)) . ") VALUES ($params)", array_values($row));
 }
 
 function spielwoche($db)
@@ -190,12 +192,12 @@ function spielbetrieb($db, $wochen)
 }
 
 try {
-    $dir = dirname(theaterFile());
+    $dir = dirname((new Db())->theaterFile());
     if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
         throw new RuntimeException('Das Datenverzeichnis konnte nicht angelegt werden.');
     }
-    $db = theaterDb();
-    $angelegt = schreibe($db, function () use ($db, $reset, $wochen) {
+    $db = (new Db())->theaterDb();
+    $angelegt = (new Db())->schreibe($db, function () use ($db, $reset, $wochen) {
         $version = (int) $db->query('PRAGMA user_version')->fetchColumn();
         if ($version === 1 && !$reset) {
             return false;

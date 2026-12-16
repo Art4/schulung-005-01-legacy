@@ -6,6 +6,7 @@ namespace Theater\Disposition;
 
 use PDO;
 use Theater\DispoFehler;
+use Theater\Persistence\Db;
 
 /**
  * Kalender / Zeit (incl. band/schnitt) and Probe/Raum/Person/Sprache lookups formerly procedural in dispo.php.
@@ -70,7 +71,7 @@ final class DispositionSupport
      */
     public function raum(PDO $d, int|string $i): ?array
     {
-        return one($d, 'SELECT * FROM room WHERE id=?', [$i]);
+        return (new Db())->one($d, 'SELECT * FROM room WHERE id=?', [$i]);
     }
 
     /**
@@ -78,7 +79,7 @@ final class DispositionSupport
      */
     public function termin(PDO $d, int|string $i): array
     {
-        $x = one($d, 'SELECT * FROM rehearsal WHERE id=?', [$i]);
+        $x = (new Db())->one($d, 'SELECT * FROM rehearsal WHERE id=?', [$i]);
         if (!$x) {
             throw new DispoFehler('Probe nicht gefunden.');
         }
@@ -95,14 +96,14 @@ final class DispositionSupport
             return $x['language'];
         }
 
-        $row = one($d, 'SELECT language FROM production WHERE id=?', [$x['production']]);
+        $row = (new Db())->one($d, 'SELECT language FROM production WHERE id=?', [$x['production']]);
 
         return $row['language'] ?? null;
     }
 
     public function personName(PDO $d, int|string $i): mixed
     {
-        $row = one($d, 'SELECT name FROM person WHERE id=?', [$i]);
+        $row = (new Db())->one($d, 'SELECT name FROM person WHERE id=?', [$i]);
 
         return $row['name'] ?? null;
     }
@@ -112,7 +113,7 @@ final class DispositionSupport
      */
     public function hatSprachfreigabe(PDO $d, int|string $person, int|string $role, mixed $lang): bool
     {
-        return (bool) one(
+        return (bool) (new Db())->one(
             $d,
             'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
             [$person, $role, $lang],

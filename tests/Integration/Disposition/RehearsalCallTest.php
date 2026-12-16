@@ -11,6 +11,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Rehearsal\RehearsalCall;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(RehearsalCall::class)]
@@ -24,9 +26,7 @@ final class RehearsalCallTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -37,12 +37,12 @@ final class RehearsalCallTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Aufruf-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -73,14 +73,14 @@ final class RehearsalCallTest extends TestCase
         ]);
 
         self::assertSame(1, $id);
-        $slot = one($this->db, 'SELECT * FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        $slot = (new Db())->one($this->db, 'SELECT * FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
         self::assertNotNull($slot);
         self::assertSame('1', $slot['scene']);
     }
 
     public function testCancelledRehearsalRejectsBestellung(): void
     {
-        q($this->db, "UPDATE rehearsal SET status='X' WHERE id=1");
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='X' WHERE id=1");
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Die Probe ist abgesagt.');
@@ -110,13 +110,13 @@ final class RehearsalCallTest extends TestCase
             'scene' => 'via',
         ]);
         self::assertSame(1, $id);
-        $slot = one($this->db, 'SELECT scene FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        $slot = (new Db())->one($this->db, 'SELECT scene FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
         self::assertSame('via', $slot['scene']);
     }
 
     public function testAufnahmeTogglesRecordedFlag(): void
     {
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,person,recorded) VALUES (10,1,?,?,0)', ['Szene', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,person,recorded) VALUES (10,1,?,?,0)', ['Szene', 2]);
 
         (new RehearsalCall())->apply($this->db, [
             'op' => 'aufnahme',
@@ -124,15 +124,15 @@ final class RehearsalCallTest extends TestCase
             'slot' => '10',
         ]);
 
-        $slot = one($this->db, 'SELECT recorded FROM slot WHERE id=?', [10]);
+        $slot = (new Db())->one($this->db, 'SELECT recorded FROM slot WHERE id=?', [10]);
         self::assertSame(1, (int) $slot['recorded']);
     }
 
     public function testGruppenAusnahmeWritesExclusion(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
-        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (11,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (11,1,?,1,0)', ['Chor']);
 
         (new RehearsalCall())->apply($this->db, [
             'op' => 'gruppen_ausnahme',
@@ -141,16 +141,16 @@ final class RehearsalCallTest extends TestCase
             'person' => '3',
         ]);
 
-        $row = one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [11, 3]);
+        $row = (new Db())->one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [11, 3]);
         self::assertNotNull($row);
     }
 
     public function testNachbestellenClearsExclusionWhenNotFrozen(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
-        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (12,1,?,1,0)', ['Chor']);
-        q($this->db, 'INSERT INTO exclusion(slot,person) VALUES (12,3)');
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (12,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, 'INSERT INTO exclusion(slot,person) VALUES (12,3)');
 
         (new RehearsalCall())->apply($this->db, [
             'op' => 'nachbestellen',
@@ -159,16 +159,16 @@ final class RehearsalCallTest extends TestCase
             'person' => '3',
         ]);
 
-        $row = one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [12, 3]);
+        $row = (new Db())->one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [12, 3]);
         self::assertNull($row);
     }
 
     public function testBestellungOnPublishedDayFreezesConfirmedProbe(): void
     {
-        q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
-        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
-        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (13,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+        (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (13,1,?,1,0)', ['Chor']);
 
         (new RehearsalCall())->apply($this->db, [
             'op' => 'aufnahme',
@@ -176,16 +176,16 @@ final class RehearsalCallTest extends TestCase
             'slot' => '13',
         ]);
 
-        self::assertNotNull(one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
-        $called = q($this->db, 'SELECT person FROM called WHERE slot=?', [13])->fetchAll(PDO::FETCH_COLUMN);
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
+        $called = (new Db())->q($this->db, 'SELECT person FROM called WHERE slot=?', [13])->fetchAll(PDO::FETCH_COLUMN);
         self::assertSame([2], array_map('intval', $called));
     }
 
     public function testBestellungWithoutPublicationDoesNotFreeze(): void
     {
-        q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
-        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (14,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (14,1,?,1,0)', ['Chor']);
 
         (new RehearsalCall())->apply($this->db, [
             'op' => 'aufnahme',
@@ -193,7 +193,7 @@ final class RehearsalCallTest extends TestCase
             'slot' => '14',
         ]);
 
-        self::assertNull(one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
+        self::assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
     }
 
     public function testEinsatzWithoutSelectionIsRejected(): void
@@ -215,7 +215,7 @@ final class RehearsalCallTest extends TestCase
 
     public function testEinsatzWithPersonAndRoleIsRejected(): void
     {
-        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
@@ -234,8 +234,8 @@ final class RehearsalCallTest extends TestCase
 
     public function testEinsatzRoleFromOtherProductionIsRejected(): void
     {
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (2,?,?)', ['Macbeth', 'de']);
-        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,2,'Macbeth','',2)");
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (2,?,?)', ['Macbeth', 'de']);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,2,'Macbeth','',2)");
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
@@ -271,7 +271,7 @@ final class RehearsalCallTest extends TestCase
 
     public function testEinsatzEnsembleOnFrozenProbeIsRejected(): void
     {
-        q($this->db, 'INSERT INTO frozen VALUES (1)');
+        (new Db())->q($this->db, 'INSERT INTO frozen VALUES (1)');
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für bereits veröffentlichte Proben einzelne Personen nachbestellen.');
@@ -302,7 +302,7 @@ final class RehearsalCallTest extends TestCase
 
     public function testGruppenAusnahmeWithoutPersonIsRejected(): void
     {
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (20,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (20,1,?,1,0)', ['Chor']);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Ensemble und Person wählen.');
@@ -317,12 +317,12 @@ final class RehearsalCallTest extends TestCase
 
     public function testNachbestellenWritesCalledWhenFrozen(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
-        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (21,1,?,1,0)', ['Chor']);
-        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
-        q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
-        q($this->db, 'INSERT INTO frozen VALUES (1)');
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (21,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+        (new Db())->q($this->db, 'INSERT INTO frozen VALUES (1)');
 
         (new RehearsalCall())->apply($this->db, [
             'op' => 'nachbestellen',
@@ -331,6 +331,6 @@ final class RehearsalCallTest extends TestCase
             'person' => '3',
         ]);
 
-        self::assertNotNull(one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [21, 3]));
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [21, 3]));
     }
 }

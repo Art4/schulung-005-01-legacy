@@ -48,7 +48,7 @@ class DispositionController
         /** @var string $html */
         $html = ob_get_clean();
 
-        return seite('Disposition', $html, $day);
+        return (new ViewHelpers())->seite('Disposition', $html, $day);
     }
 
     /**

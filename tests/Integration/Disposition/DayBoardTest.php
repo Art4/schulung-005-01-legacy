@@ -14,6 +14,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(DayBoard::class)]
@@ -28,9 +30,7 @@ final class DayBoardTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -41,12 +41,12 @@ final class DayBoardTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Tagesplan-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -71,8 +71,8 @@ final class DayBoardTest extends TestCase
         ]);
 
         self::assertSame(0, $id);
-        self::assertNotNull(one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
-        self::assertNotNull(one($this->db, 'SELECT 1 FROM published WHERE day=? AND rehearsal=?', ['2026-11-16', 1]));
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM published WHERE day=? AND rehearsal=?', ['2026-11-16', 1]));
     }
 
     public function testMitgliedAddsEnsembleMember(): void
@@ -84,7 +84,7 @@ final class DayBoardTest extends TestCase
         ]);
 
         self::assertSame(0, $id);
-        self::assertNotNull(one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
     }
 
     public function testControllerDelegateMatchesDayBoard(): void
@@ -94,12 +94,12 @@ final class DayBoardTest extends TestCase
             'day' => '2026-11-16',
         ]);
         self::assertSame(0, $id);
-        self::assertNotNull(one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
     }
 
     public function testZusatzCollidesWithProbePersonSlot(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],
@@ -120,7 +120,7 @@ final class DayBoardTest extends TestCase
 
     public function testZusatzOutsideProbeWindowSucceeds(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],
@@ -136,7 +136,7 @@ final class DayBoardTest extends TestCase
         ]);
 
         self::assertSame(0, $id);
-        self::assertNotNull(one(
+        self::assertNotNull((new Db())->one(
             $this->db,
             'SELECT 1 FROM auxiliary WHERE person=? AND day=? AND start=?',
             [2, '2026-11-16', '12:00'],
@@ -145,8 +145,8 @@ final class DayBoardTest extends TestCase
 
     public function testGastReleasesOpenHold(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
-        q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,3,0,100,NULL)');
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        (new Db())->q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,3,0,100,NULL)');
 
         $id = (new DayBoard())->apply($this->db, [
             'op' => 'gast',
@@ -157,16 +157,16 @@ final class DayBoardTest extends TestCase
         ]);
 
         self::assertSame(0, $id);
-        $hold = one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
+        $hold = (new Db())->one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
         self::assertSame('anderweitig zugesagt', $hold['release']);
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
         self::assertSame('Gastfreigabe: anderweitig zugesagt', $note['note']);
     }
 
     public function testGastAbsageEmpfangen(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Gast2', 1]);
-        q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,4,0,100,NULL)');
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Gast2', 1]);
+        (new Db())->q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,4,0,100,NULL)');
 
         (new DayBoard())->apply($this->db, [
             'op' => 'gast',
@@ -176,7 +176,7 @@ final class DayBoardTest extends TestCase
             'release' => 'absage',
         ]);
 
-        $hold = one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 4]);
+        $hold = (new Db())->one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 4]);
         self::assertSame('Absage empfangen', $hold['release']);
     }
 
@@ -198,7 +198,7 @@ final class DayBoardTest extends TestCase
     public function testZusatzBlockedByOpenGastAbsage(): void
     {
         $fenster = (new DispositionSupport())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
-        q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,2,?,?,NULL)', [
+        (new Db())->q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,2,?,?,NULL)', [
             $fenster[0],
             $fenster[1],
         ]);
@@ -218,7 +218,7 @@ final class DayBoardTest extends TestCase
 
     public function testZusatzBlockedByExistingAuxiliary(): void
     {
-        q($this->db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (2,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (2,?,?,?,?)', [
             '2026-11-16', '12:00', '12:30', 'Maske',
         ]);
 
@@ -249,7 +249,7 @@ final class DayBoardTest extends TestCase
 
     public function testMitgliedRePrueftTroupeSlots(): void
     {
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,recorded) VALUES (1,?,1,0)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,recorded) VALUES (1,?,1,0)', ['1']);
 
         $id = (new DayBoard())->apply($this->db, [
             'op' => 'mitglied',
@@ -258,12 +258,12 @@ final class DayBoardTest extends TestCase
         ]);
 
         self::assertSame(0, $id);
-        self::assertNotNull(one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
+        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
     }
 
     public function testAushangAlreadyPublishedThrows(): void
     {
-        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für diesen Tag hängt bereits ein Plan aus.');

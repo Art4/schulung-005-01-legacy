@@ -13,6 +13,8 @@ use Theater\Http\RaumplanController;
 use Theater\Http\RaumplanService;
 use Theater\Http\Request;
 use Theater\Http\Response;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(RaumplanController::class)]
@@ -26,9 +28,7 @@ final class RaumplanControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-ctl-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-ctl-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -39,10 +39,10 @@ final class RaumplanControllerTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
 
         $this->controller = new RaumplanController(new RaumplanService($this->db));
     }
@@ -57,7 +57,7 @@ final class RaumplanControllerTest extends TestCase
 
     public function testInvokeRendersSameDayRow(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Tag-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -75,7 +75,7 @@ final class RaumplanControllerTest extends TestCase
 
     public function testInvokeRendersOvernightAsPreviousDay(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Nacht-Probe', 1, '2026-11-15', '23:00', '01:00', 1],

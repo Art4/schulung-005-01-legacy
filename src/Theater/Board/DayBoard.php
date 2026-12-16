@@ -12,6 +12,8 @@ use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionSupport;
 use Theater\Rehearsal\RehearsalGuard;
+use Theater\Persistence\Db;
+use Theater\Http\ViewHelpers;
 
 /**
  * Day-level Disposition ops formerly inline in {@see DispositionController::tagAction()}.
@@ -30,10 +32,10 @@ final class DayBoard
     public function apply(PDO $db, array $form): int
     {
         /** @var string $dayRaw */
-        $dayRaw = val($form, 'day');
+        $dayRaw = (new ViewHelpers())->val($form, 'day');
         $day = (new DispositionSupport())->kalender($dayRaw);
         /** @var string $op */
-        $op = val($form, 'op');
+        $op = (new ViewHelpers())->val($form, 'op');
         if ($op == 'gast') {
             $this->gast($db, $form);
         } elseif ($op == 'zusatz') {
@@ -53,12 +55,12 @@ final class DayBoard
     private function gast(PDO $db, array $form): void
     {
         /** @var int|float|string $idRaw */
-        $idRaw = val($form, 'id');
+        $idRaw = (new ViewHelpers())->val($form, 'id');
         $r = (new DispositionSupport())->termin($db, (int) $idRaw);
-        $reason = val($form, 'release') == 'anderweitig' ? 'anderweitig zugesagt' : 'Absage empfangen';
+        $reason = (new ViewHelpers())->val($form, 'release') == 'anderweitig' ? 'anderweitig zugesagt' : 'Absage empfangen';
         /** @var int|float|string $personRaw */
-        $personRaw = val($form, 'person');
-        q(
+        $personRaw = (new ViewHelpers())->val($form, 'person');
+        (new Db())->q(
             $db,
             'UPDATE guest_hold SET release=? WHERE rehearsal=? AND person=? AND release IS NULL',
             [$reason, $r['id'], (int) $personRaw],
@@ -75,7 +77,7 @@ final class DayBoard
         $this->assertKeineOffeneGastAbsage($db, $p, $fenster);
         $this->assertKeineProbeKollision($db, $day, $p, $fenster);
         $this->assertKeineAuxiliaryKollision($db, $day, $p, $fenster);
-        q($db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)', [$p, $day, $start, $end, $art]);
+        (new Db())->q($db, 'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)', [$p, $day, $start, $end, $art]);
     }
 
     /**
@@ -85,13 +87,13 @@ final class DayBoard
      */
     private function zusatzEingabe(PDO $db, string $day, array $form): array
     {
-        $p = $this->wahl($db, 'person', val($form, 'person'));
+        $p = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
         /** @var string $start */
-        $start = val($form, 'start');
+        $start = (new ViewHelpers())->val($form, 'start');
         /** @var string $end */
-        $end = val($form, 'end');
+        $end = (new ViewHelpers())->val($form, 'end');
         (new DispositionSupport())->zeitraum($day, $start, $end);
-        $art = val($form, 'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
+        $art = (new ViewHelpers())->val($form, 'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
         if (!$p) {
             throw new DispoFehler('Eine Person für die Bestellung wählen.');
         }
@@ -147,12 +149,12 @@ final class DayBoard
      */
     private function mitglied(PDO $db, array $form): void
     {
-        $p = $this->wahl($db, 'person', val($form, 'person'));
+        $p = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
         if (!$p) {
             throw new DispoFehler('Eine Person für das Ensemble wählen.');
         }
-        q($db, 'INSERT OR IGNORE INTO member VALUES (1,?)', [$p]);
-        foreach (q($db, "SELECT DISTINCT r.* FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
+        (new Db())->q($db, 'INSERT OR IGNORE INTO member VALUES (1,?)', [$p]);
+        foreach ((new Db())->q($db, "SELECT DISTINCT r.* FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
             WHERE s.troupe=1 AND r.status<>'X' AND NOT EXISTS (SELECT 1 FROM frozen f WHERE f.rehearsal=r.id)") as $r) {
             /** @var array<string, mixed> $r */
             (new RehearsalGuard())->assertAllowed($db, $r);
@@ -168,20 +170,20 @@ final class DayBoard
 
     private function assertKeinAushang(PDO $db, string $day): void
     {
-        if (one($db, 'SELECT 1 FROM publication WHERE day=?', [$day])) {
+        if ((new Db())->one($db, 'SELECT 1 FROM publication WHERE day=?', [$day])) {
             throw new DispoFehler('Für diesen Tag hängt bereits ein Plan aus.');
         }
     }
 
     private function publicationEinfuegen(PDO $db, string $day): void
     {
-        q($db, 'INSERT INTO publication VALUES (?)', [$day]);
+        (new Db())->q($db, 'INSERT INTO publication VALUES (?)', [$day]);
     }
 
     private function bestaetigteProbenVeroeffentlichen(PDO $db, string $day): void
     {
         $freeze = new DispositionFreeze();
-        foreach (q($db, "SELECT * FROM rehearsal WHERE day=? AND status='B'", [$day]) as $r) {
+        foreach ((new Db())->q($db, "SELECT * FROM rehearsal WHERE day=? AND status='B'", [$day]) as $r) {
             /** @var array<string, mixed> $r */
             $this->probeImTagesplanFesthalten($db, $day, $r, $freeze);
         }
@@ -192,7 +194,7 @@ final class DayBoard
      */
     private function probeImTagesplanFesthalten(PDO $db, string $day, array $r, DispositionFreeze $freeze): void
     {
-        q($db, 'INSERT INTO published VALUES (?,?,?,?,?,?)', [$day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']]);
+        (new Db())->q($db, 'INSERT INTO published VALUES (?,?,?,?,?,?)', [$day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']]);
         /** @var int|string|float $rid */
         $rid = $r['id'];
         $freeze->festschreiben($db, (int) $rid);

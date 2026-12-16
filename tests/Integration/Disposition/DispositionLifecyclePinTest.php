@@ -11,6 +11,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+
 
 /**
  * Pin for Absage / Freigabe and Kalender / Lookup helpers (tickets 42–43).
@@ -26,8 +28,7 @@ final class DispositionLifecyclePinTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -38,12 +39,12 @@ final class DispositionLifecyclePinTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 0, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,language) VALUES (1,?,?,?,?,?,?,'B','L','')",
             ['Pin-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -63,7 +64,7 @@ final class DispositionLifecyclePinTest extends TestCase
         $r = (new DispositionSupport())->termin($this->db, 1);
         (new DispositionLifecycle())->freigabe($this->db, $r, 'Pin-Notiz');
 
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
         self::assertNotNull($note);
         self::assertSame('Pin-Notiz', $note['note']);
     }
@@ -76,7 +77,7 @@ final class DispositionLifecyclePinTest extends TestCase
         $row = (new DispositionSupport())->termin($this->db, 1);
         self::assertSame('X', $row['status']);
         self::assertSame('B', $row['previous_status']);
-        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
         self::assertSame('Probe abgesagt', $note['note']);
     }
 

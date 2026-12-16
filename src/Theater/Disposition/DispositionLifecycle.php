@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Disposition;
 
 use PDO;
+use Theater\Persistence\Db;
 
 /**
  * Absage and journal Freigabe formerly procedural in dispo.php.
@@ -19,7 +20,7 @@ final class DispositionLifecycle
      */
     public function freigabe(PDO $d, array $r, string $note): void
     {
-        q($d, 'INSERT INTO journal(rehearsal,note) VALUES (?,?)', [$r['id'], $note]);
+        (new Db())->q($d, 'INSERT INTO journal(rehearsal,note) VALUES (?,?)', [$r['id'], $note]);
     }
 
     /**
@@ -38,7 +39,7 @@ final class DispositionLifecycle
      */
     private function absageStatusSetzen(PDO $d, array $r): void
     {
-        q($d, "UPDATE rehearsal SET previous_status=status,status='X' WHERE id=?", [$r['id']]);
+        (new Db())->q($d, "UPDATE rehearsal SET previous_status=status,status='X' WHERE id=?", [$r['id']]);
     }
 
     /**
@@ -50,8 +51,8 @@ final class DispositionLifecycle
             return;
         }
         foreach ((new DispositionHelpers())->nummern($d, $r) as $o) {
-            if (one($d, 'SELECT guest FROM person WHERE id=? AND guest=1', [$o[0]])) {
-                q(
+            if ((new Db())->one($d, 'SELECT guest FROM person WHERE id=? AND guest=1', [$o[0]])) {
+                (new Db())->q(
                     $d,
                     'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (?,?,?,?)
                 ON CONFLICT(rehearsal,person,a,b) DO UPDATE SET release=NULL',
@@ -66,10 +67,10 @@ final class DispositionLifecycle
      */
     private function coverUndRollenEinfrieren(PDO $d, array $r): void
     {
-        q($d, 'INSERT OR IGNORE INTO cover SELECT DISTINCT s.rehearsal,s.role,rr.active FROM slot s
+        (new Db())->q($d, 'INSERT OR IGNORE INTO cover SELECT DISTINCT s.rehearsal,s.role,rr.active FROM slot s
         JOIN role rr ON rr.id=s.role WHERE s.rehearsal=? AND rr.active IS NOT NULL AND NOT EXISTS
         (SELECT 1 FROM frozen_role f WHERE f.rehearsal=s.rehearsal AND f.role=s.role)', [$r['id']]);
-        q(
+        (new Db())->q(
             $d,
             'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT rehearsal,role FROM slot WHERE rehearsal=? AND role IS NOT NULL',
             [$r['id']],

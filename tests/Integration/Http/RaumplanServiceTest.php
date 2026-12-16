@@ -9,6 +9,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\Http\RaumplanService;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(RaumplanService::class)]
@@ -22,9 +24,7 @@ final class RaumplanServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -35,10 +35,10 @@ final class RaumplanServiceTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
 
         $this->service = new RaumplanService($this->db);
     }
@@ -53,7 +53,7 @@ final class RaumplanServiceTest extends TestCase
 
     public function testBelegungAmReturnsSameDayConfirmed(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Tag-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -69,7 +69,7 @@ final class RaumplanServiceTest extends TestCase
 
     public function testBelegungAmIncludesOvernightFromPreviousDay(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Nacht-Probe', 1, '2026-11-15', '23:00', '01:00', 1],
@@ -84,7 +84,7 @@ final class RaumplanServiceTest extends TestCase
 
     public function testBelegungAmIgnoresUnconfirmed(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
             ['Entwurf', 1, '2026-11-16', '10:00', '11:00', 1],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Disposition;
 
 use PDO;
+use Theater\Persistence\Db;
 
 /**
  * Gast-Absage / Auxiliary / Probe–Zusatz overlap formerly on {@see RehearsalGuard} and {@see DayBoard}.
@@ -20,7 +21,7 @@ final class DispositionPersonConstraints
     public function overlappingAuxiliary(PDO $db, int $person, string $day, int $from, int $to): ?array
     {
         /** @var list<array<string, mixed>> $rows */
-        $rows = q(
+        $rows = (new Db())->q(
             $db,
             "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
             [$person, $day, $day],
@@ -43,14 +44,14 @@ final class DispositionPersonConstraints
         ?int $exceptRehearsal = null,
     ): bool {
         if ($exceptRehearsal !== null) {
-            return (bool) one(
+            return (bool) (new Db())->one(
                 $db,
                 'SELECT 1 FROM guest_hold WHERE rehearsal<>? AND person=? AND release IS NULL AND a<? AND b>?',
                 [$exceptRehearsal, $person, $to, $from],
             );
         }
 
-        return (bool) one(
+        return (bool) (new Db())->one(
             $db,
             'SELECT 1 FROM guest_hold WHERE person=? AND release IS NULL AND a<? AND b>?',
             [$person, $to, $from],
@@ -63,7 +64,7 @@ final class DispositionPersonConstraints
     public function overlappingProbeTitle(PDO $db, string $day, int $person, int $from, int $to): ?string
     {
         /** @var list<array<string, mixed>> $rows */
-        $rows = q(
+        $rows = (new Db())->q(
             $db,
             "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
             [$day, $day],

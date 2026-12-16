@@ -10,6 +10,8 @@ use Theater\Disposition\DispositionWahl;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+use Theater\Http\ViewHelpers;
 
 /**
  * Slot Bestellung formerly inline in {@see DispositionController::aufrufAction()}.
@@ -26,13 +28,13 @@ final class RehearsalCall
     public function apply(PDO $db, array $form): int
     {
         /** @var int|float|string $idRaw */
-        $idRaw = val($form, 'id');
+        $idRaw = (new ViewHelpers())->val($form, 'id');
         $r = (new DispositionSupport())->termin($db, (int) $idRaw);
         if ($r['status'] == 'X') {
             throw new DispoFehler('Die Probe ist abgesagt.');
         }
         /** @var string $op */
-        $op = val($form, 'op');
+        $op = (new ViewHelpers())->val($form, 'op');
         if ($op == 'einsatz') {
             $this->einsatz($db, $r, $form);
         }
@@ -67,13 +69,13 @@ final class RehearsalCall
      */
     private function einsatzAuswahlPruefen(PDO $db, array $r, array $form): array
     {
-        $person = $this->wahl($db, 'person', val($form, 'person'));
-        $role = $this->wahl($db, 'role', val($form, 'role'));
-        $troupe = val($form, 'troupe') == '1' ? 1 : null;
+        $person = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
+        $role = $this->wahl($db, 'role', (new ViewHelpers())->val($form, 'role'));
+        $troupe = (new ViewHelpers())->val($form, 'troupe') == '1' ? 1 : null;
         /** @var string $x */
-        $x = val($form, 'a');
+        $x = (new ViewHelpers())->val($form, 'a');
         /** @var string $y */
-        $y = val($form, 'b');
+        $y = (new ViewHelpers())->val($form, 'b');
         if (!$this->einsatzAuswahlGueltig($db, $r, $person, $role, $troupe, $x, $y)) {
             throw new DispoFehler('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
         }
@@ -97,7 +99,7 @@ final class RehearsalCall
         if ((int) ($person !== null) + (int) ($role !== null) + (int) ($troupe !== null) != 1) {
             return false;
         }
-        if ($role && !one($db, 'SELECT 1 FROM role WHERE id=? AND production=?', [$role, $r['production']])) {
+        if ($role && !(new Db())->one($db, 'SELECT 1 FROM role WHERE id=? AND production=?', [$role, $r['production']])) {
             return false;
         }
 
@@ -118,7 +120,7 @@ final class RehearsalCall
      */
     private function assertEinsatzNichtFrozenEnsemble(PDO $db, array $r, ?int $troupe): void
     {
-        if ($troupe && one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$r['id']])) {
+        if ($troupe && (new Db())->one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$r['id']])) {
             throw new DispoFehler('Für bereits veröffentlichte Proben einzelne Personen nachbestellen.');
         }
     }
@@ -138,8 +140,8 @@ final class RehearsalCall
         string $y,
     ): void {
         /** @var string $scene */
-        $scene = val($form, 'scene');
-        q(
+        $scene = (new ViewHelpers())->val($form, 'scene');
+        (new Db())->q(
             $db,
             'INSERT INTO slot(rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (?,?,?,?,?,?,?,?,?)',
             [$r['id'], trim($scene), $role, $person, $troupe, $x === '' ? null : (int) $x,
@@ -154,8 +156,8 @@ final class RehearsalCall
     private function slotAendern(PDO $db, array $r, array $form, string $op): void
     {
         /** @var int|float|string $slotRaw */
-        $slotRaw = val($form, 'slot');
-        $s = one($db, 'SELECT * FROM slot WHERE id=? AND rehearsal=?', [(int) $slotRaw, $r['id']]);
+        $slotRaw = (new ViewHelpers())->val($form, 'slot');
+        $s = (new Db())->one($db, 'SELECT * FROM slot WHERE id=? AND rehearsal=?', [(int) $slotRaw, $r['id']]);
         if (!$s) {
             throw new DispoFehler('Bestellung nicht gefunden.');
         }
@@ -165,7 +167,7 @@ final class RehearsalCall
             return;
         }
 
-        $person = $this->wahl($db, 'person', val($form, 'person'));
+        $person = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
         if (!$s['troupe'] || !$person) {
             throw new DispoFehler('Ensemble und Person wählen.');
         }
@@ -183,7 +185,7 @@ final class RehearsalCall
     {
         /** @var int $recorded */
         $recorded = $s['recorded'];
-        q($db, 'UPDATE slot SET recorded=? WHERE id=?', [1 - $recorded, $s['id']]);
+        (new Db())->q($db, 'UPDATE slot SET recorded=? WHERE id=?', [1 - $recorded, $s['id']]);
     }
 
     /**
@@ -191,8 +193,8 @@ final class RehearsalCall
      */
     private function gruppenAusnahme(PDO $db, array $s, int $person): void
     {
-        q($db, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', [$s['id'], $person]);
-        q($db, 'DELETE FROM called WHERE slot=? AND person=?', [$s['id'], $person]);
+        (new Db())->q($db, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', [$s['id'], $person]);
+        (new Db())->q($db, 'DELETE FROM called WHERE slot=? AND person=?', [$s['id'], $person]);
     }
 
     /**
@@ -204,11 +206,11 @@ final class RehearsalCall
         /** @var int|string $rehearsalId */
         $rehearsalId = $r['id'];
         if ((new DispositionFreeze())->gefroren($db, $rehearsalId)) {
-            q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
+            (new Db())->q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
 
             return;
         }
-        q($db, 'DELETE FROM exclusion WHERE slot=? AND person=?', [$s['id'], $person]);
+        (new Db())->q($db, 'DELETE FROM exclusion WHERE slot=? AND person=?', [$s['id'], $person]);
     }
 
     private function wahl(PDO $db, string $table, mixed $val): ?int

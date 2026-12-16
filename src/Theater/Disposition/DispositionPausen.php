@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Disposition;
 
 use PDO;
+use Theater\Persistence\Db;
 
 /**
  * Day pause warnings formerly on {@see DispositionHelpers}.
@@ -32,7 +33,7 @@ final class DispositionPausen
     {
         $k = [];
         /** @var list<array<string, mixed>> $rehearsals */
-        $rehearsals = q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", [$day, $day])->fetchAll();
+        $rehearsals = (new Db())->q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", [$day, $day])->fetchAll();
         foreach ($rehearsals as $r) {
             foreach ((new DispositionHelpers())->nummern($d, $r) as $o) {
                 if ($o[2] <= (new DispositionSupport())->z($day) || $o[1] >= (new DispositionSupport())->z($day) + 1440) {
@@ -64,7 +65,7 @@ final class DispositionPausen
         foreach ($k as $i => $ds) {
             $m = $ds['m'] ?? [];
             /** @var list<array<string, mixed>> $auxRows */
-            $auxRows = q(
+            $auxRows = (new Db())->q(
                 $d,
                 "SELECT * FROM auxiliary WHERE person=? AND day BETWEEN date(?,'-1 day') AND ?",
                 [$i, $day, $day],

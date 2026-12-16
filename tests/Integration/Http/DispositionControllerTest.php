@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\DispoFehler;
 use Theater\Http\DispositionController;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(DispositionController::class)]
@@ -23,9 +25,7 @@ final class DispositionControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/view.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -36,12 +36,12 @@ final class DispositionControllerTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 1, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Ctl-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -87,7 +87,7 @@ final class DispositionControllerTest extends TestCase
         ]);
 
         self::assertSame(2, $id);
-        $row = one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [2]);
+        $row = (new Db())->one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [2]);
         self::assertSame('Neue', $row['title']);
     }
 
@@ -116,7 +116,7 @@ final class DispositionControllerTest extends TestCase
         ]);
 
         self::assertSame(1, $id);
-        $slot = one($this->db, 'SELECT * FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        $slot = (new Db())->one($this->db, 'SELECT * FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
         self::assertNotNull($slot);
         self::assertSame('1', $slot['scene']);
     }
@@ -129,7 +129,7 @@ final class DispositionControllerTest extends TestCase
         ]);
 
         self::assertSame(0, $id);
-        $pub = one($this->db, 'SELECT day FROM publication WHERE day=?', ['2026-11-16']);
+        $pub = (new Db())->one($this->db, 'SELECT day FROM publication WHERE day=?', ['2026-11-16']);
         self::assertSame('2026-11-16', $pub['day']);
     }
 }

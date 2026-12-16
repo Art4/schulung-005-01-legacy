@@ -10,6 +10,8 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(DispositionWahl::class)]
@@ -21,9 +23,7 @@ final class DispositionWahlTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-wahl-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-wahl-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -34,7 +34,7 @@ final class DispositionWahlTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
     }
 
     protected function tearDown(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Casting;
 
 use Theater\DispoFehler;
+use Theater\Persistence\Db;
 
 /**
  * Rolle persistence formerly inlined in casting.php beside BesetzungController.
@@ -31,7 +32,7 @@ class MiniOrm
     {
         /** @var \PDO $db */
         $db = $this->db;
-        $row = one($db, 'SELECT * FROM role WHERE id=?', [$i]);
+        $row = (new Db())->one($db, 'SELECT * FROM role WHERE id=?', [$i]);
         if (!$row) {
             throw new DispoFehler('Rolle nicht gefunden.');
         }
@@ -50,6 +51,6 @@ class MiniOrm
     {
         /** @var \PDO $db */
         $db = $this->db;
-        q($db, 'UPDATE role SET active=?,alternate=? WHERE id=?', [$r->active, $r->alternate, $r->id]);
+        (new Db())->q($db, 'UPDATE role SET active=?,alternate=? WHERE id=?', [$r->active, $r->alternate, $r->id]);
     }
 }

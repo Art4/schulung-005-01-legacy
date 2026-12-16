@@ -12,19 +12,21 @@ use Throwable;
  * SQLite access helpers formerly procedural in src/bootstrap/db.php.
  *
  * @SuppressWarnings("PHPMD.ShortMethodName")
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ShortClassName")
  */
 final class Db
 {
-    public static function theaterFile(): string
+    public function theaterFile(): string
     {
         $file = getenv('THEATER_DB');
 
         return $file === false || $file === '' ? dirname(__DIR__, 3) . '/var/theater.sqlite' : $file;
     }
 
-    public static function theaterDb(): PDO
+    public function theaterDb(): PDO
     {
-        $d = new PDO('sqlite:' . self::theaterFile());
+        $d = new PDO('sqlite:' . $this->theaterFile());
         $d->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $d->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $d->exec('PRAGMA foreign_keys=ON');
@@ -36,7 +38,7 @@ final class Db
     /**
      * @param list<mixed> $a
      */
-    public static function q(PDO $d, string $s, array $a = []): PDOStatement
+    public function q(PDO $d, string $s, array $a = []): PDOStatement
     {
         $o = $d->prepare($s);
         $o->execute($a);
@@ -49,9 +51,10 @@ final class Db
      *
      * @return array<string, mixed>|null
      */
-    public static function one(PDO $d, string $s, array $a = []): ?array
+    public function one(PDO $d, string $s, array $a = []): ?array
     {
-        $row = self::q($d, $s, $a)->fetch();
+        /** @var array<string, mixed>|false $row */
+        $row = $this->q($d, $s, $a)->fetch();
 
         return $row === false ? null : $row;
     }
@@ -63,7 +66,7 @@ final class Db
      *
      * @return T
      */
-    public static function schreibe(PDO $d, callable $f): mixed
+    public function schreibe(PDO $d, callable $f): mixed
     {
         $d->exec('BEGIN IMMEDIATE');
         try {

@@ -8,6 +8,7 @@ use PDO;
 use RuntimeException;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
 
 /**
  * HTTP front formerly inlined in {@see dispatch()} in index.php.
@@ -33,16 +34,16 @@ final class AppFront
         }
 
         /** @var string $dayRaw */
-        $dayRaw = val($request->query(), 'day');
+        $dayRaw = (new ViewHelpers())->val($request->query(), 'day');
         $day = (new DispositionSupport())->kalender($dayRaw);
         /** @var int|float|string $idRaw */
-        $idRaw = val($request->query(), 'id');
+        $idRaw = (new ViewHelpers())->val($request->query(), 'id');
         $id = (int) $idRaw;
         if ($path == '/brett') {
             return $this->brett($day);
         }
 
-        $d = theaterDb();
+        $d = (new Db())->theaterDb();
         if ($path == '/raumplan') {
             return (new RaumplanController(new RaumplanService($d)))($request);
         }
@@ -75,7 +76,7 @@ final class AppFront
         /** @var string $html */
         $html = ob_get_clean();
         /** @var string $page */
-        $page = seite('Schwarzes Brett', $html, $day);
+        $page = (new ViewHelpers())->seite('Schwarzes Brett', $html, $day);
 
         return new Response($page);
     }
@@ -114,7 +115,7 @@ final class AppFront
 
     private function ensureSession(): void
     {
-        $sessions = theaterFile() . '.sessions';
+        $sessions = (new Db())->theaterFile() . '.sessions';
         if (!is_dir($sessions) && !@mkdir($sessions, 0700, true) && !is_dir($sessions)) {
             throw new RuntimeException('Sitzungsverzeichnis konnte nicht angelegt werden.');
         }
@@ -141,27 +142,27 @@ final class AppFront
         /** @var string $sessionToken */
         $sessionToken = $_SESSION['token'];
         /** @var string $formToken */
-        $formToken = val($form, 'token');
+        $formToken = (new ViewHelpers())->val($form, 'token');
         if (!hash_equals($sessionToken, $formToken)) {
             return new Response('Formular erneut öffnen und absenden.', 403);
         }
         /** @var string $op */
-        $op = val($form, 'op');
+        $op = (new ViewHelpers())->val($form, 'op');
         $actions = $path == '/disposition' ? $this->dispositionActions() : $this->besetzungActions();
         if (!isset($actions[$op])) {
             return new Response('Unbekannter Vorgang.', 400);
         }
         $action = $actions[$op];
         /** @var string $returnDayRaw */
-        $returnDayRaw = val($form, 'return_day');
+        $returnDayRaw = (new ViewHelpers())->val($form, 'return_day');
         $returnDay = (new DispositionSupport())->kalender($returnDayRaw);
         try {
-            $id = schreibe($d, function () use ($controller, $action, $form) {
+            $id = (new Db())->schreibe($d, function () use ($controller, $action, $form) {
                 return $controller->$action($form);
             });
         } catch (DispoFehler $e) {
             /** @var int|float|string $formId */
-            $formId = val($form, 'id');
+            $formId = (new ViewHelpers())->val($form, 'id');
             /** @var string $html */
             $html = $controller->$show($returnDay, (int) $formId, $e->getMessage());
 
@@ -176,7 +177,7 @@ final class AppFront
         }
 
         /** @var string $location */
-        $location = linkTo($path, $returnDay, $id);
+        $location = (new ViewHelpers())->linkTo($path, $returnDay, $id);
 
         return Response::redirect($location);
     }

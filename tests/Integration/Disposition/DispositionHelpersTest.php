@@ -11,6 +11,8 @@ use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use Theater\DispoFehler;
 use Theater\Disposition\DispositionSupport;
+use Theater\Persistence\Db;
+
 
 #[Medium]
 #[CoversClass(DispositionHelpers::class)]
@@ -22,8 +24,7 @@ final class DispositionHelpersTest extends TestCase
 
     protected function setUp(): void
     {
-        require_once dirname(__DIR__, 3) . '/src/bootstrap/db.php';
-        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
+$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -34,12 +35,12 @@ final class DispositionHelpersTest extends TestCase
         $this->db->exec('PRAGMA foreign_keys=ON');
         $this->db->exec($schema);
 
-        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
             'Probe 1', 1, 0, 0, 0,
         ]);
-        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q(
             $this->db,
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['Slot-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
@@ -56,12 +57,12 @@ final class DispositionHelpersTest extends TestCase
 
     public function testNummernExpandsPersonSlotToProbeWindow(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],
         );
-        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
@@ -75,12 +76,12 @@ final class DispositionHelpersTest extends TestCase
 
     public function testWrappersMatchHelpers(): void
     {
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 2],
         );
-        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
         $helpers = new DispositionHelpers();
 
@@ -90,10 +91,10 @@ final class DispositionHelpersTest extends TestCase
 
     public function testAufrufUsesCalledWhenFrozen(): void
     {
-        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
-        q($this->db, 'INSERT INTO frozen VALUES (1)');
-        q($this->db, 'INSERT INTO called VALUES (1,2)');
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO frozen VALUES (1)');
+        (new Db())->q($this->db, 'INSERT INTO called VALUES (1,2)');
 
         $ids = (new DispositionHelpers())->aufruf($this->db, [
             'id' => 1,
@@ -106,11 +107,11 @@ final class DispositionHelpersTest extends TestCase
 
     public function testAufrufReadsMembersRespectingExclusion(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Andere', 0]);
-        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
-        q($this->db, 'INSERT INTO member VALUES (1,?)', [3]);
-        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
-        q($this->db, 'INSERT INTO exclusion VALUES (1,3)');
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Andere', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [3]);
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO exclusion VALUES (1,3)');
 
         $ids = (new DispositionHelpers())->aufruf($this->db, [
             'id' => 1,
@@ -123,25 +124,25 @@ final class DispositionHelpersTest extends TestCase
 
     public function testNummernSkipsRecordedAndAddsMaskAndTechnik(): void
     {
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Insp', 0]);
-        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Stunt', 0]);
-        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
-        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,15)', ['de']);
-        q(
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Insp', 0]);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Stunt', 0]);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,15)', ['de']);
+        (new Db())->q(
             $this->db,
             'UPDATE rehearsal SET order_fixed=1,cues=1,insp=3,stunt=1,full_run=1,stunt_coord=4 WHERE id=1',
         );
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
             ['1', 1, 0, 30],
         );
-        q(
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,1)',
             ['2', 2],
         );
-        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
@@ -156,13 +157,13 @@ final class DispositionHelpersTest extends TestCase
 
     public function testBestellFensterOutsideProbeThrows(): void
     {
-        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
-        q(
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
             ['1', 1, 0, 90],
         );
-        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
@@ -181,13 +182,13 @@ final class DispositionHelpersTest extends TestCase
 
     public function testRoleWithoutActiveCastIsSkipped(): void
     {
-        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',NULL)");
-        q(
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',NULL)");
+        (new Db())->q(
             $this->db,
             'INSERT INTO slot(rehearsal,scene,role,costume,recorded) VALUES (1,?,?,0,0)',
             ['1', 1],
         );
-        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
         self::assertSame([], (new DispositionHelpers())->nummern($this->db, $rehearsal));
@@ -195,9 +196,9 @@ final class DispositionHelpersTest extends TestCase
 
     public function testNummernExpandsTroupeSlotViaAufruf(): void
     {
-        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
-        q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,costume,recorded) VALUES (1,?,1,0,0)', ['1']);
-        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,costume,recorded) VALUES (1,?,1,0,0)', ['1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         self::assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);

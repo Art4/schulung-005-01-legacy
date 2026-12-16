@@ -50,7 +50,7 @@ class BesetzungController
         /** @var string $html */
         $html = ob_get_clean();
 
-        return seite('Besetzung', $html, $day);
+        return (new ViewHelpers())->seite('Besetzung', $html, $day);
     }
 
     /**
