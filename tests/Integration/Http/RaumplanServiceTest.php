@@ -8,7 +8,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use RaumplanService;
+use Theater\Http\RaumplanService;
 
 #[Medium]
 #[CoversClass(RaumplanService::class)]
@@ -23,7 +23,6 @@ final class RaumplanServiceTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
-        require_once dirname(__DIR__, 3) . '/src/modern.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
         self::assertNotFalse($this->dbPath);

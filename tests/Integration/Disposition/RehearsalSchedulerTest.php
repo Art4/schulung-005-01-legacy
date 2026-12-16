@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use Theater\DispoFehler;
-use DispositionController;
+use Theater\Http\DispositionController;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -27,8 +27,6 @@ final class RehearsalSchedulerTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-                require_once dirname(__DIR__, 3) . '/src/mvc.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/src/schema.sql');

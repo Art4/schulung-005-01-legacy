@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Http;
 
-use AenderungsController;
-use AenderungsService;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use Theater\Http\AenderungsController;
+use Theater\Http\AenderungsService;
 use Theater\Http\Request;
 use Theater\Http\Response;
 
@@ -29,7 +29,6 @@ final class AenderungsControllerTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/modern.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-ctl-');
         self::assertNotFalse($this->dbPath);

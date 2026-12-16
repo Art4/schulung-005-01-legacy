@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Http;
 
-use AenderungsService;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use Theater\Http\AenderungsService;
 
 #[Medium]
 #[CoversClass(AenderungsService::class)]
@@ -23,7 +23,6 @@ final class AenderungsServiceTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
-        require_once dirname(__DIR__, 3) . '/src/modern.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-svc-');
         self::assertNotFalse($this->dbPath);

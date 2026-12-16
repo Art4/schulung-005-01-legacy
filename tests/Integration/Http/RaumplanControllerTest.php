@@ -8,9 +8,9 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use RaumplanController;
-use RaumplanService;
 use ReflectionProperty;
+use Theater\Http\RaumplanController;
+use Theater\Http\RaumplanService;
 use Theater\Http\Request;
 use Theater\Http\Response;
 
@@ -29,7 +29,6 @@ final class RaumplanControllerTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/modern.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-ctl-');
         self::assertNotFalse($this->dbPath);

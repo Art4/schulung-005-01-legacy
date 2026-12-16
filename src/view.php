@@ -5,6 +5,11 @@ function val($data, $k, $default = '')
     return isset($data[$k]) && is_string($data[$k]) ? $data[$k] : $default;
 }
 
+/**
+ * @param mixed $value
+ *
+ * @return string
+ */
 function h($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -49,6 +54,13 @@ function dayPicker($path, $day)
         . h($day) . '" required></label> <button>Anzeigen</button></form>';
 }
 
+/**
+ * @param string $title
+ * @param string $html
+ * @param string $day
+ *
+ * @return string
+ */
 function seite($title, $html, $day)
 {
     ob_start();

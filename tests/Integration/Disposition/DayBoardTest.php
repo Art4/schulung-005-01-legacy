@@ -6,7 +6,7 @@ namespace Theater\Tests\Integration\Disposition;
 
 use Theater\DispoFehler;
 use Theater\Board\DayBoard;
-use DispositionController;
+use Theater\Http\DispositionController;
 use Theater\Disposition\DispositionFreeze;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -30,8 +30,6 @@ final class DayBoardTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-                require_once dirname(__DIR__, 3) . '/src/mvc.php';
-
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/src/schema.sql');
