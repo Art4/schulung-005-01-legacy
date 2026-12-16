@@ -52,7 +52,7 @@ Branch
 
 Prepared for Driver review (local, unmerged; no forge).
 
-Branch `refactor/86-rector-type-coverage-full` at `630f33ef8f3779d23f8a029c7d8fc066122388ab`.
+Branch `refactor/86-rector-type-coverage-full` at `46fcbc919e330d2897f9ef44c842457d43ed0076` (docs tip; refactor tip `46c8b9d4b78700ce234a0eb861a76bdd1b76adb5`).
 
 Holds:
 - `rector.php`: `withTypeCoverageLevel(64)` — all 65 TypeDeclarationLevel rules (native Rector path; no `art4/rector-bc-library`)
