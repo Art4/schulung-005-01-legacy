@@ -1,6 +1,6 @@
 # Gather wahl behind one Disposition selection helper
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: duplicated `wahl` — `DispositionController::wahl` in `src/mvc.php` (from line 41), and identical private `wahl` on `RehearsalScheduler` (`src/RehearsalScheduler.php:146`), `RehearsalCall` (`src/RehearsalCall.php:115`), and `DayBoard` (`src/DayBoard.php:121`). Each checks empty → null, casts to int, and throws `DispoFehler('Auswahl nicht gefunden.')` when the row is missing.
@@ -50,3 +50,7 @@ Checks (Docker): phpunit OK (33 tests); phpstan analyse OK; php-cs-fixer check z
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/45-47-disposition-deepen-gather`, then set tickets 45–47 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
 
+
+### Merged
+
+Branch `refactor/45-47-disposition-deepen-gather` merged into `main` (local ff-only).

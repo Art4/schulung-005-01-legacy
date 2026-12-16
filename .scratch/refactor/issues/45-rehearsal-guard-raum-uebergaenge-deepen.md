@@ -1,6 +1,6 @@
 # Deepen RehearsalGuard by splitting Raumkollision and Personenübergänge
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalGuard.php` — `assertRaumKollision()` (from line 193) and `assertPersonenUebergaenge()` (from line 253), the dense checks left after ticket 39 split `collectRaumUndUebergaenge` into named private methods.
@@ -50,3 +50,7 @@ Checks (Docker): phpunit OK (33 tests); phpstan analyse OK; php-cs-fixer check z
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/45-47-disposition-deepen-gather`, then set tickets 45–47 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
 
+
+### Merged
+
+Branch `refactor/45-47-disposition-deepen-gather` merged into `main` (local ff-only).

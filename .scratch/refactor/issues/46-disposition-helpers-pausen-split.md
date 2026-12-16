@@ -1,6 +1,6 @@
 # Split pausen out of DispositionHelpers into its own module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/DispositionHelpers.php` — `pausen()` and its private helpers `pausenFensterSammeln` / `pausenLueckenPruefen` (from line 209), beside the larger `nummern` / slotFenster implementation. Callers today use the `pausen()` wrapper in `dispo.php` (Disposition list warnings) and paths that already go through Helpers.
@@ -50,3 +50,7 @@ Checks (Docker): phpunit OK (33 tests); phpstan analyse OK; php-cs-fixer check z
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/45-47-disposition-deepen-gather`, then set tickets 45–47 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
 
+
+### Merged
+
+Branch `refactor/45-47-disposition-deepen-gather` merged into `main` (local ff-only).
