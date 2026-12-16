@@ -1,6 +1,6 @@
 # Retire thin bootstrap dispo.php global wrappers
 
-Status: claimed
+Status: done
 
 Blocked by:
 
@@ -40,3 +40,7 @@ Plan
 Prepared branch (UNMERGED — leave for Driver): `refactor/79-retire-dispo-wrappers` at `c0cc20dbaeb3c970f53c260a9d4248f63f80db06`. Holds: every former `src/bootstrap/dispo.php` global call site in `src/Theater/` and Integration tests now uses `DispositionSupport` / `DispositionHelpers` / `DispositionLifecycle` / `DispositionPausen` / `RehearsalGuard::assertAllowed`; `dispo.php` deleted; dropped from `public/index.php` and `phpstan.neon` `scanFiles`. Wrapper-parity tests simplified to class behaviour pins. Tickets 80–81 filed (db.php / view.php gather) but not implemented here. Browser URLs unchanged.
 
 **Checks (Docker):** phpunit OK (179 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1014/1014 lines).
+
+### Merged
+
+Branch `refactor/79-retire-dispo-wrappers` merged into `main` (local ff-only).
