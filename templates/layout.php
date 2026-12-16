@@ -1,9 +1,14 @@
+<?php
+
+use Theater\Http\ViewHelpers;
+
+?>
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= h($title) ?> · Stadttheater</title>
+<title><?= ViewHelpers::h($title) ?> · Stadttheater</title>
 <style>
     * { box-sizing: border-box }
     body { font: 1rem/1.5 system-ui, sans-serif; color: #242025; background: #f6f2ec; margin: 0 }
@@ -37,8 +42,8 @@
 <header><strong>Stadttheater · Probendisposition</strong>
 <nav aria-label="Ansichten">
 <?php foreach (['/brett' => 'Schwarzes Brett', '/disposition' => 'Disposition', '/besetzung' => 'Besetzung', '/raumplan' => 'Raumplan', '/aenderungen' => 'Änderungsprotokoll'] as $path => $name): ?>
-<a href="<?= h(linkTo($path, $day)) ?>"><?= h($name) ?></a>
+<a href="<?= ViewHelpers::h(ViewHelpers::linkTo($path, $day)) ?>"><?= ViewHelpers::h($name) ?></a>
 <?php endforeach; ?>
 </nav></header>
-<main><h1><?= h($title) ?></h1><?= $html ?></main>
+<main><h1><?= ViewHelpers::h($title) ?></h1><?= $html ?></main>
 </body></html>
