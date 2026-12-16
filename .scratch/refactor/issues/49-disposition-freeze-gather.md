@@ -20,3 +20,16 @@ Plan
 
 Combined with tickets 48 and 50 in one merge unit (same Disposition leftover surface; larger merge unit). See ticket 48 for the full plan text (RehearsalClash extract, DispositionFreeze gather, RehearsalCall einsatz deepen). This merge request delivers the whole of tickets 48, 49 and 50.
 
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/48-50-disposition-deepen-gather` delivers tickets 48, 49 and 50 together.
+
+Tip: `1275232c085eeb455831e6ac6ace8120ebd25ecf`
+
+See ticket 48 for pin, change and checks. Merge after Driver approval: `git checkout main && git merge --ff-only refactor/48-50-disposition-deepen-gather`, then set tickets 48–50 `Status: done`.
+
+

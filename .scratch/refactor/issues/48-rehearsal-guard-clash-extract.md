@@ -32,3 +32,22 @@ Combined with tickets 49 and 50 in one merge unit (same Disposition leftover sur
 - **Decisions:** Default — `RehearsalClash` as transitional non-`Theater\` class beside Guard (same pattern as tickets 42–47), not a full Theater\ move yet. Default — `DispositionFreeze` beside Lifecycle; DayBoard calls Freeze directly; Call/Scheduler thin delegates or inline Freeze. Default — private methods on Call for `einsatz` (same pattern as tickets 37–41). Same merge unit for 48–50. BC promise none → `pruef` and Call public surface stay as thin edges where needed.
 - **This merge request:** delivers the whole of tickets 48, 49 and 50.
 
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/48-50-disposition-deepen-gather` delivers tickets 48, 49 and 50 together.
+
+Tip: `1275232c085eeb455831e6ac6ace8120ebd25ecf`
+
+Pin: `DispositionFreezeTest` and Guard room-clash characterization committed before callers moved. Existing Guard / Call / Scheduler / DayBoard pins stayed green.
+
+Change: `RehearsalClash` holds room/transition Prüflogik; `DispositionFreeze` holds Ensemble freeze; `RehearsalCall::einsatz` validates through named helpers then inserts; Guard / Scheduler / DayBoard use the shared modules.
+
+Checks (Docker): phpunit OK (36 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%. PHPMD codesize at default limits no longer flags Guard ExcessiveClassComplexity or Call `einsatz` Cyclomatic/NPath (`raumPuffer` on Clash remains CC 12).
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/48-50-disposition-deepen-gather`, then set tickets 48–50 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
+
+
