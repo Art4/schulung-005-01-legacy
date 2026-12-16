@@ -8,3 +8,4 @@ parameters:
 
 includes:
     - phpstan-baseline.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
