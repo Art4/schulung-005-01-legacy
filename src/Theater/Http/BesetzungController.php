@@ -16,18 +16,10 @@ use Theater\Casting\MiniOrm;
  */
 class BesetzungController
 {
-    /** @var PDO */
-    public $d;
+    private MiniOrm $orm;
 
-    /** @var MiniOrm */
-    public $orm;
-
-    /**
-     * @param PDO $d
-     */
-    public function __construct($d)
+    public function __construct(private PDO $d)
     {
-        $this->d = $d;
         $this->orm = new MiniOrm($d);
     }
 
@@ -37,20 +29,17 @@ class BesetzungController
      * @param string $meldung
      *
      * @return string
-     *
-     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function indexAction($day, $id, $meldung = '')
     {
-        $d = $this->d;
-        /** @var int|float|string $id */
-        extract((new BesetzungList())->load($d, $day, (int) $id), EXTR_SKIP);
-        ob_start();
-        require dirname(__DIR__, 3) . '/templates/casting-view.php';
-        /** @var string $html */
-        $html = ob_get_clean();
+        $helpers = new ViewHelpers();
+        $view = (new BesetzungList())->load($this->d, $day, (int) $id);
+        $html = $helpers->renderTemplate(
+            dirname(__DIR__, 3) . '/templates/casting-view.php',
+            array_merge($view, ['day' => $day, 'meldung' => $meldung]),
+        );
 
-        return (new ViewHelpers())->seite('Besetzung', $html, $day);
+        return $helpers->seite('Besetzung', $html, $day);
     }
 
     /**

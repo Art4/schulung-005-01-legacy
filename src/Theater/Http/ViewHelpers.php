@@ -132,4 +132,21 @@ final class ViewHelpers
 
         return $out === false ? '' : $out;
     }
+
+    /**
+     * Render a PHP template with an explicit variable map (replaces inline extract in controllers).
+     *
+     * @param array<string, mixed> $vars
+     */
+    public function renderTemplate(string $absolutePath, array $vars): string
+    {
+        ob_start();
+        (static function (string $path, array $scope): void {
+            extract($scope, EXTR_SKIP);
+            require $path;
+        })($absolutePath, $vars);
+        $out = ob_get_clean();
+
+        return $out === false ? '' : $out;
+    }
 }

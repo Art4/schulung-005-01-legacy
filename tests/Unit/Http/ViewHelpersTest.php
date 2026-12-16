@@ -73,4 +73,17 @@ final class ViewHelpersTest extends TestCase
         self::assertStringContainsString('Stadttheater', $html);
         self::assertStringContainsString('2026-11-16', $html);
     }
+
+    public function testRenderTemplateExtractsVarsIntoTemplate(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'theater-tpl-');
+        self::assertNotFalse($path);
+        file_put_contents($path, '<?= $label ?>-<?= $n ?>');
+        try {
+            $html = (new ViewHelpers())->renderTemplate($path, ['label' => 'Hi', 'n' => 3]);
+            self::assertSame('Hi-3', $html);
+        } finally {
+            unlink($path);
+        }
+    }
 }

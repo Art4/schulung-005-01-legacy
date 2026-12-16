@@ -23,11 +23,13 @@ final class CastChangeTest extends TestCase
 
     private PDO $db;
 
+    private MiniOrm $orm;
+
     private BesetzungController $controller;
 
     protected function setUp(): void
     {
-$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
+        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         self::assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         self::assertNotFalse($schema);
@@ -55,6 +57,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
 
+        $this->orm = new MiniOrm($this->db);
         $this->controller = new BesetzungController($this->db);
     }
 
@@ -68,7 +71,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
 
     public function testAbdeckungWithLanguageQualSetsCover(): void
     {
-        $id = (new CastChange())->apply($this->db, $this->controller->orm, [
+        $id = (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'abdeckung',
             'role' => '1',
             'id' => '1',
@@ -88,7 +91,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
     {
         (new Db())->q($this->db, 'INSERT INTO cover(rehearsal,role,person) VALUES (1,1,4)');
 
-        $id = (new CastChange())->apply($this->db, $this->controller->orm, [
+        $id = (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'abdeckung',
             'role' => '1',
             'id' => '1',
@@ -106,7 +109,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         $this->expectExceptionMessage('James Bond und der Vampir dürfen in dieser Produktion nicht gleichzeitig aktiv besetzt sein.');
 
         // Bond already active; promoting Vampir's alternate makes both active → conflict.
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'uebernehmen',
             'role' => '2',
             'day' => '2026-11-20',
@@ -132,7 +135,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
     {
         (new Db())->q($this->db, 'UPDATE role SET alternate=? WHERE id=1', [4]);
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'aufheben',
             'role' => '1',
             'day' => '2026-11-20',
@@ -164,7 +167,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Die Rolle steht in dieser Probe nicht auf dem Plan.');
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'abdeckung',
             'role' => '2',
             'id' => '1',
@@ -180,7 +183,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für diese Rolle fehlt die Sprachfreigabe.');
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'abdeckung',
             'role' => '1',
             'id' => '1',
@@ -194,7 +197,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für diese Rolle gibt es keine Zweitbesetzung.');
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'uebernehmen',
             'role' => '1',
             'day' => '2026-11-20',
@@ -204,7 +207,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
 
     public function testAufhebenWithoutAlternateKeepsPreviousAsAlternate(): void
     {
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'aufheben',
             'role' => '1',
             'day' => '2026-11-20',
@@ -226,7 +229,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (2,?,1)', ['1']);
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'aufheben',
             'role' => '1',
             'day' => '2026-11-16',
@@ -247,7 +250,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (3,?,1)', ['1']);
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'uebernehmen',
             'role' => '1',
             'day' => '2026-11-20',
@@ -273,7 +276,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Sprachfreigabe fehlt für „ZukunftOhne“.');
 
-        (new CastChange())->apply($this->db, $this->controller->orm, [
+        (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'uebernehmen',
             'role' => '1',
             'day' => '2026-11-20',

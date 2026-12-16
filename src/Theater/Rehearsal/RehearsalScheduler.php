@@ -140,10 +140,10 @@ final class RehearsalScheduler
             'kind' => $kind, 'setup' => $setup, 'fog' => (int) isset($form['fog']),
             'language' => $felder['language'],
             'order_fixed' => (int) isset($form['order_fixed']), 'cues' => (int) isset($form['cues']),
-            'insp' => $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
+            'insp' => (new DispositionWahl())->wahl($db, 'person', (new ViewHelpers())->val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
             'stunt' => (int) isset($form['stunt']), 'full_run' => (int) ($kind != 'L' && isset($form['full_run'])),
-            'stunt_coord' => $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'stunt_coord')),
-            'photo_original' => $this->wahl($db, 'prop', (new ViewHelpers())->val($form, 'photo_original')), 'approved' => (int) isset($form['approved']),
+            'stunt_coord' => (new DispositionWahl())->wahl($db, 'person', (new ViewHelpers())->val($form, 'stunt_coord')),
+            'photo_original' => (new DispositionWahl())->wahl($db, 'prop', (new ViewHelpers())->val($form, 'photo_original')), 'approved' => (int) isset($form['approved']),
         ];
     }
 
@@ -324,8 +324,4 @@ final class RehearsalScheduler
         }
     }
 
-    private function wahl(PDO $db, string $table, mixed $val): ?int
-    {
-        return (new DispositionWahl())->wahl($db, $table, $val);
-    }
 }

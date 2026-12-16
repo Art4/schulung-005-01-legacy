@@ -87,7 +87,7 @@ final class DayBoard
      */
     private function zusatzEingabe(PDO $db, string $day, array $form): array
     {
-        $p = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
+        $p = (new DispositionWahl())->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
         /** @var string $start */
         $start = (new ViewHelpers())->val($form, 'start');
         /** @var string $end */
@@ -149,7 +149,7 @@ final class DayBoard
      */
     private function mitglied(PDO $db, array $form): void
     {
-        $p = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
+        $p = (new DispositionWahl())->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
         if (!$p) {
             throw new DispoFehler('Eine Person für das Ensemble wählen.');
         }
@@ -201,8 +201,4 @@ final class DayBoard
         (new DispositionLifecycle())->freigabe($db, $r, 'Im Tagesplan veröffentlicht');
     }
 
-    private function wahl(PDO $db, string $table, mixed $val): ?int
-    {
-        return (new DispositionWahl())->wahl($db, $table, $val);
-    }
 }

@@ -69,8 +69,8 @@ final class RehearsalCall
      */
     private function einsatzAuswahlPruefen(PDO $db, array $r, array $form): array
     {
-        $person = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
-        $role = $this->wahl($db, 'role', (new ViewHelpers())->val($form, 'role'));
+        $person = (new DispositionWahl())->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
+        $role = (new DispositionWahl())->wahl($db, 'role', (new ViewHelpers())->val($form, 'role'));
         $troupe = (new ViewHelpers())->val($form, 'troupe') == '1' ? 1 : null;
         /** @var string $x */
         $x = (new ViewHelpers())->val($form, 'a');
@@ -167,7 +167,7 @@ final class RehearsalCall
             return;
         }
 
-        $person = $this->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
+        $person = (new DispositionWahl())->wahl($db, 'person', (new ViewHelpers())->val($form, 'person'));
         if (!$s['troupe'] || !$person) {
             throw new DispoFehler('Ensemble und Person wählen.');
         }
@@ -213,8 +213,4 @@ final class RehearsalCall
         (new Db())->q($db, 'DELETE FROM exclusion WHERE slot=? AND person=?', [$s['id'], $person]);
     }
 
-    private function wahl(PDO $db, string $table, mixed $val): ?int
-    {
-        return (new DispositionWahl())->wahl($db, $table, $val);
-    }
 }

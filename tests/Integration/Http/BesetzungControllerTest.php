@@ -8,7 +8,6 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use Theater\Casting\MiniOrm;
 use Theater\Http\BesetzungController;
 use Theater\Persistence\Db;
 
@@ -60,12 +59,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-bes-ctl-');
         if (is_file($this->dbPath)) {
             unlink($this->dbPath);
         }
-    }
-
-    public function testConstructWiresMiniOrm(): void
-    {
-        self::assertInstanceOf(MiniOrm::class, $this->controller->orm);
-        self::assertSame($this->db, $this->controller->d);
     }
 
     public function testIndexActionRendersBesetzungPage(): void

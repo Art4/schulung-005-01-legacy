@@ -7,7 +7,6 @@ namespace Theater\Http;
 use PDO;
 use Theater\Board\DayBoard;
 use Theater\Disposition\DispositionList;
-use Theater\Disposition\DispositionWahl;
 use Theater\Rehearsal\RehearsalCall;
 use Theater\Rehearsal\RehearsalScheduler;
 
@@ -18,16 +17,7 @@ use Theater\Rehearsal\RehearsalScheduler;
  */
 class DispositionController
 {
-    /** @var PDO */
-    public $d;
-
-    /**
-     * @param PDO $d
-     */
-    public function __construct($d)
-    {
-        $this->d = $d;
-    }
+    public function __construct(private PDO $d) {}
 
     /**
      * @param string $day
@@ -35,20 +25,17 @@ class DispositionController
      * @param string $meldung
      *
      * @return string
-     *
-     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      */
     public function listeAction($day, $id, $meldung = '')
     {
-        $d = $this->d;
-        /** @var int|float|string $id */
-        extract((new DispositionList())->load($d, $day, (int) $id), EXTR_SKIP);
-        ob_start();
-        require dirname(__DIR__, 3) . '/templates/dispo-view.php';
-        /** @var string $html */
-        $html = ob_get_clean();
+        $helpers = new ViewHelpers();
+        $view = (new DispositionList())->load($this->d, $day, (int) $id);
+        $html = $helpers->renderTemplate(
+            dirname(__DIR__, 3) . '/templates/dispo-view.php',
+            array_merge($view, ['day' => $day, 'meldung' => $meldung]),
+        );
 
-        return (new ViewHelpers())->seite('Disposition', $html, $day);
+        return $helpers->seite('Disposition', $html, $day);
     }
 
     /**
@@ -59,17 +46,6 @@ class DispositionController
     public function terminAction($a)
     {
         return (new RehearsalScheduler())->apply($this->d, $a);
-    }
-
-    /**
-     * @param string $table
-     * @param mixed $val
-     *
-     * @return int|null
-     */
-    public function wahl($table, $val)
-    {
-        return (new DispositionWahl())->wahl($this->d, $table, $val);
     }
 
     /**

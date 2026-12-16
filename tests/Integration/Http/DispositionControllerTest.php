@@ -8,7 +8,6 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
-use Theater\DispoFehler;
 use Theater\Http\DispositionController;
 use Theater\Persistence\Db;
 
@@ -89,17 +88,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
         self::assertSame(2, $id);
         $row = (new Db())->one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [2]);
         self::assertSame('Neue', $row['title']);
-    }
-
-    public function testWahlReturnsRowId(): void
-    {
-        self::assertSame(1, $this->controller->wahl('room', '1'));
-    }
-
-    public function testWahlMissingThrows(): void
-    {
-        $this->expectException(DispoFehler::class);
-        $this->controller->wahl('room', '99');
     }
 
     public function testAufrufActionEinsatzAddsSlot(): void
