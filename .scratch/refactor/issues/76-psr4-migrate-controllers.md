@@ -36,3 +36,24 @@ Plan
 - **Decisions:** Default — controllers/services under `Theater\Http\` (HTTP edge beside `AppFront`), not domain subnamespaces. Default — keep thin stub files at the old script paths (Strangler Fig / entry surface). Default — one merge unit for all six. BC promise none → public PHP names change; HTTP URLs and HTML/SQL outcomes stay identical. Principle weighed: Strangler Fig; technique: move + update imports.
 - **This merge request:** delivers the **whole** ticket.
 
+<!-- continuous-refactoring:comment -->
+### Prepared for Driver (local, no forge)
+
+Branch `refactor/76-psr4-migrate-controllers` delivers ticket 76: migrate HTTP controllers/services into `Theater\Http\` under the existing PSR-4 map.
+
+**What it holds:**
+- `Theater\Http\{DispositionController, BesetzungController, RaumplanService, RaumplanController, AenderungsService, AenderungsController}`
+- Characterization tests (`#[CoversClass]`) for each type before the move; call sites and Integration tests updated with `use` imports
+- Thin stubs at `src/mvc.php`, `src/casting.php`, `src/modern.php`; `index.php` still `require_once`s them
+- Template requires use `dirname(__DIR__, 2)` so `src/dispo-view*.php` / `src/casting-view.php` stay at their main paths (ticket 77 unmerged, out of scope)
+- PHPStan level 10 kept green with `@var` / phpdoc annotations (incl. `h`/`seite` return docs in `view.php`); no predicate/coercion/failure-mode drift
+- Browser paths / HTTP behaviour unchanged
+
+**Checks (Docker):** phpunit OK (180 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1014/1014 lines).
+
+**One fact:** each migrated FQCN loads via Composer PSR-4 (`class_exists`); proved by running `class_exists` in Docker after the move. Template paths still resolve under `src/` (read in source + Integration render tests).
+
+**Review:** Spec matches plan (pin → characterize → migrate); no Standards findings to fix. Dismissed: controllers remain thin delegates (pre-existing edge shape; plan keeps them).
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/76-psr4-migrate-controllers`. Then mark ticket `Status: done`. Leave `refactor/77-move-templates` unmerged until after this lands.
+
