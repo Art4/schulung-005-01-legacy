@@ -1,0 +1,97 @@
+<form class="inline" method="get" action="/disposition"><label>Datum <input type="date" name="day" value="2026-11-16" required></label> <button>Anzeigen</button></form><p class="notice" role="alert">Hinweis</p><section>
+<h2>Proben am 2026-11-16</h2>
+<div class="scroll"><table>
+<thead><tr><th>Zeit</th><th>Probe</th><th>Raum</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>10:00–11:00</td>
+<td><a href="/disposition?day=2026-11-16&amp;id=1#termin">Listen-Probe</a></td>
+<td>Probe 1</td><td>Bestätigt</td></tr>
+</tbody></table></div>
+<a href="/disposition?day=2026-11-16#termin">Neue Probe ansetzen</a><form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="day" value="2026-11-16">
+<button name="op" value="aushang">Tagesplan aushängen</button></form>
+</section>
+
+<section id="termin">
+<h2>Listen-Probe</h2>
+<form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="id" value="1"><div class="grid">
+<label>Titel <input name="title" value="Listen-Probe" required maxlength="160"></label>
+<label>Produktion
+<select name="production" disabled><option value="1" selected>Hamlet</option></select></label>
+<label>Datum <input type="date" name="day" required value="2026-11-16"></label>
+<label>Beginn <input type="time" name="start" required value="10:00"></label>
+<label>Ende <input type="time" name="end" required value="11:00"></label>
+<label>Raum <select name="room"><option value="1" selected>Probe 1</option></select></label>
+<label>Probenart <select name="kind"><option value="L" selected>Leseprobe</option><option value="R">Szenische Probe</option><option value="T">Bühnenprobe mit Aufbau</option><option value="F">Fototermin</option></select></label>
+<label>Bühnenaufbau <input name="setup" value=""></label>
+<label>Sprache <select name="language"><option value="">Wie Produktion</option><option value="de">Deutsch</option><option value="en">Englisch</option></select></label>
+<label>Inspizienz <select name="insp"><option value="">Offen</option><option value="2">Akteur</option><option value="3">Gast</option><option value="4">Insp</option></select></label>
+<label>Stuntkoordination <select name="stunt_coord"><option value="">Offen</option><option value="2">Akteur</option><option value="3">Gast</option><option value="4">Insp</option></select></label>
+<label>Originalrequisite <select name="photo_original"><option value="">Keine</option></select></label>
+<label class="check"><input type="checkbox" name="order_fixed" checked> Reihenfolge der Durchläufe fest</label>
+<label class="check"><input type="checkbox" name="fog" > Nebel</label>
+<label class="check"><input type="checkbox" name="cues" > Technische Zeichen</label>
+<label class="check"><input type="checkbox" name="barefoot" > Barfußszene</label>
+<label class="check"><input type="checkbox" name="stunt" > Stuntszene</label>
+<label class="check"><input type="checkbox" name="full_run" > Vollständiger Durchlauf</label>
+<label class="check"><input type="checkbox" name="approved" > Dispositionsfreigabe</label>
+<label class="check"><input type="checkbox" name="override"> Kollidierende Raumvormerkungen freigeben</label>
+</div>
+<div class="buttons">
+<button name="op" value="speichern">Änderungen speichern</button>
+<button name="op" value="absagen" formnovalidate>Absagen</button></div>
+</form>
+</section>
+<section>
+<h2>Bestellungen</h2>
+<p><a href="/besetzung?day=2026-11-16&amp;id=1">Besetzung dieser Probe bearbeiten</a></p>
+<div class="scroll"><table>
+<thead><tr><th>Bestellung</th><th>Durchlauf</th><th>Minuten ab Probenbeginn</th><th>Wiedergabe</th></tr></thead>
+<tbody>
+<tr>
+<td>Hamlet</td>
+<td>1</td>
+<td>Gesamte Probe</td>
+<td>Live<form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="id" value="1"><input type="hidden" name="slot" value="1">
+<button name="op" value="aufnahme">Aufnahme verwenden</button>
+</form>
+</td></tr>
+</tbody></table></div>
+<h3>Bestellung hinzufügen</h3>
+<form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="id" value="1"><div class="grid">
+<label>Rolle <select name="role"><option value="">–</option><option value="1">Hamlet</option></select></label>
+<label>Person <select name="person"><option value="">–</option><option value="2">Akteur</option><option value="3">Gast</option><option value="4">Insp</option></select></label>
+<label>Ensemble <select name="troupe"><option value="">–</option><option value="1">Ensemble 1</option></select></label>
+<label>Durchlauf <input name="scene"></label>
+<label>Ab Minute <input name="a" type="number" min="0" max="1439"></label>
+<label>Bis Minute <input name="b" type="number" min="1" max="1439"></label>
+<label class="check"><input name="costume" type="checkbox"> Kostümwechsel</label>
+<label class="check"><input name="recorded" type="checkbox"> Aufnahme</label>
+</div><div class="buttons"><button name="op" value="einsatz">Hinzufügen</button></div></form>
+</section>
+
+<section><h2>Offene Gastabsagen</h2>
+<form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="id" value="1"><input type="hidden" name="day" value="2026-11-16"><input type="hidden" name="person" value="3">
+<label>Gast · Listen-Probe<select name="release"><option value="empfangen">Absage zur Kenntnis genommen</option><option value="anderweitig">Anderweitige Zusage erfasst</option></select></label>
+<button name="op" value="gast">Erfassen</button></form>
+</section>
+<section>
+<h2>Zusatzbestellung</h2>
+<form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="day" value="2026-11-16">
+<div class="grid">
+<label>Person <select name="person" required><option value="">Auswählen</option><option value="2">Akteur</option><option value="3">Gast</option><option value="4">Insp</option></select></label>
+<label>Beginn <input type="time" name="start" required></label>
+<label>Ende <input type="time" name="end" required></label>
+<label>Art <select name="kind"><option>Maske</option><option>Kostümanprobe</option></select></label>
+</div>
+<div class="buttons"><button name="op" value="zusatz">Bestellen</button></div></form>
+<ul>
+<li>09:00–09:30 · Insp · Maske</li>
+</ul>
+</section>
+<section>
+<h2>Ensemble</h2>
+<form method="post" action="/disposition"><input type="hidden" name="token" value="pin-token-72-74"><input type="hidden" name="return_day" value="2026-11-16"><input type="hidden" name="day" value="2026-11-16">
+<label>Person <select name="person" required><option value="">Auswählen</option><option value="2">Akteur</option><option value="3">Gast</option><option value="4">Insp</option></select></label>
+<button name="op" value="mitglied">Ins Ensemble aufnehmen</button></form>
+<p>Akteur</p>
+</section>
