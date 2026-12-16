@@ -14,4 +14,4 @@ return RectorConfig::configure()
     ->withPreparedSets(deadCode: true, codeQuality: true, phpunitCodeQuality: true)
     ->withComposerBased(phpunit: true)
     ->withAttributesSets(phpunit: true)
-    ->withTypeCoverageLevel(1);
+    ->withTypeCoverageLevel(10);
