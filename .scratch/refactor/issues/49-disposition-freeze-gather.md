@@ -28,7 +28,7 @@ Prepared branch for merge (no remote forge).
 
 Branch `refactor/48-50-disposition-deepen-gather` delivers tickets 48, 49 and 50 together.
 
-Tip: `1275232c085eeb455831e6ac6ace8120ebd25ecf`
+Tip: `f807f9d9082dcaff132617821f142e7b0b1d7528`
 
 See ticket 48 for pin, change and checks. Merge after Driver approval: `git checkout main && git merge --ff-only refactor/48-50-disposition-deepen-gather`, then set tickets 48–50 `Status: done`.
 
