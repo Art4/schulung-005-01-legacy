@@ -132,7 +132,7 @@
 </div>
 <div class="buttons"><button name="op" value="zusatz">Bestellen</button></div></form>
 <ul>
-<?php foreach (q($d, 'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start', [$day]) as $x): ?>
+<?php foreach ($auxiliaries as $x): ?>
 <li><?= h($x['start'] . '–' . $x['end'] . ' · ' . $x['name'] . ' · ' . $x['kind']) ?></li>
 <?php endforeach; ?>
 </ul>
@@ -143,5 +143,5 @@
 <input type="hidden" name="day" value="<?= h($day) ?>">
 <label>Person <select name="person" required><?php options($people, 0, 'Auswählen'); ?></select></label>
 <button name="op" value="mitglied">Ins Ensemble aufnehmen</button></form>
-<p><?= h(implode(', ', q($d, 'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name')->fetchAll(PDO::FETCH_COLUMN))) ?></p>
+<p><?= h(implode(', ', $ensemble)) ?></p>
 </section>

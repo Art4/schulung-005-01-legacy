@@ -19,7 +19,9 @@ final class DispositionList
      *     slots: list<array<string, mixed>>,
      *     roles: list<array<string, mixed>>,
      *     holds: list<array<string, mixed>>,
-     *     warn: list<string>
+     *     warn: list<string>,
+     *     auxiliaries: list<array<string, mixed>>,
+     *     ensemble: list<string>
      * }
      */
     public function load(PDO $d, string $day, int $id): array
@@ -40,6 +42,15 @@ final class DispositionList
         $holds = q($d, 'SELECT DISTINCT g.rehearsal,g.person,p.name,r.title FROM guest_hold g JOIN person p ON p.id=g.person
             JOIN rehearsal r ON r.id=g.rehearsal WHERE r.day=? AND release IS NULL', [$day])->fetchAll();
         $warn = pausen($d, $day);
+        $auxiliaries = q(
+            $d,
+            'SELECT a.*,p.name FROM auxiliary a JOIN person p ON p.id=a.person WHERE a.day=? ORDER BY a.start',
+            [$day],
+        )->fetchAll();
+        $ensemble = q(
+            $d,
+            'SELECT p.name FROM member m JOIN person p ON p.id=m.person WHERE m.troupe=1 ORDER BY p.name',
+        )->fetchAll(PDO::FETCH_COLUMN);
 
         return [
             'rows' => $rows,
@@ -52,6 +63,8 @@ final class DispositionList
             'roles' => $roles,
             'holds' => $holds,
             'warn' => $warn,
+            'auxiliaries' => $auxiliaries,
+            'ensemble' => $ensemble,
         ];
     }
 }

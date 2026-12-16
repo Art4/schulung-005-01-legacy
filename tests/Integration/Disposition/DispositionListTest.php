@@ -57,6 +57,8 @@ final class DispositionListTest extends TestCase
         self::assertNull($data['row']);
         self::assertSame([], $data['slots']);
         self::assertSame([], $data['warn']);
+        self::assertSame([], $data['auxiliaries']);
+        self::assertSame([], $data['ensemble']);
         self::assertCount(1, $data['rooms']);
         self::assertCount(1, $data['prod']);
     }
@@ -75,5 +77,24 @@ final class DispositionListTest extends TestCase
         self::assertSame('Listen-Probe', $data['rows'][0]['title']);
         self::assertSame('Listen-Probe', $data['row']['title'] ?? null);
         self::assertSame('Probe 1', $data['rows'][0]['room_name']);
+    }
+
+    public function testLoadIncludesAuxiliariesAndEnsemble(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Maske', 0]);
+        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [3, '2026-11-16', '09:00', '09:30', 'Maske'],
+        );
+
+        $data = (new DispositionList())->load($this->db, '2026-11-16', 0);
+
+        self::assertCount(1, $data['auxiliaries']);
+        self::assertSame('Maske', $data['auxiliaries'][0]['name']);
+        self::assertSame('Maske', $data['auxiliaries'][0]['kind']);
+        self::assertSame(['Akteur'], $data['ensemble']);
     }
 }
