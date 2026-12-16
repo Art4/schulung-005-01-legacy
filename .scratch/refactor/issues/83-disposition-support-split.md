@@ -1,6 +1,6 @@
 # Split DispositionSupport into Kalender and entity lookups
 
-Status: ready-for-agent
+Status: done
 
 Blocked by:
 
@@ -54,3 +54,7 @@ One fact: no remaining `DispositionSupport` type in `src/` / `tests/` PHP (only 
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/83-disposition-support-split`, then set ticket 83 `Status: done`. Housekeeping 29 stays open (due 2026-12-23).
 
+
+### Merged
+
+Branch `refactor/83-disposition-support-split` merged into `main` (local ff-only).
