@@ -25,9 +25,9 @@ final class RehearsalGuardTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -58,11 +58,11 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             ['Leseprobe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $result = (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
 
-        self::assertSame([], $result);
+        $this->assertSame([], $result);
     }
 
     public function testConfirmedBarefootWithoutFloorOkIsBlocked(): void
@@ -73,7 +73,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             ['Barfuß', 1, '2026-11-16', '10:00', '11:00', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Die Bodenfreigabe für diese Probe fehlt.');
@@ -89,9 +89,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             ['Leseprobe', 1, '2026-11-16', '10:00', '11:00', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
-        self::assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
     }
 
     public function testConfirmedRoomClashIsBlocked(): void
@@ -107,7 +107,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             ['Zweite', 1, '2026-11-16', '10:30', '11:30', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Raumbelegung kollidiert mit „Erste“.');
@@ -123,7 +123,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             ['Zeichen', 1, '2026-11-16', '10:00', '11:00', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für die technischen Zeichen fehlt die Inspizienz.');
@@ -139,7 +139,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             ['Stunt', 1, '2026-11-16', '10:00', '11:00', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für den vollständigen Durchlauf fehlt die Stuntkoordination.');
@@ -157,7 +157,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,1)', ['1']);
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
@@ -175,7 +175,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Für diese Rolle fehlt die Sprachfreigabe.');
@@ -195,7 +195,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,2)', ['1', '2']);
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Ensemble hat zwei gleichzeitige Einsätze in dieser Probe.');
@@ -217,7 +217,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             [2, '2026-11-16', '10:00', '10:30', 'Maske'],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Ensemble ist in Maske bestellt.');
@@ -246,7 +246,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (2,?,3)', ['1']);
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Beim Gast Gast ist eine Absage noch offen.');

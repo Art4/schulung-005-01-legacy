@@ -32,9 +32,9 @@ final class Tickets72to74PinTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -94,11 +94,11 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
         (new DispositionLifecycle())->raus($this->db, $r, 'Probe abgesagt');
 
         $row = (new DispositionLookups())->termin($this->db, 1);
-        self::assertSame('X', $row['status']);
+        $this->assertSame('X', $row['status']);
         $hold = (new Db())->one($this->db, 'SELECT * FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
-        self::assertNotNull($hold);
-        self::assertNull($hold['release']);
-        self::assertSame('Probe abgesagt', (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
+        $this->assertNotNull($hold);
+        $this->assertNull($hold['release']);
+        $this->assertSame('Probe abgesagt', (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
     }
 
     public function testDispoViewHtmlSnapshotMatchesFixture(): void
@@ -134,14 +134,14 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
         ob_start();
         require dirname(__DIR__, 3) . '/templates/dispo-view.php';
         $html = ob_get_clean();
-        self::assertNotFalse($html);
+        $this->assertNotFalse($html);
 
         $fixture = dirname(__DIR__, 3) . '/tests/fixtures/dispo-view-pin.html';
         if (getenv('UPDATE_DISPO_VIEW_PIN') === '1') {
-            self::assertNotFalse(file_put_contents($fixture, $html));
+            $this->assertNotFalse(file_put_contents($fixture, $html));
         }
 
-        self::assertFileExists($fixture);
-        self::assertSame(file_get_contents($fixture), $html);
+        $this->assertFileExists($fixture);
+        $this->assertSame(file_get_contents($fixture), $html);
     }
 }

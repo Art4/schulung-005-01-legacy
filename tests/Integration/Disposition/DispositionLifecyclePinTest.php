@@ -30,9 +30,9 @@ final class DispositionLifecyclePinTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -66,8 +66,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
         (new DispositionLifecycle())->freigabe($this->db, $r, 'Pin-Notiz');
 
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
-        self::assertNotNull($note);
-        self::assertSame('Pin-Notiz', $note['note']);
+        $this->assertNotNull($note);
+        $this->assertSame('Pin-Notiz', $note['note']);
     }
 
     public function testRausSetsStatusXAndJournalsGrund(): void
@@ -76,16 +76,16 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
         (new DispositionLifecycle())->raus($this->db, $r, 'Probe abgesagt');
 
         $row = (new DispositionLookups())->termin($this->db, 1);
-        self::assertSame('X', $row['status']);
-        self::assertSame('B', $row['previous_status']);
+        $this->assertSame('X', $row['status']);
+        $this->assertSame('B', $row['previous_status']);
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertSame('Probe abgesagt', $note['note']);
+        $this->assertSame('Probe abgesagt', $note['note']);
     }
 
     public function testKalenderKeepsValidDayAndFallsBack(): void
     {
-        self::assertSame('2026-11-16', (new DispositionKalender())->kalender('2026-11-16'));
-        self::assertSame('2026-11-16', (new DispositionKalender())->kalender('nonsense'));
+        $this->assertSame('2026-11-16', (new DispositionKalender())->kalender('2026-11-16'));
+        $this->assertSame('2026-11-16', (new DispositionKalender())->kalender('nonsense'));
     }
 
     public function testZeitraumRejectsEqualStartAndEnd(): void
@@ -98,7 +98,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
     public function testTerminLoadsAndMissingThrows(): void
     {
         $row = (new DispositionLookups())->termin($this->db, 1);
-        self::assertSame('Pin-Probe', $row['title']);
+        $this->assertSame('Pin-Probe', $row['title']);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Probe nicht gefunden.');
@@ -108,9 +108,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
     public function testSpracheAndPersonNameLookups(): void
     {
         $r = (new DispositionLookups())->termin($this->db, 1);
-        self::assertSame('de', (new DispositionLookups())->sprache($this->db, $r));
-        self::assertSame('Akteur', (new DispositionLookups())->personName($this->db, 2));
+        $this->assertSame('de', (new DispositionLookups())->sprache($this->db, $r));
+        $this->assertSame('Akteur', (new DispositionLookups())->personName($this->db, 2));
         $room = (new DispositionLookups())->raum($this->db, 1);
-        self::assertSame('Probe 1', $room['name']);
+        $this->assertSame('Probe 1', $room['name']);
     }
 }

@@ -25,8 +25,6 @@ final class SessionBootstrap
             session_save_path($sessions);
             session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Strict']);
         }
-        if (!isset($_SESSION['token'])) {
-            $_SESSION['token'] = bin2hex(random_bytes(24));
-        }
+        $_SESSION['token'] ??= bin2hex(random_bytes(24));
     }
 }

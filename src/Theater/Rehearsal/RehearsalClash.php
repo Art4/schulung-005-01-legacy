@@ -139,12 +139,12 @@ final class RehearsalClash
         }
         if ($p[0] >= $z[1]) {
             $k = 0;
-            if ($x != 30) {
+            if ($x !== 30) {
                 $x = 0;
             }
         } elseif ($z[0] >= $p[1]) {
             $h = 0;
-            if ($y != 30) {
+            if ($y !== 30) {
                 $y = 0;
             }
         }

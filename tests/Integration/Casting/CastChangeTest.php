@@ -30,9 +30,9 @@ final class CastChangeTest extends TestCase
     protected function setUp(): void
     {
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -79,12 +79,12 @@ final class CastChangeTest extends TestCase
             'day' => '2026-11-16',
         ]);
 
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $cover = (new Db())->one($this->db, 'SELECT * FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
-        self::assertNotNull($cover);
-        self::assertSame(4, (int) $cover['person']);
+        $this->assertNotNull($cover);
+        $this->assertSame(4, (int) $cover['person']);
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertSame('Einzelabdeckung geändert', $note['note']);
+        $this->assertSame('Einzelabdeckung geändert', $note['note']);
     }
 
     public function testAbdeckungWithEmptyPersonClearsCover(): void
@@ -99,8 +99,8 @@ final class CastChangeTest extends TestCase
             'day' => '2026-11-16',
         ]);
 
-        self::assertSame(1, $id);
-        self::assertNull((new Db())->one($this->db, 'SELECT * FROM cover WHERE rehearsal=? AND role=?', [1, 1]));
+        $this->assertSame(1, $id);
+        $this->assertNull((new Db())->one($this->db, 'SELECT * FROM cover WHERE rehearsal=? AND role=?', [1, 1]));
     }
 
     public function testBondAndVampireCannotBothBeActive(): void
@@ -126,9 +126,9 @@ final class CastChangeTest extends TestCase
             'person' => '4',
             'day' => '2026-11-16',
         ]);
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $cover = (new Db())->one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
-        self::assertSame(4, (int) $cover['person']);
+        $this->assertSame(4, (int) $cover['person']);
     }
 
     public function testAufhebenClearsActiveAndKeepsAlternate(): void
@@ -143,23 +143,23 @@ final class CastChangeTest extends TestCase
         ]);
 
         $role = (new Db())->one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
-        self::assertNull($role['active']);
-        self::assertSame(4, (int) $role['alternate']);
+        $this->assertNull($role['active']);
+        $this->assertSame(4, (int) $role['alternate']);
     }
 
     public function testMiniOrmLoadsAndSavesRolle(): void
     {
         $orm = new MiniOrm($this->db);
         $rolle = $orm->rolle(1);
-        self::assertSame(1, (int) $rolle->id);
-        self::assertSame('Bond', $rolle->name);
-        self::assertSame(2, (int) $rolle->active);
+        $this->assertSame(1, (int) $rolle->id);
+        $this->assertSame('Bond', $rolle->name);
+        $this->assertSame(2, (int) $rolle->active);
 
         $rolle->alternate = 4;
         $orm->save($rolle);
         $row = (new Db())->one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
-        self::assertSame(2, (int) $row['active']);
-        self::assertSame(4, (int) $row['alternate']);
+        $this->assertSame(2, (int) $row['active']);
+        $this->assertSame(4, (int) $row['alternate']);
     }
 
     public function testAbdeckungRoleNotOnPlanThrows(): void
@@ -215,8 +215,8 @@ final class CastChangeTest extends TestCase
         ]);
 
         $role = (new Db())->one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
-        self::assertNull($role['active']);
-        self::assertSame(2, (int) $role['alternate']);
+        $this->assertNull($role['active']);
+        $this->assertSame(2, (int) $role['alternate']);
     }
 
     public function testAufhebenWithNullActiveFreezesPastRoles(): void
@@ -236,7 +236,7 @@ final class CastChangeTest extends TestCase
             'person' => '',
         ]);
 
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM frozen_role WHERE rehearsal=? AND role=?', [2, 1]));
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM frozen_role WHERE rehearsal=? AND role=?', [2, 1]));
     }
 
     public function testStammbesetzungUpdatesFutureProben(): void
@@ -258,9 +258,9 @@ final class CastChangeTest extends TestCase
         ]);
 
         $role = (new Db())->one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
-        self::assertSame(4, (int) $role['active']);
+        $this->assertSame(4, (int) $role['active']);
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [3]);
-        self::assertSame('Stammbesetzung geändert', $note['note']);
+        $this->assertSame('Stammbesetzung geändert', $note['note']);
     }
 
     public function testStammbesetzungFutureOhneSprachfreigabeThrows(): void

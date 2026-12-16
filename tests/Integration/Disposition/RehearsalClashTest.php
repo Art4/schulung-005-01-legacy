@@ -27,9 +27,9 @@ final class RehearsalClashTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -62,9 +62,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
     private function collectArgs(int $rehearsalId): array
     {
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$rehearsalId]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
         $r0 = (new DispositionLookups())->raum($this->db, $rehearsal['room']);
-        self::assertNotNull($r0);
+        $this->assertNotNull($r0);
 
         return [$rehearsal, $r0, (new DispositionKalender())->band($rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal)];
     }
@@ -105,9 +105,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
 
         $w = (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 1);
 
-        self::assertCount(1, $w);
-        self::assertSame(1, (int) $w[0]['id']);
-        self::assertSame('Vormerk', $w[0]['title']);
+        $this->assertCount(1, $w);
+        $this->assertSame(1, (int) $w[0]['id']);
+        $this->assertSame('Vormerk', $w[0]['title']);
     }
 
     public function testTechnikBufferBlocksAdjacentRoomUse(): void
@@ -146,7 +146,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
 
         $w = (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
 
-        self::assertSame([], $w);
+        $this->assertSame([], $w);
     }
 
     public function testSharedSetupEarlierProbeDropsOwnNachlauf(): void
@@ -165,7 +165,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
 
         $w = (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
 
-        self::assertSame([], $w);
+        $this->assertSame([], $w);
     }
 
     public function testFogStudioKeepsThirtyMinuteBufferDespiteSharedSetup(): void
@@ -222,9 +222,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
         );
         [$rehearsal, $r0, $z, $xx] = $this->collectArgs(2);
 
-        self::assertSame(
-            [],
-            (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0),
-        );
+        $this->assertSame([], (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0));
     }
 }

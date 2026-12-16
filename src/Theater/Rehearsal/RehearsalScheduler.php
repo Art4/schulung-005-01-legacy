@@ -39,7 +39,7 @@ final class RehearsalScheduler
         }
 
         $old = $id ? (new DispositionLookups())->termin($db, $id) : null;
-        if ($old && ($old['status'] == 'X') != ($op == 'wieder')) {
+        if ($old && ($old['status'] == 'X') !== ($op == 'wieder')) {
             throw new DispoFehler('Diesen Vorgang zuerst in der Terminliste neu öffnen.');
         }
 
@@ -102,7 +102,7 @@ final class RehearsalScheduler
         $kind = (new ViewHelpers())->val($form, 'kind');
         /** @var string $lang */
         $lang = (new ViewHelpers())->val($form, 'language');
-        if ($title == '' || strlen($title) > 160 || !in_array($kind, ['L', 'R', 'T', 'F'], true)
+        if ($title === '' || strlen($title) > 160 || !in_array($kind, ['L', 'R', 'T', 'F'], true)
             || !in_array($lang, ['', 'de', 'en'], true) || !(new DispositionLookups())->raum($db, $room)
             || !(new Db())->one($db, 'SELECT 1 FROM production WHERE id=?', [$prod])) {
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
@@ -153,7 +153,7 @@ final class RehearsalScheduler
      */
     private function terminStatusWaehlen(string $op, ?array $old): string
     {
-        if ($op == 'wieder') {
+        if ($op === 'wieder') {
             /** @var array<string, mixed> $old */
             /** @var string|null $previous */
             $previous = $old['previous_status'];
@@ -161,7 +161,7 @@ final class RehearsalScheduler
             return $previous ?: 'V';
         }
 
-        return $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
+        return $op === 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
     }
 
     /**
@@ -220,7 +220,7 @@ final class RehearsalScheduler
      */
     private function terminJournal(PDO $db, array $r, ?array $old, string $op): void
     {
-        if ($op == 'wieder') {
+        if ($op === 'wieder') {
             $this->wiederAnsetzenJournal($db, $r);
 
             return;

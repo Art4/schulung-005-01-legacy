@@ -24,9 +24,9 @@ final class DispositionPersonConstraintsTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -71,8 +71,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
             $fenster[1],
         );
 
-        self::assertNotNull($row);
-        self::assertSame('Maske', $row['kind']);
+        $this->assertNotNull($row);
+        $this->assertSame('Maske', $row['kind']);
     }
 
     public function testOverlappingAuxiliaryReturnsNullWhenNoCollision(): void
@@ -84,15 +84,13 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         );
         $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
 
-        self::assertNull(
-            (new DispositionPersonConstraints())->overlappingAuxiliary(
-                $this->db,
-                2,
-                '2026-11-16',
-                $fenster[0],
-                $fenster[1],
-            ),
-        );
+        $this->assertNull((new DispositionPersonConstraints())->overlappingAuxiliary(
+            $this->db,
+            2,
+            '2026-11-16',
+            $fenster[0],
+            $fenster[1],
+        ));
     }
 
     public function testHasOpenGastAbsageRespectsExceptRehearsal(): void
@@ -105,8 +103,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         );
         $c = new DispositionPersonConstraints();
 
-        self::assertTrue($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1]));
-        self::assertFalse($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1], 1));
+        $this->assertTrue($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1]));
+        $this->assertFalse($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1], 1));
     }
 
     public function testOverlappingProbeTitleFindsPersonSlot(): void
@@ -119,11 +117,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
         $c = new DispositionPersonConstraints();
 
-        self::assertSame(
-            'Andere Probe',
-            $c->overlappingProbeTitle($this->db, '2026-11-16', 2, $fenster[0], $fenster[1]),
-        );
+        $this->assertSame('Andere Probe', $c->overlappingProbeTitle($this->db, '2026-11-16', 2, $fenster[0], $fenster[1]));
         $frei = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
-        self::assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $frei[0], $frei[1]));
+        $this->assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $frei[0], $frei[1]));
     }
 }

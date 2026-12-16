@@ -25,9 +25,9 @@ final class RaumplanServiceTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -61,10 +61,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
 
         $rows = $this->service->belegungAm('2026-11-16');
 
-        self::assertCount(1, $rows);
-        self::assertSame('Tag-Probe', $rows[0]['title']);
-        self::assertSame('Probe 1', $rows[0]['room']);
-        self::assertSame('2026-11-16', $rows[0]['day']);
+        $this->assertCount(1, $rows);
+        $this->assertSame('Tag-Probe', $rows[0]['title']);
+        $this->assertSame('Probe 1', $rows[0]['room']);
+        $this->assertSame('2026-11-16', $rows[0]['day']);
     }
 
     public function testBelegungAmIncludesOvernightFromPreviousDay(): void
@@ -77,9 +77,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
 
         $rows = $this->service->belegungAm('2026-11-16');
 
-        self::assertCount(1, $rows);
-        self::assertSame('Nacht-Probe', $rows[0]['title']);
-        self::assertSame('2026-11-15', $rows[0]['day']);
+        $this->assertCount(1, $rows);
+        $this->assertSame('Nacht-Probe', $rows[0]['title']);
+        $this->assertSame('2026-11-15', $rows[0]['day']);
     }
 
     public function testBelegungAmIgnoresUnconfirmed(): void
@@ -90,6 +90,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
             ['Entwurf', 1, '2026-11-16', '10:00', '11:00', 1],
         );
 
-        self::assertSame([], $this->service->belegungAm('2026-11-16'));
+        $this->assertSame([], $this->service->belegungAm('2026-11-16'));
     }
 }

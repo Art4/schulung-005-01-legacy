@@ -17,8 +17,8 @@ final class DispositionKalenderTest extends TestCase
     public function testKalenderAndZeitraum(): void
     {
         $kalender = new DispositionKalender();
-        self::assertSame('2026-11-16', $kalender->kalender('2026-11-16'));
-        self::assertSame('2026-11-16', $kalender->kalender('x'));
+        $this->assertSame('2026-11-16', $kalender->kalender('2026-11-16'));
+        $this->assertSame('2026-11-16', $kalender->kalender('x'));
 
         $this->expectException(DispoFehler::class);
         $kalender->zeitraum('2026-11-16', '10:00', '10:00');
@@ -27,9 +27,9 @@ final class DispositionKalenderTest extends TestCase
     public function testDatumAndZ(): void
     {
         $kalender = new DispositionKalender();
-        self::assertTrue($kalender->datum('2026-11-16'));
-        self::assertFalse($kalender->datum('2026-11-32'));
-        self::assertGreaterThan(0, $kalender->z('2026-11-16', '10:00'));
+        $this->assertTrue($kalender->datum('2026-11-16'));
+        $this->assertFalse($kalender->datum('2026-11-32'));
+        $this->assertGreaterThan(0, $kalender->z('2026-11-16', '10:00'));
     }
 
     public function testBandAndSchnitt(): void
@@ -41,8 +41,8 @@ final class DispositionKalenderTest extends TestCase
             'end' => '11:00',
         ];
         $band = $kalender->band($rehearsal);
-        self::assertCount(2, $band);
-        self::assertTrue($kalender->schnitt(10, 20, 15, 25));
-        self::assertFalse($kalender->schnitt(10, 15, 15, 20));
+        $this->assertCount(2, $band);
+        $this->assertTrue($kalender->schnitt(10, 20, 15, 25));
+        $this->assertFalse($kalender->schnitt(10, 15, 15, 20));
     }
 }

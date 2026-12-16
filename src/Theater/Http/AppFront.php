@@ -22,10 +22,10 @@ final class AppFront
         $path = $request->path();
         $method = $request->method();
         $rejected = $this->rejectBadRoute($path, $method);
-        if ($rejected !== null) {
+        if ($rejected instanceof \Theater\Http\Response) {
             return $rejected;
         }
-        if ($path == '/') {
+        if ($path === '/') {
             return Response::redirect('/brett');
         }
 
@@ -36,15 +36,15 @@ final class AppFront
         /** @var int|float|string $idRaw */
         $idRaw = $helpers->val($request->query(), 'id');
         $id = (int) $idRaw;
-        if ($path == '/brett') {
+        if ($path === '/brett') {
             return $this->brett($day);
         }
 
         $d = (new Db())->theaterDb();
-        if ($path == '/raumplan') {
+        if ($path === '/raumplan') {
             return (new RaumplanController(new RaumplanService($d)))($request);
         }
-        if ($path == '/aenderungen') {
+        if ($path === '/aenderungen') {
             return (new AenderungsController(new AenderungsService($d)))($request);
         }
 
@@ -57,7 +57,7 @@ final class AppFront
         if (!in_array($path, $paths, true)) {
             return new Response('Seite nicht gefunden.', 404);
         }
-        if ($method != 'GET' && ($method != 'POST' || !in_array($path, ['/disposition', '/besetzung'], true))) {
+        if ($method !== 'GET' && ($method !== 'POST' || !in_array($path, ['/disposition', '/besetzung'], true))) {
             $allow = in_array($path, ['/disposition', '/besetzung'], true) ? 'GET, POST' : 'GET';
 
             return new Response('Methode nicht erlaubt.', 405, ['Allow' => $allow]);
@@ -85,9 +85,9 @@ final class AppFront
         int $id,
     ): Response {
         (new SessionBootstrap())->ensure();
-        if ($path == '/disposition') {
+        if ($path === '/disposition') {
             $controller = new DispositionController($d);
-            if ($method == 'GET') {
+            if ($method === 'GET') {
                 /** @var string $html */
                 $html = $controller->listeAction($day, $id);
 
@@ -98,7 +98,7 @@ final class AppFront
         }
 
         $controller = new BesetzungController($d);
-        if ($method == 'GET') {
+        if ($method === 'GET') {
             /** @var string $html */
             $html = $controller->indexAction($day, $id);
 

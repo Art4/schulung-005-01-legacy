@@ -23,9 +23,9 @@ final class DispositionLookupsTest extends TestCase
     protected function setUp(): void
     {
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-lookups-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -57,10 +57,10 @@ final class DispositionLookupsTest extends TestCase
     {
         $lookups = new DispositionLookups();
         $r = $lookups->termin($this->db, 1);
-        self::assertSame(1, (int) $r['id']);
-        self::assertSame($lookups->sprache($this->db, $r), $lookups->sprache($this->db, $r));
-        self::assertNotSame('', (string) $lookups->personName($this->db, 2));
-        self::assertNotNull($lookups->raum($this->db, 1));
+        $this->assertSame(1, (int) $r['id']);
+        $this->assertSame($lookups->sprache($this->db, $r), $lookups->sprache($this->db, $r));
+        $this->assertNotSame('', (string) $lookups->personName($this->db, 2));
+        $this->assertNotNull($lookups->raum($this->db, 1));
     }
 
     public function testHatSprachfreigabeReadsQual(): void
@@ -69,9 +69,9 @@ final class DispositionLookupsTest extends TestCase
         (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
 
         $lookups = new DispositionLookups();
-        self::assertTrue($lookups->hatSprachfreigabe($this->db, 2, 1, 'de'));
-        self::assertFalse($lookups->hatSprachfreigabe($this->db, 2, 1, 'en'));
-        self::assertFalse($lookups->hatSprachfreigabe($this->db, 2, 99, 'de'));
+        $this->assertTrue($lookups->hatSprachfreigabe($this->db, 2, 1, 'de'));
+        $this->assertFalse($lookups->hatSprachfreigabe($this->db, 2, 1, 'en'));
+        $this->assertFalse($lookups->hatSprachfreigabe($this->db, 2, 99, 'de'));
     }
 
     public function testTerminMissingThrows(): void
@@ -85,6 +85,6 @@ final class DispositionLookupsTest extends TestCase
     {
         $r = (new DispositionLookups())->termin($this->db, 1);
         $r['language'] = 'en';
-        self::assertSame('en', (new DispositionLookups())->sprache($this->db, $r));
+        $this->assertSame('en', (new DispositionLookups())->sprache($this->db, $r));
     }
 }

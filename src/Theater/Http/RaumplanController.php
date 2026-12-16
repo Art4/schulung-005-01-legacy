@@ -9,13 +9,12 @@ use Theater\Disposition\DispositionKalender;
 /**
  * @SuppressWarnings("PHPMD.UnusedLocalVariable")
  */
-final class RaumplanController
+final readonly class RaumplanController
 {
-    private RaumplanService $service;
-
-    public function __construct(RaumplanService $service)
+    public function __construct(
+        private RaumplanService $service,
+    )
     {
-        $this->service = $service;
     }
 
     public function __invoke(Request $request): Response

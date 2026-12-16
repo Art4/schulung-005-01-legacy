@@ -29,9 +29,9 @@ final class RaumplanControllerTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-ctl-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -65,12 +65,12 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-ctl-');
 
         $response = ($this->controller)(new Request('/raumplan', 'GET', ['day' => '2026-11-16'], []));
 
-        self::assertSame(200, $this->statusOf($response));
+        $this->assertSame(200, $this->statusOf($response));
         $body = $this->bodyOf($response);
-        self::assertStringContainsString('Raumplan', $body);
-        self::assertStringContainsString('Tag-Probe', $body);
-        self::assertStringContainsString('10:00', $body);
-        self::assertStringNotContainsString('seit ', $body);
+        $this->assertStringContainsString('Raumplan', $body);
+        $this->assertStringContainsString('Tag-Probe', $body);
+        $this->assertStringContainsString('10:00', $body);
+        $this->assertStringNotContainsString('seit ', $body);
     }
 
     public function testInvokeRendersOvernightAsPreviousDay(): void
@@ -84,8 +84,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-ctl-');
         $response = ($this->controller)(new Request('/raumplan', 'GET', ['day' => '2026-11-16'], []));
 
         $body = $this->bodyOf($response);
-        self::assertStringContainsString('Nacht-Probe', $body);
-        self::assertStringContainsString('seit 23:00 am Vortag', $body);
+        $this->assertStringContainsString('Nacht-Probe', $body);
+        $this->assertStringContainsString('seit 23:00 am Vortag', $body);
     }
 
     private function statusOf(Response $response): int

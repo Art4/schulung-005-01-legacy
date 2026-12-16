@@ -20,9 +20,6 @@ use Theater\Persistence\Db;
  */
 final class FormPostHandler
 {
-    /**
-     * @param DispositionController|BesetzungController $controller
-     */
     public function handle(
         Request $request,
         PDO $db,
@@ -41,7 +38,7 @@ final class FormPostHandler
         }
         /** @var string $op */
         $op = $helpers->val($form, 'op');
-        $actions = $path == '/disposition' ? $this->dispositionActions() : $this->besetzungActions();
+        $actions = $path === '/disposition' ? $this->dispositionActions() : $this->besetzungActions();
         if (!isset($actions[$op])) {
             return new Response('Unbekannter Vorgang.', 400);
         }
@@ -61,7 +58,7 @@ final class FormPostHandler
 
             return new Response($html, 422);
         }
-        if ($path == '/disposition' && $id) {
+        if ($path === '/disposition' && $id) {
             /** @var int|string $tid */
             $tid = $id;
             /** @var string $dayFromTermin */

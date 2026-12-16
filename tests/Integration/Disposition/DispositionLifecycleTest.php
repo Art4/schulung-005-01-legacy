@@ -24,9 +24,9 @@ final class DispositionLifecycleTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -59,7 +59,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
         (new DispositionLifecycle())->freigabe($this->db, $r, 'Modul-Notiz');
         $row = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
 
-        self::assertSame('Modul-Notiz', $row['note']);
+        $this->assertSame('Modul-Notiz', $row['note']);
     }
 
     public function testRausSetsStatusXAndJournal(): void
@@ -67,8 +67,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
         $r = (new DispositionLookups())->termin($this->db, 1);
         (new DispositionLifecycle())->raus($this->db, $r, 'Modul-Absage');
         $row = (new DispositionLookups())->termin($this->db, 1);
-        self::assertSame('X', $row['status']);
-        self::assertSame('Modul-Absage', (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
+        $this->assertSame('X', $row['status']);
+        $this->assertSame('Modul-Absage', (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
     }
 
     public function testRausCreatesGuestHoldForConfirmedGuest(): void
@@ -84,9 +84,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
         (new DispositionLifecycle())->raus($this->db, $r, 'Gast-Absage');
 
         $hold = (new Db())->one($this->db, 'SELECT person,release FROM guest_hold WHERE rehearsal=?', [1]);
-        self::assertNotNull($hold);
-        self::assertSame(3, (int) $hold['person']);
-        self::assertNull($hold['release']);
+        $this->assertNotNull($hold);
+        $this->assertSame(3, (int) $hold['person']);
+        $this->assertNull($hold['release']);
     }
 
     public function testRausSkipsGuestHoldWhenNotConfirmed(): void
@@ -102,7 +102,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
 
         (new DispositionLifecycle())->raus($this->db, $r, 'Vormerk-Absage');
 
-        self::assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM guest_hold WHERE rehearsal=?', [1]));
-        self::assertSame('X', (new DispositionLookups())->termin($this->db, 1)['status']);
+        $this->assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM guest_hold WHERE rehearsal=?', [1]));
+        $this->assertSame('X', (new DispositionLookups())->termin($this->db, 1)['status']);
     }
 }

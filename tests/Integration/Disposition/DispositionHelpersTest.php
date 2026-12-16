@@ -25,9 +25,9 @@ final class DispositionHelpersTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -63,15 +63,15 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             ['1', 2],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
 
-        self::assertCount(1, $slots);
-        self::assertSame(2, $slots[0][0]);
-        self::assertSame((new DispositionKalender())->band($rehearsal)[0], $slots[0][1]);
-        self::assertSame((new DispositionKalender())->band($rehearsal)[1], $slots[0][2]);
-        self::assertSame('R', $slots[0][6]);
+        $this->assertCount(1, $slots);
+        $this->assertSame(2, $slots[0][0]);
+        $this->assertSame((new DispositionKalender())->band($rehearsal)[0], $slots[0][1]);
+        $this->assertSame((new DispositionKalender())->band($rehearsal)[1], $slots[0][2]);
+        $this->assertSame('R', $slots[0][6]);
     }
 
     public function testWrappersMatchHelpers(): void
@@ -82,11 +82,11 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             ['1', 2],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
         $helpers = new DispositionHelpers();
 
-        self::assertSame($helpers->nummern($this->db, $rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal));
-        self::assertSame($helpers->np($rehearsal, ['studio' => 0]), (new DispositionHelpers())->np($rehearsal, ['studio' => 0]));
+        $this->assertSame($helpers->nummern($this->db, $rehearsal), (new DispositionHelpers())->nummern($this->db, $rehearsal));
+        $this->assertSame($helpers->np($rehearsal, ['studio' => 0]), (new DispositionHelpers())->np($rehearsal, ['studio' => 0]));
     }
 
     public function testAufrufUsesCalledWhenFrozen(): void
@@ -102,7 +102,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             'troupe' => 1,
         ]);
 
-        self::assertSame([2], array_map('intval', $ids));
+        $this->assertSame([2], array_map(intval(...), $ids));
     }
 
     public function testAufrufReadsMembersRespectingExclusion(): void
@@ -119,7 +119,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             'troupe' => 1,
         ]);
 
-        self::assertSame([2], array_map('intval', $ids));
+        $this->assertSame([2], array_map(intval(...), $ids));
     }
 
     public function testNummernSkipsRecordedAndAddsMaskAndTechnik(): void
@@ -143,16 +143,16 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             ['2', 2],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
         $kinds = array_column($slots, 6);
-        self::assertContains('R', $kinds);
-        self::assertContains('M', $kinds);
-        $people = array_map('intval', array_column($slots, 0));
-        self::assertContains(2, $people);
-        self::assertContains(3, $people);
-        self::assertContains(4, $people);
+        $this->assertContains('R', $kinds);
+        $this->assertContains('M', $kinds);
+        $people = array_map(intval(...), array_column($slots, 0));
+        $this->assertContains(2, $people);
+        $this->assertContains(3, $people);
+        $this->assertContains(4, $people);
     }
 
     public function testBestellFensterOutsideProbeThrows(): void
@@ -164,7 +164,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             ['1', 1, 0, 90],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Ein Bestellfenster liegt außerhalb der Probe.');
@@ -174,10 +174,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
     public function testNpForTechnikWithFogStudio(): void
     {
         $helpers = new DispositionHelpers();
-        self::assertSame(0, $helpers->np(['kind' => 'L', 'fog' => 1], ['studio' => 1]));
-        self::assertSame(15, $helpers->np(['kind' => 'T', 'fog' => 0], ['studio' => 1]));
-        self::assertSame(30, $helpers->np(['kind' => 'T', 'fog' => 1], ['studio' => 1]));
-        self::assertSame(15, $helpers->np(['kind' => 'T', 'fog' => 1], ['studio' => 0]));
+        $this->assertSame(0, $helpers->np(['kind' => 'L', 'fog' => 1], ['studio' => 1]));
+        $this->assertSame(15, $helpers->np(['kind' => 'T', 'fog' => 0], ['studio' => 1]));
+        $this->assertSame(30, $helpers->np(['kind' => 'T', 'fog' => 1], ['studio' => 1]));
+        $this->assertSame(15, $helpers->np(['kind' => 'T', 'fog' => 1], ['studio' => 0]));
     }
 
     public function testRoleWithoutActiveCastIsSkipped(): void
@@ -189,9 +189,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
             ['1', 1],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
-        self::assertSame([], (new DispositionHelpers())->nummern($this->db, $rehearsal));
+        $this->assertSame([], (new DispositionHelpers())->nummern($this->db, $rehearsal));
     }
 
     public function testNummernExpandsTroupeSlotViaAufruf(): void
@@ -199,12 +199,12 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,costume,recorded) VALUES (1,?,1,0,0)', ['1']);
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
-        self::assertNotNull($rehearsal);
+        $this->assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
 
-        self::assertCount(1, $slots);
-        self::assertSame(2, (int) $slots[0][0]);
-        self::assertSame('R', $slots[0][6]);
+        $this->assertCount(1, $slots);
+        $this->assertSame(2, (int) $slots[0][0]);
+        $this->assertSame('R', $slots[0][6]);
     }
 }

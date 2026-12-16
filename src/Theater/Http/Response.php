@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Http;
 
-final class Response
+final readonly class Response
 {
     private int $status;
     private string $body;

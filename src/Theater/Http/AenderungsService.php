@@ -10,13 +10,12 @@ use PDOStatement;
 /**
  * @SuppressWarnings("PHPMD.ShortVariable")
  */
-final class AenderungsService
+final readonly class AenderungsService
 {
-    private PDO $db;
-
-    public function __construct(PDO $db)
+    public function __construct(
+        private PDO $db,
+    )
     {
-        $this->db = $db;
     }
 
     /**

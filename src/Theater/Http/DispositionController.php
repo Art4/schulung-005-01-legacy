@@ -17,7 +17,7 @@ use Theater\Rehearsal\RehearsalScheduler;
  */
 class DispositionController
 {
-    public function __construct(private PDO $d) {}
+    public function __construct(private readonly PDO $d) {}
 
     /**
      * @param string $day

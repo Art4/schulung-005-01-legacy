@@ -25,9 +25,9 @@ final class BesetzungControllerTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-bes-ctl-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -65,9 +65,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-bes-ctl-');
     {
         $html = $this->controller->indexAction('2026-11-16', 1, 'Meldung');
 
-        self::assertStringContainsString('Besetzung', $html);
-        self::assertStringContainsString('Bes-Probe', $html);
-        self::assertStringContainsString('Meldung', $html);
+        $this->assertStringContainsString('Besetzung', $html);
+        $this->assertStringContainsString('Bes-Probe', $html);
+        $this->assertStringContainsString('Meldung', $html);
     }
 
     public function testWechselActionAbdeckungSetsCover(): void
@@ -80,8 +80,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-bes-ctl-');
             'day' => '2026-11-16',
         ]);
 
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $cover = (new Db())->one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
-        self::assertSame(2, (int) $cover['person']);
+        $this->assertSame(2, (int) $cover['person']);
     }
 }

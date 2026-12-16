@@ -96,7 +96,7 @@ final class RehearsalCall
         string $x,
         string $y,
     ): bool {
-        if ((int) ($person !== null) + (int) ($role !== null) + (int) ($troupe !== null) != 1) {
+        if ((int) ($person !== null) + (int) ($role !== null) + (int) ($troupe !== null) !== 1) {
             return false;
         }
         if ($role && !(new Db())->one($db, 'SELECT 1 FROM role WHERE id=? AND production=?', [$role, $r['production']])) {
@@ -161,7 +161,7 @@ final class RehearsalCall
         if (!$s) {
             throw new DispoFehler('Bestellung nicht gefunden.');
         }
-        if ($op == 'aufnahme') {
+        if ($op === 'aufnahme') {
             $this->aufnahmeUmschalten($db, $s);
 
             return;
@@ -171,9 +171,9 @@ final class RehearsalCall
         if (!$s['troupe'] || !$person) {
             throw new DispoFehler('Ensemble und Person wählen.');
         }
-        if ($op == 'gruppen_ausnahme') {
+        if ($op === 'gruppen_ausnahme') {
             $this->gruppenAusnahme($db, $s, $person);
-        } elseif ($op == 'nachbestellen') {
+        } elseif ($op === 'nachbestellen') {
             $this->nachbestellen($db, $r, $s, $person);
         }
     }

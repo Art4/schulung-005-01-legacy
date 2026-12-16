@@ -24,9 +24,9 @@ final class DispositionFreezeTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -63,13 +63,13 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
     public function testFestschreibenWritesCalledAndFrozen(): void
     {
         $freeze = new DispositionFreeze();
-        self::assertFalse((bool) $freeze->gefroren($this->db, 1));
+        $this->assertFalse((bool) $freeze->gefroren($this->db, 1));
 
         $freeze->festschreiben($this->db, 1);
 
-        self::assertTrue((bool) $freeze->gefroren($this->db, 1));
+        $this->assertTrue((bool) $freeze->gefroren($this->db, 1));
         $called = (new Db())->q($this->db, 'SELECT person FROM called WHERE slot=?', [1])->fetchAll(PDO::FETCH_COLUMN);
-        self::assertSame([2], array_map('intval', $called));
+        $this->assertSame([2], array_map(intval(...), $called));
     }
 
     public function testFestschreibenIsNoOpWhenAlreadyFrozen(): void
@@ -81,8 +81,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
         $freeze->festschreiben($this->db, 1);
 
         $called = (new Db())->q($this->db, 'SELECT person FROM called WHERE slot=?', [1])->fetchAll(PDO::FETCH_COLUMN);
-        self::assertSame([], $called);
-        self::assertTrue((bool) $freeze->gefroren($this->db, 1));
+        $this->assertSame([], $called);
+        $this->assertTrue((bool) $freeze->gefroren($this->db, 1));
     }
 
     public function testBeiAushangFestschreibenWhenConfirmedAndPublished(): void
@@ -92,9 +92,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
 
         (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
 
-        self::assertTrue((bool) (new DispositionFreeze())->gefroren($this->db, 1));
+        $this->assertTrue((bool) (new DispositionFreeze())->gefroren($this->db, 1));
         $called = (new Db())->q($this->db, 'SELECT person FROM called WHERE slot=?', [1])->fetchAll(PDO::FETCH_COLUMN);
-        self::assertSame([2], array_map('intval', $called));
+        $this->assertSame([2], array_map(intval(...), $called));
     }
 
     public function testBeiAushangFestschreibenSkipsVormerkung(): void
@@ -105,7 +105,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
 
         (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
 
-        self::assertFalse((bool) (new DispositionFreeze())->gefroren($this->db, 1));
+        $this->assertFalse((bool) (new DispositionFreeze())->gefroren($this->db, 1));
     }
 
     public function testBeiAushangFestschreibenSkipsWithoutPublication(): void
@@ -114,6 +114,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-freeze-');
 
         (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
 
-        self::assertFalse((bool) (new DispositionFreeze())->gefroren($this->db, 1));
+        $this->assertFalse((bool) (new DispositionFreeze())->gefroren($this->db, 1));
     }
 }

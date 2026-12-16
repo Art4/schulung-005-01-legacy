@@ -27,9 +27,9 @@ final class RehearsalSchedulerTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -72,13 +72,13 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ];
         $id = (new RehearsalScheduler())->apply($this->db, $form);
 
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $row = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$id]);
-        self::assertNotNull($row);
-        self::assertSame('B', $row['status']);
-        self::assertSame('Leseprobe', $row['title']);
+        $this->assertNotNull($row);
+        $this->assertSame('B', $row['status']);
+        $this->assertSame('Leseprobe', $row['title']);
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [$id]);
-        self::assertSame('Probe angesetzt und bestätigt', $note['note']);
+        $this->assertSame('Probe angesetzt und bestätigt', $note['note']);
     }
 
     public function testSpeichernNotesTerminChangeWhenDayOrRoomMoves(): void
@@ -110,9 +110,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ]);
 
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertStringStartsWith('Termin geändert:', $note['note']);
-        self::assertStringContainsString('Probe 1', $note['note']);
-        self::assertStringContainsString('Probe 2', $note['note']);
+        $this->assertStringStartsWith('Termin geändert:', $note['note']);
+        $this->assertStringContainsString('Probe 1', (string) $note['note']);
+        $this->assertStringContainsString('Probe 2', (string) $note['note']);
     }
 
     public function testWiederAnsetzenNotesJournal(): void
@@ -141,7 +141,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ]);
 
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertSame('Probe wieder angesetzt', $note['note']);
+        $this->assertSame('Probe wieder angesetzt', $note['note']);
     }
 
     public function testEmptyTitleIsRejected(): void
@@ -185,8 +185,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ];
         $id = $this->controller->terminAction($form);
         $row = (new Db())->one($this->db, 'SELECT title,status FROM rehearsal WHERE id=?', [$id]);
-        self::assertSame('Via Controller', $row['title']);
-        self::assertSame('B', $row['status']);
+        $this->assertSame('Via Controller', $row['title']);
+        $this->assertSame('B', $row['status']);
     }
 
     public function testAbsagenCancelsConfirmedProbe(): void
@@ -202,8 +202,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
             'id' => '1',
         ]);
 
-        self::assertSame(1, $id);
-        self::assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        $this->assertSame(1, $id);
+        $this->assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
     }
 
     public function testAbsagenOnAlreadyCancelledIsNoOp(): void
@@ -219,8 +219,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
             'id' => '1',
         ]);
 
-        self::assertSame(1, $id);
-        self::assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        $this->assertSame(1, $id);
+        $this->assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
     }
 
     public function testSpeichernOnCancelledWithoutWiederIsRejected(): void
@@ -277,9 +277,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
             'override' => '1',
         ]);
 
-        self::assertSame(2, $id);
-        self::assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
-        self::assertSame('B', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [2])['status']);
+        $this->assertSame(2, $id);
+        $this->assertSame('X', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        $this->assertSame('B', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [2])['status']);
     }
 
     public function testSpeichernWithoutWindowChangeNotesDaten(): void
@@ -308,8 +308,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ]);
 
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertSame('Dispositionsdaten geändert', $note['note']);
-        self::assertSame('Neu', (new Db())->one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [1])['title']);
+        $this->assertSame('Dispositionsdaten geändert', $note['note']);
+        $this->assertSame('Neu', (new Db())->one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [1])['title']);
     }
 
     public function testBuchenWithApprovedNotesDispositionsfreigabe(): void
@@ -332,7 +332,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ]);
 
         $notes = (new Db())->q($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id', [$id])->fetchAll(PDO::FETCH_COLUMN);
-        self::assertContains('Dispositionsfreigabe erteilt', $notes);
+        $this->assertContains('Dispositionsfreigabe erteilt', $notes);
     }
 
     public function testSpeichernConfirmsVormerkungNotesBestaetigt(): void
@@ -361,8 +361,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
         ]);
 
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertSame('Probe bestätigt', $note['note']);
-        self::assertSame('B', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
+        $this->assertSame('Probe bestätigt', $note['note']);
+        $this->assertSame('B', (new Db())->one($this->db, 'SELECT status FROM rehearsal WHERE id=?', [1])['status']);
     }
 }
 

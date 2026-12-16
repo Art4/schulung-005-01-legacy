@@ -23,9 +23,9 @@ final class DispositionPausenTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -50,7 +50,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
 
     public function testPausenOnQuietDayReturnsEmpty(): void
     {
-        self::assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
+        $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
     }
 
     public function testWarnsWhenGapBetweenRoleBlocksUnderThirtyMinutes(): void
@@ -70,9 +70,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
 
         $warn = (new DispositionPausen())->pausen($this->db, '2026-11-16');
 
-        self::assertNotSame([], $warn);
-        self::assertStringContainsString('Akteur', $warn[0]);
-        self::assertStringContainsString('keine durchgehende Pause von 30 Minuten', $warn[0]);
+        $this->assertNotSame([], $warn);
+        $this->assertStringContainsString('Akteur', $warn[0]);
+        $this->assertStringContainsString('keine durchgehende Pause von 30 Minuten', $warn[0]);
     }
 
     public function testMaskWindowAndAuxiliaryWidenPause(): void
@@ -99,7 +99,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
 
         $warn = (new DispositionPausen())->pausen($this->db, '2026-11-16');
 
-        self::assertSame([], $warn);
+        $this->assertSame([], $warn);
     }
 
     public function testSkipsWindowsOutsideDayBoundary(): void
@@ -111,6 +111,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
         );
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
 
-        self::assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
+        $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
     }
 }

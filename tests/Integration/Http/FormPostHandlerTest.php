@@ -38,8 +38,8 @@ final class FormPostHandlerTest extends TestCase
             '/disposition',
         );
 
-        self::assertSame(403, $this->statusOf($response));
-        self::assertSame('Formular erneut öffnen und absenden.', $this->bodyOf($response));
+        $this->assertSame(403, $this->statusOf($response));
+        $this->assertSame('Formular erneut öffnen und absenden.', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -60,8 +60,8 @@ final class FormPostHandlerTest extends TestCase
             '/disposition',
         );
 
-        self::assertSame(400, $this->statusOf($response));
-        self::assertSame('Unbekannter Vorgang.', $this->bodyOf($response));
+        $this->assertSame(400, $this->statusOf($response));
+        $this->assertSame('Unbekannter Vorgang.', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -83,8 +83,8 @@ final class FormPostHandlerTest extends TestCase
             '/disposition',
         );
 
-        self::assertSame(303, $this->statusOf($response));
-        self::assertStringContainsString('/disposition?', $this->headersOf($response)['Location'] ?? '');
+        $this->assertSame(303, $this->statusOf($response));
+        $this->assertStringContainsString('/disposition?', $this->headersOf($response)['Location'] ?? '');
     }
 
     #[RunInSeparateProcess]
@@ -118,8 +118,8 @@ final class FormPostHandlerTest extends TestCase
             '/disposition',
         );
 
-        self::assertSame(422, $this->statusOf($response));
-        self::assertStringContainsString('Disposition', $this->bodyOf($response));
+        $this->assertSame(422, $this->statusOf($response));
+        $this->assertStringContainsString('Disposition', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -152,9 +152,9 @@ final class FormPostHandlerTest extends TestCase
             '/disposition',
         );
 
-        self::assertSame(303, $this->statusOf($response));
+        $this->assertSame(303, $this->statusOf($response));
         $location = $this->headersOf($response)['Location'] ?? '';
-        self::assertStringContainsString('day=2026-11-17', $location);
+        $this->assertStringContainsString('day=2026-11-17', $location);
     }
 
     #[RunInSeparateProcess]
@@ -178,16 +178,16 @@ final class FormPostHandlerTest extends TestCase
             '/besetzung',
         );
 
-        self::assertSame(400, $this->statusOf($response));
+        $this->assertSame(400, $this->statusOf($response));
     }
 
     private function sqlite(): PDO
     {
         $path = tempnam(sys_get_temp_dir(), 'theater-form-');
-        self::assertNotFalse($path);
+        $this->assertNotFalse($path);
         $this->dbPath = $path;
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
         $db = new PDO('sqlite:' . $path);
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);

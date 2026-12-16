@@ -19,9 +19,9 @@ final class ResponseTest extends TestCase
         $headers = new ReflectionProperty(Response::class, 'headers');
         $body = new ReflectionProperty(Response::class, 'body');
 
-        self::assertSame(303, $status->getValue($response));
-        self::assertSame(['Location' => '/brett'], $headers->getValue($response));
-        self::assertSame('', $body->getValue($response));
+        $this->assertSame(303, $status->getValue($response));
+        $this->assertSame(['Location' => '/brett'], $headers->getValue($response));
+        $this->assertSame('', $body->getValue($response));
     }
 
     public function testConstructorStoresBodyStatusAndHeaders(): void
@@ -31,9 +31,9 @@ final class ResponseTest extends TestCase
         $headers = new ReflectionProperty(Response::class, 'headers');
         $body = new ReflectionProperty(Response::class, 'body');
 
-        self::assertSame(201, $status->getValue($response));
-        self::assertSame(['X-Test' => '1'], $headers->getValue($response));
-        self::assertSame('ok', $body->getValue($response));
+        $this->assertSame(201, $status->getValue($response));
+        $this->assertSame(['X-Test' => '1'], $headers->getValue($response));
+        $this->assertSame('ok', $body->getValue($response));
     }
 
     public function testSendWritesBody(): void
@@ -42,6 +42,6 @@ final class ResponseTest extends TestCase
         (new Response('hallo', 200, ['X-Unit' => 'yes']))->send();
         $out = ob_get_clean();
 
-        self::assertSame('hallo', $out);
+        $this->assertSame('hallo', $out);
     }
 }

@@ -129,7 +129,7 @@ final class CastChange
 
     private function stammbesetzungAnwenden(Rolle $r, string $op): void
     {
-        if ($op == 'uebernehmen') {
+        if ($op === 'uebernehmen') {
             if (!$r->alternate) {
                 throw new DispoFehler('Für diese Rolle gibt es keine Zweitbesetzung.');
             }

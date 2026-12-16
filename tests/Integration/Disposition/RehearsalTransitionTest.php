@@ -27,9 +27,9 @@ final class RehearsalTransitionTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -84,8 +84,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
             [1],
         );
-        self::assertNotNull($rehearsal);
-        self::assertNotNull($other);
+        $this->assertNotNull($rehearsal);
+        $this->assertNotNull($other);
         $r0 = (new DispositionLookups())->raum($this->db, $rehearsal['room']);
         $xx = (new DispositionHelpers())->nummern($this->db, $rehearsal);
         $p = (new DispositionKalender())->band($other);
@@ -132,8 +132,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
             [1],
         );
-        self::assertNotNull($rehearsal);
-        self::assertNotNull($other);
+        $this->assertNotNull($rehearsal);
+        $this->assertNotNull($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Akteur kollidiert mit „Spaeter“.');
@@ -178,8 +178,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
             [1],
         );
-        self::assertNotNull($rehearsal);
-        self::assertNotNull($other);
+        $this->assertNotNull($rehearsal);
+        $this->assertNotNull($other);
 
         (new RehearsalTransition())->assertPersonenUebergaenge(
             $this->db,
@@ -190,7 +190,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             (new DispositionKalender())->band($other),
         );
 
-        self::assertTrue(true);
+        $this->assertTrue(true);
     }
 
     public function testLaterSlotAsFirstSwapsPairingOrder(): void
@@ -223,8 +223,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
             [1],
         );
-        self::assertNotNull($rehearsal);
-        self::assertNotNull($other);
+        $this->assertNotNull($rehearsal);
+        $this->assertNotNull($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Akteur kollidiert mit „Andere“.');
@@ -270,8 +270,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
             [1],
         );
-        self::assertNotNull($rehearsal);
-        self::assertNotNull($other);
+        $this->assertNotNull($rehearsal);
+        $this->assertNotNull($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
@@ -316,8 +316,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
             [1],
         );
-        self::assertNotNull($rehearsal);
-        self::assertNotNull($other);
+        $this->assertNotNull($rehearsal);
+        $this->assertNotNull($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Klaus Kinski kollidiert mit „Szenisch“.');

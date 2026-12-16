@@ -24,9 +24,9 @@ final class DispositionWahlTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-wahl-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -47,12 +47,12 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-wahl-');
 
     public function testEmptyStringReturnsNull(): void
     {
-        self::assertNull((new DispositionWahl())->wahl($this->db, 'person', ''));
+        $this->assertNull((new DispositionWahl())->wahl($this->db, 'person', ''));
     }
 
     public function testKnownIdReturnsInt(): void
     {
-        self::assertSame(2, (new DispositionWahl())->wahl($this->db, 'person', '2'));
+        $this->assertSame(2, (new DispositionWahl())->wahl($this->db, 'person', '2'));
     }
 
     public function testMissingIdThrows(): void

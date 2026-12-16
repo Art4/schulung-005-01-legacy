@@ -25,9 +25,9 @@ final class AenderungsServiceTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-svc-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -58,7 +58,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-svc-');
 
     public function testLetzteAenderungenEmpty(): void
     {
-        self::assertSame([], $this->service->letzteAenderungen());
+        $this->assertSame([], $this->service->letzteAenderungen());
     }
 
     public function testLetzteAenderungenReturnsJournalNewestFirst(): void
@@ -68,9 +68,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-svc-');
 
         $rows = $this->service->letzteAenderungen();
 
-        self::assertCount(2, $rows);
-        self::assertSame('Zweite', $rows[0]['note']);
-        self::assertSame('Journal-Probe', $rows[0]['title']);
-        self::assertSame('Erste', $rows[1]['note']);
+        $this->assertCount(2, $rows);
+        $this->assertSame('Zweite', $rows[0]['note']);
+        $this->assertSame('Journal-Probe', $rows[0]['title']);
+        $this->assertSame('Erste', $rows[1]['note']);
     }
 }

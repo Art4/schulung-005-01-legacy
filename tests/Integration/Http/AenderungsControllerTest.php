@@ -29,9 +29,9 @@ final class AenderungsControllerTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-ctl-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -64,10 +64,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-ctl-');
     {
         $response = ($this->controller)(new Request('/aenderungen', 'GET', ['day' => '2026-11-16'], []));
 
-        self::assertSame(200, $this->statusOf($response));
+        $this->assertSame(200, $this->statusOf($response));
         $body = $this->bodyOf($response);
-        self::assertStringContainsString('Änderungsprotokoll', $body);
-        self::assertStringContainsString('Es wurden noch keine Änderungen protokolliert.', $body);
+        $this->assertStringContainsString('Änderungsprotokoll', $body);
+        $this->assertStringContainsString('Es wurden noch keine Änderungen protokolliert.', $body);
     }
 
     public function testInvokeListsJournalRows(): void
@@ -77,10 +77,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-aend-ctl-');
         $response = ($this->controller)(new Request('/aenderungen', 'GET', ['day' => '2026-11-16'], []));
 
         $body = $this->bodyOf($response);
-        self::assertStringContainsString('Gebucht', $body);
-        self::assertStringContainsString('Journal-Probe', $body);
-        self::assertStringContainsString('2026-11-16 12:00:00', $body);
-        self::assertStringNotContainsString('Es wurden noch keine Änderungen protokolliert.', $body);
+        $this->assertStringContainsString('Gebucht', $body);
+        $this->assertStringContainsString('Journal-Probe', $body);
+        $this->assertStringContainsString('2026-11-16 12:00:00', $body);
+        $this->assertStringNotContainsString('Es wurden noch keine Änderungen protokolliert.', $body);
     }
 
     private function statusOf(Response $response): int

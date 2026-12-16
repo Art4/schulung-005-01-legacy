@@ -14,15 +14,13 @@ use Theater\Persistence\Db;
  */
 class MiniOrm
 {
-    /** @var mixed */
-    public $db;
-
     /**
      * @param mixed $db
      */
-    public function __construct($db)
+    public function __construct(
+        public $db,
+    )
     {
-        $this->db = $db;
     }
 
     /**

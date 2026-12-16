@@ -23,9 +23,9 @@ final class BesetzungListTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -56,13 +56,13 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
     {
         $data = (new BesetzungList())->load($this->db, '2026-11-16', 0);
 
-        self::assertNull($data['probe']);
-        self::assertNull($data['probeLanguage']);
-        self::assertSame([], $data['abdeckungen']);
-        self::assertSame([], $data['dayProbes']);
-        self::assertCount(1, $data['roles']);
-        self::assertSame('Hamlet', $data['roles'][0]['name']);
-        self::assertSame('Akteur', $data['roles'][0]['erst']);
+        $this->assertNull($data['probe']);
+        $this->assertNull($data['probeLanguage']);
+        $this->assertSame([], $data['abdeckungen']);
+        $this->assertSame([], $data['dayProbes']);
+        $this->assertCount(1, $data['roles']);
+        $this->assertSame('Hamlet', $data['roles'][0]['name']);
+        $this->assertSame('Akteur', $data['roles'][0]['erst']);
     }
 
     public function testLoadIncludesProbeAbdeckungenAndDayProbes(): void
@@ -77,13 +77,13 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
 
         $data = (new BesetzungList())->load($this->db, '2026-11-16', 1);
 
-        self::assertSame('Besetzungs-Probe', $data['probe']['title'] ?? null);
-        self::assertCount(1, $data['abdeckungen']);
-        self::assertSame(1, (int) $data['abdeckungen'][0]['id']);
-        self::assertSame(3, (int) $data['abdeckungen'][0]['cover']);
-        self::assertCount(2, $data['abdeckungen'][0]['candidates']);
-        self::assertCount(1, $data['dayProbes']);
-        self::assertSame('Besetzungs-Probe', $data['dayProbes'][0]['title']);
-        self::assertSame('de', $data['probeLanguage']);
+        $this->assertSame('Besetzungs-Probe', $data['probe']['title'] ?? null);
+        $this->assertCount(1, $data['abdeckungen']);
+        $this->assertSame(1, (int) $data['abdeckungen'][0]['id']);
+        $this->assertSame(3, (int) $data['abdeckungen'][0]['cover']);
+        $this->assertCount(2, $data['abdeckungen'][0]['candidates']);
+        $this->assertCount(1, $data['dayProbes']);
+        $this->assertSame('Besetzungs-Probe', $data['dayProbes'][0]['title']);
+        $this->assertSame('de', $data['probeLanguage']);
     }
 }

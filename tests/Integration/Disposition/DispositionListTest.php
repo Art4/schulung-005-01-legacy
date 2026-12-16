@@ -23,9 +23,9 @@ final class DispositionListTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -51,15 +51,15 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
     {
         $data = (new DispositionList())->load($this->db, '2026-11-16', 0);
 
-        self::assertSame([], $data['rows']);
-        self::assertNull($data['row']);
-        self::assertSame([], $data['slots']);
-        self::assertSame([], $data['warn']);
-        self::assertSame([], $data['auxiliaries']);
-        self::assertSame([], $data['ensemble']);
-        self::assertFalse($data['published']);
-        self::assertCount(1, $data['rooms']);
-        self::assertCount(1, $data['prod']);
+        $this->assertSame([], $data['rows']);
+        $this->assertNull($data['row']);
+        $this->assertSame([], $data['slots']);
+        $this->assertSame([], $data['warn']);
+        $this->assertSame([], $data['auxiliaries']);
+        $this->assertSame([], $data['ensemble']);
+        $this->assertFalse($data['published']);
+        $this->assertCount(1, $data['rooms']);
+        $this->assertCount(1, $data['prod']);
     }
 
     public function testLoadIncludesRehearsalOnDay(): void
@@ -72,10 +72,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
 
         $data = (new DispositionList())->load($this->db, '2026-11-16', 1);
 
-        self::assertCount(1, $data['rows']);
-        self::assertSame('Listen-Probe', $data['rows'][0]['title']);
-        self::assertSame('Listen-Probe', $data['row']['title'] ?? null);
-        self::assertSame('Probe 1', $data['rows'][0]['room_name']);
+        $this->assertCount(1, $data['rows']);
+        $this->assertSame('Listen-Probe', $data['rows'][0]['title']);
+        $this->assertSame('Listen-Probe', $data['row']['title'] ?? null);
+        $this->assertSame('Probe 1', $data['rows'][0]['room_name']);
     }
 
     public function testLoadIncludesAuxiliariesAndEnsemble(): void
@@ -91,10 +91,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
 
         $data = (new DispositionList())->load($this->db, '2026-11-16', 0);
 
-        self::assertCount(1, $data['auxiliaries']);
-        self::assertSame('Maske', $data['auxiliaries'][0]['name']);
-        self::assertSame('Maske', $data['auxiliaries'][0]['kind']);
-        self::assertSame(['Akteur'], $data['ensemble']);
+        $this->assertCount(1, $data['auxiliaries']);
+        $this->assertSame('Maske', $data['auxiliaries'][0]['name']);
+        $this->assertSame('Maske', $data['auxiliaries'][0]['kind']);
+        $this->assertSame(['Akteur'], $data['ensemble']);
     }
 
     public function testPublicationAndTroupeNamesMatchViewFormula(): void
@@ -109,16 +109,16 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe) VALUES (1,?,1)', ['1']);
 
         $data = (new DispositionList())->load($this->db, '2026-11-16', 1);
-        self::assertFalse($data['published']);
-        self::assertCount(1, $data['slots']);
+        $this->assertFalse($data['published']);
+        $this->assertCount(1, $data['slots']);
         $slot = $data['slots'][0];
-        self::assertSame(1, (int) $slot['troupe']);
-        self::assertSame(['Akteur'], $slot['member_names']);
+        $this->assertSame(1, (int) $slot['troupe']);
+        $this->assertSame(['Akteur'], $slot['member_names']);
 
         (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
         $dataPublished = (new DispositionList())->load($this->db, '2026-11-16', 1);
-        self::assertTrue($dataPublished['published']);
-        self::assertSame(['Akteur'], $dataPublished['slots'][0]['member_names']);
+        $this->assertTrue($dataPublished['published']);
+        $this->assertSame(['Akteur'], $dataPublished['slots'][0]['member_names']);
     }
 
     public function testPersonSlotHasEmptyMemberNames(): void
@@ -133,7 +133,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
 
         $data = (new DispositionList())->load($this->db, '2026-11-16', 1);
 
-        self::assertCount(1, $data['slots']);
-        self::assertSame([], $data['slots'][0]['member_names']);
+        $this->assertCount(1, $data['slots']);
+        $this->assertSame([], $data['slots'][0]['member_names']);
     }
 }

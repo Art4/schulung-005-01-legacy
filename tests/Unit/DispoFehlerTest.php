@@ -15,7 +15,7 @@ final class DispoFehlerTest extends TestCase
     {
         $error = new DispoFehler('Probe nicht gefunden.');
 
-        self::assertInstanceOf(\RuntimeException::class, $error);
-        self::assertSame('Probe nicht gefunden.', $error->getMessage());
+        $this->assertInstanceOf(\RuntimeException::class, $error);
+        $this->assertSame('Probe nicht gefunden.', $error->getMessage());
     }
 }

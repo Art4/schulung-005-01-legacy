@@ -55,9 +55,8 @@ final class DispositionHelpers
         $p = (new DispositionKalender())->band($r);
         [$l, $m] = $this->slotFenster($d, $r, $p);
         $l = $this->maskenAnhaengen($l, $m);
-        $l = $this->technikAnhaengen($r, $p, $l);
 
-        return $l;
+        return $this->technikAnhaengen($r, $p, $l);
     }
 
     /**

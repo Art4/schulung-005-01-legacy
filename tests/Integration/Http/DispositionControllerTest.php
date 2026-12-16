@@ -25,9 +25,9 @@ final class DispositionControllerTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -62,9 +62,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
     {
         $html = $this->controller->listeAction('2026-11-16', 1, 'Hinweis');
 
-        self::assertStringContainsString('Disposition', $html);
-        self::assertStringContainsString('Ctl-Probe', $html);
-        self::assertStringContainsString('Hinweis', $html);
+        $this->assertStringContainsString('Disposition', $html);
+        $this->assertStringContainsString('Ctl-Probe', $html);
+        $this->assertStringContainsString('Hinweis', $html);
     }
 
     public function testTerminActionBuchenCreatesRehearsal(): void
@@ -85,9 +85,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
             'photo_original' => '',
         ]);
 
-        self::assertSame(2, $id);
+        $this->assertSame(2, $id);
         $row = (new Db())->one($this->db, 'SELECT title FROM rehearsal WHERE id=?', [2]);
-        self::assertSame('Neue', $row['title']);
+        $this->assertSame('Neue', $row['title']);
     }
 
     public function testAufrufActionEinsatzAddsSlot(): void
@@ -103,10 +103,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
             'scene' => '1',
         ]);
 
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $slot = (new Db())->one($this->db, 'SELECT * FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
-        self::assertNotNull($slot);
-        self::assertSame('1', $slot['scene']);
+        $this->assertNotNull($slot);
+        $this->assertSame('1', $slot['scene']);
     }
 
     public function testTagActionAushangPublishesDay(): void
@@ -116,8 +116,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-dispo-ctl-');
             'day' => '2026-11-16',
         ]);
 
-        self::assertSame(0, $id);
+        $this->assertSame(0, $id);
         $pub = (new Db())->one($this->db, 'SELECT day FROM publication WHERE day=?', ['2026-11-16']);
-        self::assertSame('2026-11-16', $pub['day']);
+        $this->assertSame('2026-11-16', $pub['day']);
     }
 }

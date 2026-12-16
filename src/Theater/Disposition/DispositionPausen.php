@@ -97,7 +97,7 @@ final class DispositionPausen
                 if (max($size, $b - $a) < 30) {
                     /** @var string|int|float $name */
                     $name = (new DispositionLookups())->personName($d, $i);
-                    $rtn[] = (string) $name . ' hat vor ' . gmdate('H:i', (int) ($b * 60)) . ' keine durchgehende Pause von 30 Minuten.';
+                    $rtn[] = $name . ' hat vor ' . gmdate('H:i', (int) ($b * 60)) . ' keine durchgehende Pause von 30 Minuten.';
                 }
             }
         }

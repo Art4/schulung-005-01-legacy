@@ -31,9 +31,9 @@ final class DayBoardTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -70,9 +70,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'day' => '2026-11-16',
         ]);
 
-        self::assertSame(0, $id);
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM published WHERE day=? AND rehearsal=?', ['2026-11-16', 1]));
+        $this->assertSame(0, $id);
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM published WHERE day=? AND rehearsal=?', ['2026-11-16', 1]));
     }
 
     public function testMitgliedAddsEnsembleMember(): void
@@ -83,8 +83,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'person' => '2',
         ]);
 
-        self::assertSame(0, $id);
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
+        $this->assertSame(0, $id);
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
     }
 
     public function testControllerDelegateMatchesDayBoard(): void
@@ -93,8 +93,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'op' => 'aushang',
             'day' => '2026-11-16',
         ]);
-        self::assertSame(0, $id);
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+        $this->assertSame(0, $id);
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
     }
 
     public function testZusatzCollidesWithProbePersonSlot(): void
@@ -135,8 +135,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'kind' => 'Maske',
         ]);
 
-        self::assertSame(0, $id);
-        self::assertNotNull((new Db())->one(
+        $this->assertSame(0, $id);
+        $this->assertNotNull((new Db())->one(
             $this->db,
             'SELECT 1 FROM auxiliary WHERE person=? AND day=? AND start=?',
             [2, '2026-11-16', '12:00'],
@@ -156,11 +156,11 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'release' => 'anderweitig',
         ]);
 
-        self::assertSame(0, $id);
+        $this->assertSame(0, $id);
         $hold = (new Db())->one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 3]);
-        self::assertSame('anderweitig zugesagt', $hold['release']);
+        $this->assertSame('anderweitig zugesagt', $hold['release']);
         $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
-        self::assertSame('Gastfreigabe: anderweitig zugesagt', $note['note']);
+        $this->assertSame('Gastfreigabe: anderweitig zugesagt', $note['note']);
     }
 
     public function testGastAbsageEmpfangen(): void
@@ -177,7 +177,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
         ]);
 
         $hold = (new Db())->one($this->db, 'SELECT release FROM guest_hold WHERE rehearsal=? AND person=?', [1, 4]);
-        self::assertSame('Absage empfangen', $hold['release']);
+        $this->assertSame('Absage empfangen', $hold['release']);
     }
 
     public function testZusatzWithoutPersonThrows(): void
@@ -257,8 +257,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'person' => '2',
         ]);
 
-        self::assertSame(0, $id);
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
+        $this->assertSame(0, $id);
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
     }
 
     public function testAushangAlreadyPublishedThrows(): void

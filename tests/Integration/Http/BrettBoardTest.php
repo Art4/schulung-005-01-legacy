@@ -19,9 +19,9 @@ final class BrettBoardTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $db = new PDO('sqlite:' . $this->dbPath);
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -43,10 +43,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
     {
         $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
 
-        self::assertFalse($board['published']);
-        self::assertCount(1, $board['rows']);
-        self::assertSame('Bestätigt', $board['rows'][0]['state']);
-        self::assertSame('Brett-Probe', $board['rows'][0]['title']);
+        $this->assertFalse($board['published']);
+        $this->assertCount(1, $board['rows']);
+        $this->assertSame('Bestätigt', $board['rows'][0]['state']);
+        $this->assertSame('Brett-Probe', $board['rows'][0]['title']);
     }
 
     public function testLoadPublishedDayMarksNachtragNeu(): void
@@ -56,8 +56,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
 
         $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
 
-        self::assertNotFalse($board['published']);
-        self::assertSame('Nachtrag · Neu', $board['rows'][0]['state']);
+        $this->assertNotFalse($board['published']);
+        $this->assertSame('Nachtrag · Neu', $board['rows'][0]['state']);
     }
 
     public function testLoadPublishedCancelledMarksNachtragAbgesagt(): void
@@ -69,7 +69,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
 
         $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
 
-        self::assertSame('Nachtrag · Abgesagt', $board['rows'][0]['state']);
+        $this->assertSame('Nachtrag · Abgesagt', $board['rows'][0]['state']);
     }
 
     public function testLoadPublishedChangedMarksNachtragGeaendert(): void
@@ -81,7 +81,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
 
         $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
 
-        self::assertSame('Nachtrag · Geändert', $board['rows'][0]['state']);
+        $this->assertSame('Nachtrag · Geändert', $board['rows'][0]['state']);
     }
 
     public function testLoadIncludesBestellungNames(): void
@@ -93,7 +93,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
 
         $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
 
-        self::assertSame('Akteur', $board['rows'][0]['names']);
+        $this->assertSame('Akteur', $board['rows'][0]['names']);
     }
 
 }

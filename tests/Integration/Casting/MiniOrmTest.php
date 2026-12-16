@@ -27,9 +27,9 @@ final class MiniOrmTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-orm-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -57,10 +57,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-orm-');
         $orm = new MiniOrm($this->db);
         $rolle = $orm->rolle(1);
 
-        self::assertInstanceOf(Rolle::class, $rolle);
-        self::assertSame(1, (int) $rolle->id);
-        self::assertSame('Bond', $rolle->name);
-        self::assertSame('B', $rolle->tag);
+        $this->assertInstanceOf(Rolle::class, $rolle);
+        $this->assertSame(1, (int) $rolle->id);
+        $this->assertSame('Bond', $rolle->name);
+        $this->assertSame('B', $rolle->tag);
     }
 
     public function testRolleMissingThrows(): void
@@ -80,7 +80,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-orm-');
         $orm->save($rolle);
 
         $row = (new Db())->one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
-        self::assertSame(2, (int) $row['active']);
-        self::assertSame(3, (int) $row['alternate']);
+        $this->assertSame(2, (int) $row['active']);
+        $this->assertSame(3, (int) $row['alternate']);
     }
 }

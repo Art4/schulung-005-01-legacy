@@ -32,9 +32,9 @@ final class AppFrontTest extends TestCase
 
         $this->front = new AppFront();
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-front-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $db = new PDO('sqlite:' . $this->dbPath);
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -88,33 +88,33 @@ final class AppFrontTest extends TestCase
     {
         $response = $this->front->dispatch(new Request('/missing', 'GET', [], []));
 
-        self::assertSame(404, $this->statusOf($response));
-        self::assertSame('Seite nicht gefunden.', $this->bodyOf($response));
+        $this->assertSame(404, $this->statusOf($response));
+        $this->assertSame('Seite nicht gefunden.', $this->bodyOf($response));
     }
 
     public function testPostToBrettIsMethodNotAllowed(): void
     {
         $response = $this->front->dispatch(new Request('/brett', 'POST', [], []));
 
-        self::assertSame(405, $this->statusOf($response));
-        self::assertSame('Methode nicht erlaubt.', $this->bodyOf($response));
-        self::assertSame('GET', $this->headersOf($response)['Allow'] ?? null);
+        $this->assertSame(405, $this->statusOf($response));
+        $this->assertSame('Methode nicht erlaubt.', $this->bodyOf($response));
+        $this->assertSame('GET', $this->headersOf($response)['Allow'] ?? null);
     }
 
     public function testPostToDispositionAllowsGetPostHeader(): void
     {
         $response = $this->front->dispatch(new Request('/disposition', 'PUT', [], []));
 
-        self::assertSame(405, $this->statusOf($response));
-        self::assertSame('GET, POST', $this->headersOf($response)['Allow'] ?? null);
+        $this->assertSame(405, $this->statusOf($response));
+        $this->assertSame('GET, POST', $this->headersOf($response)['Allow'] ?? null);
     }
 
     public function testRootRedirectsToBrett(): void
     {
         $response = $this->front->dispatch(new Request('/', 'GET', [], []));
 
-        self::assertSame(303, $this->statusOf($response));
-        self::assertSame('/brett', $this->headersOf($response)['Location'] ?? null);
+        $this->assertSame(303, $this->statusOf($response));
+        $this->assertSame('/brett', $this->headersOf($response)['Location'] ?? null);
     }
 
     public function testDispatchWrapperMatchesAppFront(): void
@@ -123,33 +123,33 @@ final class AppFrontTest extends TestCase
         $viaWrapper = dispatch($request);
         $viaFront = $this->front->dispatch($request);
 
-        self::assertSame($this->statusOf($viaFront), $this->statusOf($viaWrapper));
-        self::assertSame($this->bodyOf($viaFront), $this->bodyOf($viaWrapper));
+        $this->assertSame($this->statusOf($viaFront), $this->statusOf($viaWrapper));
+        $this->assertSame($this->bodyOf($viaFront), $this->bodyOf($viaWrapper));
     }
 
     public function testBrettRendersPage(): void
     {
         $response = $this->front->dispatch(new Request('/brett', 'GET', ['day' => '2026-11-16'], []));
 
-        self::assertSame(200, $this->statusOf($response));
-        self::assertStringContainsString('Schwarzes Brett', $this->bodyOf($response));
-        self::assertStringContainsString('Front-Probe', $this->bodyOf($response));
+        $this->assertSame(200, $this->statusOf($response));
+        $this->assertStringContainsString('Schwarzes Brett', $this->bodyOf($response));
+        $this->assertStringContainsString('Front-Probe', $this->bodyOf($response));
     }
 
     public function testRaumplanRendersPage(): void
     {
         $response = $this->front->dispatch(new Request('/raumplan', 'GET', ['day' => '2026-11-16'], []));
 
-        self::assertSame(200, $this->statusOf($response));
-        self::assertStringContainsString('Raumplan', $this->bodyOf($response));
+        $this->assertSame(200, $this->statusOf($response));
+        $this->assertStringContainsString('Raumplan', $this->bodyOf($response));
     }
 
     public function testAenderungenRendersPage(): void
     {
         $response = $this->front->dispatch(new Request('/aenderungen', 'GET', [], []));
 
-        self::assertSame(200, $this->statusOf($response));
-        self::assertStringContainsString('Änderungen', $this->bodyOf($response));
+        $this->assertSame(200, $this->statusOf($response));
+        $this->assertStringContainsString('Änderungen', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -158,9 +158,9 @@ final class AppFrontTest extends TestCase
     {
         $response = $this->front->dispatch(new Request('/disposition', 'GET', ['day' => '2026-11-16'], []));
 
-        self::assertSame(200, $this->statusOf($response));
-        self::assertStringContainsString('Disposition', $this->bodyOf($response));
-        self::assertNotEmpty($_SESSION['token'] ?? null);
+        $this->assertSame(200, $this->statusOf($response));
+        $this->assertStringContainsString('Disposition', $this->bodyOf($response));
+        $this->assertNotEmpty($_SESSION['token'] ?? null);
     }
 
     #[RunInSeparateProcess]
@@ -169,8 +169,8 @@ final class AppFrontTest extends TestCase
     {
         $response = $this->front->dispatch(new Request('/besetzung', 'GET', ['day' => '2026-11-16'], []));
 
-        self::assertSame(200, $this->statusOf($response));
-        self::assertStringContainsString('Besetzung', $this->bodyOf($response));
+        $this->assertSame(200, $this->statusOf($response));
+        $this->assertStringContainsString('Besetzung', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -184,8 +184,8 @@ final class AppFrontTest extends TestCase
             'return_day' => '2026-11-16',
         ]));
 
-        self::assertSame(403, $this->statusOf($response));
-        self::assertSame('Formular erneut öffnen und absenden.', $this->bodyOf($response));
+        $this->assertSame(403, $this->statusOf($response));
+        $this->assertSame('Formular erneut öffnen und absenden.', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -202,8 +202,8 @@ final class AppFrontTest extends TestCase
             'return_day' => '2026-11-16',
         ]));
 
-        self::assertSame(400, $this->statusOf($response));
-        self::assertSame('Unbekannter Vorgang.', $this->bodyOf($response));
+        $this->assertSame(400, $this->statusOf($response));
+        $this->assertSame('Unbekannter Vorgang.', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -220,8 +220,8 @@ final class AppFrontTest extends TestCase
             'return_day' => '2026-11-16',
         ]));
 
-        self::assertSame(303, $this->statusOf($response));
-        self::assertStringContainsString('/disposition?', $this->headersOf($response)['Location'] ?? '');
+        $this->assertSame(303, $this->statusOf($response));
+        $this->assertStringContainsString('/disposition?', $this->headersOf($response)['Location'] ?? '');
     }
 
     #[RunInSeparateProcess]
@@ -243,8 +243,8 @@ final class AppFrontTest extends TestCase
             'id' => '1',
         ]));
 
-        self::assertSame(422, $this->statusOf($response));
-        self::assertStringContainsString('hängt bereits ein Plan aus', $this->bodyOf($response));
+        $this->assertSame(422, $this->statusOf($response));
+        $this->assertStringContainsString('hängt bereits ein Plan aus', $this->bodyOf($response));
     }
 
     #[RunInSeparateProcess]
@@ -263,8 +263,8 @@ final class AppFrontTest extends TestCase
             'person' => '',
         ]));
 
-        self::assertSame(303, $this->statusOf($response));
-        self::assertStringContainsString('/besetzung?', $this->headersOf($response)['Location'] ?? '');
+        $this->assertSame(303, $this->statusOf($response));
+        $this->assertStringContainsString('/besetzung?', $this->headersOf($response)['Location'] ?? '');
     }
 
     #[RunInSeparateProcess]
@@ -289,8 +289,8 @@ final class AppFrontTest extends TestCase
             'return_day' => '2026-11-10',
         ]));
 
-        self::assertSame(303, $this->statusOf($response));
-        self::assertStringContainsString('day=2026-11-10', $this->headersOf($response)['Location'] ?? '');
+        $this->assertSame(303, $this->statusOf($response));
+        $this->assertStringContainsString('day=2026-11-10', $this->headersOf($response)['Location'] ?? '');
     }
 
     #[RunInSeparateProcess]
@@ -318,10 +318,10 @@ final class AppFrontTest extends TestCase
             'return_day' => '2026-11-16',
         ]));
 
-        self::assertSame(303, $this->statusOf($response));
+        $this->assertSame(303, $this->statusOf($response));
         $location = $this->headersOf($response)['Location'] ?? '';
-        self::assertStringContainsString('/disposition?', $location);
-        self::assertStringContainsString('day=2026-11-17', $location);
+        $this->assertStringContainsString('/disposition?', $location);
+        $this->assertStringContainsString('day=2026-11-17', $location);
     }
 
     #[RunInSeparateProcess]

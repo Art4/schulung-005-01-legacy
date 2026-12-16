@@ -27,9 +27,9 @@ final class RehearsalCallTest extends TestCase
     protected function setUp(): void
     {
 $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
-        self::assertNotFalse($this->dbPath);
+        $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
-        self::assertNotFalse($schema);
+        $this->assertNotFalse($schema);
 
         $this->db = new PDO('sqlite:' . $this->dbPath);
         $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -72,10 +72,10 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
             'scene' => '1',
         ]);
 
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $slot = (new Db())->one($this->db, 'SELECT * FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
-        self::assertNotNull($slot);
-        self::assertSame('1', $slot['scene']);
+        $this->assertNotNull($slot);
+        $this->assertSame('1', $slot['scene']);
     }
 
     public function testCancelledRehearsalRejectsBestellung(): void
@@ -109,9 +109,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
             'b' => '',
             'scene' => 'via',
         ]);
-        self::assertSame(1, $id);
+        $this->assertSame(1, $id);
         $slot = (new Db())->one($this->db, 'SELECT scene FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
-        self::assertSame('via', $slot['scene']);
+        $this->assertSame('via', $slot['scene']);
     }
 
     public function testAufnahmeTogglesRecordedFlag(): void
@@ -125,7 +125,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
         ]);
 
         $slot = (new Db())->one($this->db, 'SELECT recorded FROM slot WHERE id=?', [10]);
-        self::assertSame(1, (int) $slot['recorded']);
+        $this->assertSame(1, (int) $slot['recorded']);
     }
 
     public function testGruppenAusnahmeWritesExclusion(): void
@@ -142,7 +142,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
         ]);
 
         $row = (new Db())->one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [11, 3]);
-        self::assertNotNull($row);
+        $this->assertNotNull($row);
     }
 
     public function testNachbestellenClearsExclusionWhenNotFrozen(): void
@@ -160,7 +160,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
         ]);
 
         $row = (new Db())->one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [12, 3]);
-        self::assertNull($row);
+        $this->assertNull($row);
     }
 
     public function testBestellungOnPublishedDayFreezesConfirmedProbe(): void
@@ -176,9 +176,9 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
             'slot' => '13',
         ]);
 
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
         $called = (new Db())->q($this->db, 'SELECT person FROM called WHERE slot=?', [13])->fetchAll(PDO::FETCH_COLUMN);
-        self::assertSame([2], array_map('intval', $called));
+        $this->assertSame([2], array_map(intval(...), $called));
     }
 
     public function testBestellungWithoutPublicationDoesNotFreeze(): void
@@ -193,7 +193,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
             'slot' => '14',
         ]);
 
-        self::assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
+        $this->assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM frozen WHERE rehearsal=?', [1]));
     }
 
     public function testEinsatzWithoutSelectionIsRejected(): void
@@ -331,6 +331,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
             'person' => '3',
         ]);
 
-        self::assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [21, 3]));
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [21, 3]));
     }
 }

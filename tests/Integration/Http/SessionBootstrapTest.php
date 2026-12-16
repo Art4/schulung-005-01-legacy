@@ -58,9 +58,9 @@ final class SessionBootstrapTest extends TestCase
 
         (new SessionBootstrap())->ensure();
 
-        self::assertSame(PHP_SESSION_ACTIVE, session_status());
-        self::assertNotEmpty($_SESSION['token'] ?? null);
-        self::assertDirectoryExists($this->dbPath . '.sessions');
+        $this->assertSame(PHP_SESSION_ACTIVE, session_status());
+        $this->assertNotEmpty($_SESSION['token'] ?? null);
+        $this->assertDirectoryExists($this->dbPath . '.sessions');
     }
 
     #[RunInSeparateProcess]
@@ -79,7 +79,7 @@ final class SessionBootstrapTest extends TestCase
     private function pointDbAtTemp(): void
     {
         $path = tempnam(sys_get_temp_dir(), 'theater-session-');
-        self::assertNotFalse($path);
+        $this->assertNotFalse($path);
         $this->dbPath = $path;
         $prev = getenv('THEATER_DB');
         $this->prevTheaterDb = $prev === false ? '' : $prev;

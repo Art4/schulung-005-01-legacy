@@ -25,7 +25,6 @@ final class RehearsalTransition
      * @param array<string, mixed> $r0
      * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $xx
      * @param array<string, mixed> $s
-     * @param array{0: int, 1: int} $p band of $s (kept for call-site symmetry with Clash)
      */
     public function assertPersonenUebergaenge(
         PDO $db,
@@ -33,7 +32,6 @@ final class RehearsalTransition
         array $r0,
         array $xx,
         array $s,
-        array $p,
     ): void {
         foreach ((new DispositionHelpers())->nummern($db, $s) as $bb) {
             foreach ($xx as $aa) {

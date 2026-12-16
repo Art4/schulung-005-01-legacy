@@ -16,9 +16,9 @@ use Theater\Casting\MiniOrm;
  */
 class BesetzungController
 {
-    private MiniOrm $orm;
+    private readonly MiniOrm $orm;
 
-    public function __construct(private PDO $d)
+    public function __construct(private readonly PDO $d)
     {
         $this->orm = new MiniOrm($d);
     }
