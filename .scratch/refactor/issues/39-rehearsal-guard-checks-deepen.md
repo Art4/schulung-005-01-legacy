@@ -1,6 +1,6 @@
 # Deepen RehearsalGuard by splitting assertPersonen and Raum/Übergänge
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalGuard.php` — `assertPersonen()` (from line 52) and `collectRaumUndUebergaenge()` (from line 101), private checks left after ticket 34 split `assertAllowed`.
@@ -49,3 +49,7 @@ Checks (Docker): phpunit OK (19 tests); phpstan analyse OK; php-cs-fixer check z
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/39-41-guard-cast-dayboard-deepen`, then set tickets 39–41 `Status: done` and note the merge on each.
 
+
+### Merged
+
+Branch `refactor/39-41-guard-cast-dayboard-deepen` merged into `main` (local ff-only).
