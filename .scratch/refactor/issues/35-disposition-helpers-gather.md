@@ -1,6 +1,6 @@
 # Gather nummern and pausen behind one Disposition helpers module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/dispo.php` — `nummern()` (from line 71) and `pausen()` (from line 175), plus the short helpers they lean on (`band`, `schnitt`, `aufruf`, `np`). Callers today include `RehearsalGuard`, `DispositionController::tagAction`, and freeze/`festschreiben` paths.
@@ -50,3 +50,7 @@ Review notes: thin wrappers are intentional (same pattern as tickets 30–33); s
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/34-35-disposition-helpers-guard`, then set tickets 34 and 35 `Status: done` and note the merge. Housekeeping 29 stays open (due 2026-12-23).
 
 
+
+### Merged
+
+Branch `refactor/34-35-disposition-helpers-guard` merged into `main` (local ff-only).
