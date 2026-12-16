@@ -1,6 +1,6 @@
 # Deepen RehearsalCall by splitting the Bestellung operations
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalCall.php` — `apply()` (from line 14), the body gathered in ticket 33 from `DispositionController::aufrufAction`.
@@ -49,3 +49,7 @@ Review notes: festschreiben remains duplicated on Scheduler and Call (left by pl
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/36-38-disposition-deepen`, then set tickets 36–38 `Status: done` and note the merge. Housekeeping 29 stays open (due 2026-12-23).
 
+
+### Merged
+
+Branch `refactor/36-38-disposition-deepen` merged into `main` (local ff-only).
