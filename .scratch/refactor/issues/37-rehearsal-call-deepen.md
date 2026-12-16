@@ -10,3 +10,25 @@ Problem: Einsatz, Aufnahme, Nachbestellen and Gruppenausnahme still branch in on
 Signal: Understandability (PHPMD codesize at default limits) and Domain criticality (Bestellung / Veröffentlichung in Geschäftsregeln) — evidence: `src/RehearsalCall.php:14`. Continues ticket 33. Same Disposition hot spot as ticket 36.
 
 Observable behaviour of the application stays the same; this is structure only.
+
+## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+Combined with tickets 36 and 38 in one merge unit (same Disposition area; larger merge unit).
+
+- **Deepened module:** `RehearsalCall` — same public job (`apply`), implementation split so Einsatz creation and slot mutations (Aufnahme / Nachbestellen / Gruppenausnahme) are named private methods; freeze helpers stay as they are.
+- **Seam:** `RehearsalCall::apply(\PDO $db, array $form): int` unchanged; `festschreiben` / `gefroren` public API unchanged for `DayBoard`.
+- **Interface:** still those public methods; private methods are internal seams only.
+- **Locality:** keep the class in `src/RehearsalCall.php`.
+- **Tests that survive:** `tests/Integration/Disposition/RehearsalCallTest.php` and sibling Disposition pins.
+- **Pin:** existing characterization tests in `RehearsalCallTest` — einsatz creates person slot; cancelled probe blocked; controller delegate. Kind: characterization (already on main). Equivalence script not chosen.
+- **What changes and where:** private methods for (1) Einsatz insert, (2) slot mutate path; `apply` validates probe status, dispatches, then Prüflogik / freeze / journal as today.
+- **Slices (shared with 36 and 38):** see ticket 36.
+- **Done when:** same Docker checks as ticket 36; Bestellung pin cases unchanged; `apply` is an orchestrator.
+- **Decisions:** Default — private methods named after Bestellung ops groups (Einsatz / SlotAendern). Same merge unit as 36 and 38.
+- **This merge request:** delivers the whole of tickets 36, 37 and 38.
+
