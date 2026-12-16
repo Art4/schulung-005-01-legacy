@@ -52,9 +52,7 @@ class BesetzungController
     public function indexAction($day, $id, $meldung = '')
     {
         $d = $this->d;
-        $probe = $id ? one($d, 'SELECT * FROM rehearsal WHERE id=?', [$id]) : null;
-        $roles = q($d, 'SELECT r.*,p.name AS prod,a.name AS erst,b.name AS zweit FROM role r JOIN production p ON p.id=r.production
-            LEFT JOIN person a ON a.id=r.active LEFT JOIN person b ON b.id=r.alternate ORDER BY p.id,r.id')->fetchAll();
+        extract((new BesetzungList())->load($d, $day, (int) $id), EXTR_SKIP);
         ob_start();
         require __DIR__ . '/casting-view.php';
         return seite('Besetzung', ob_get_clean(), $day);
