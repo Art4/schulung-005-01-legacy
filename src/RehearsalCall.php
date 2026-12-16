@@ -24,9 +24,7 @@ final class RehearsalCall
             $this->slotAendern($db, $r, $form, $op);
         }
         pruef($db, $r);
-        if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
-            (new DispositionFreeze())->festschreiben($db, $r['id']);
-        }
+        (new DispositionFreeze())->beiAushangFestschreiben($db, $r);
         freigabe($db, $r, 'Bestellung geändert');
 
         return $r['id'];

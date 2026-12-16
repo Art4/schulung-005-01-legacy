@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 /**
  * Ensemble freeze formerly duplicated on {@see RehearsalScheduler} and {@see RehearsalCall}.
+ * Freeze-when-published policy (`beiAushangFestschreiben`) gathered from those callers.
  * Transitional module beside {@see DispositionLifecycle}.
  */
 final class DispositionFreeze
@@ -26,6 +27,18 @@ final class DispositionFreeze
         }
         if ($slots) {
             q($db, 'INSERT INTO frozen VALUES (?)', [$id]);
+        }
+    }
+
+    /**
+     * Freeze Ensemble-Aufrufe when the Probe is confirmed and the day already has an Aushang.
+     *
+     * @param array<string, mixed> $r
+     */
+    public function beiAushangFestschreiben(PDO $db, array $r): void
+    {
+        if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
+            $this->festschreiben($db, (int) $r['id']);
         }
     }
 }

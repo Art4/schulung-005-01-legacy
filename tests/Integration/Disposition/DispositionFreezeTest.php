@@ -85,4 +85,36 @@ final class DispositionFreezeTest extends TestCase
         self::assertSame([], $called);
         self::assertTrue((bool) $freeze->gefroren($this->db, 1));
     }
+
+    public function testBeiAushangFestschreibenWhenConfirmedAndPublished(): void
+    {
+        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        $r = termin($this->db, 1);
+
+        (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
+
+        self::assertTrue((bool) (new DispositionFreeze())->gefroren($this->db, 1));
+        $called = q($this->db, 'SELECT person FROM called WHERE slot=?', [1])->fetchAll(PDO::FETCH_COLUMN);
+        self::assertSame([2], array_map('intval', $called));
+    }
+
+    public function testBeiAushangFestschreibenSkipsVormerkung(): void
+    {
+        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        q($this->db, "UPDATE rehearsal SET status='V' WHERE id=1");
+        $r = termin($this->db, 1);
+
+        (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
+
+        self::assertFalse((bool) (new DispositionFreeze())->gefroren($this->db, 1));
+    }
+
+    public function testBeiAushangFestschreibenSkipsWithoutPublication(): void
+    {
+        $r = termin($this->db, 1);
+
+        (new DispositionFreeze())->beiAushangFestschreiben($this->db, $r);
+
+        self::assertFalse((bool) (new DispositionFreeze())->gefroren($this->db, 1));
+    }
 }

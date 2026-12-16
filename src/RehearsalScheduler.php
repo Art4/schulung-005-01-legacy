@@ -157,7 +157,7 @@ final class RehearsalScheduler
     {
         $this->vormerkungenFreigeben($db, $form, $r);
         $this->terminJournal($db, $r, $old, $op);
-        $this->beiAushangEinfrieren($db, $r);
+        (new DispositionFreeze())->beiAushangFestschreiben($db, $r);
         $this->dispositionsfreigabeJournal($db, $r, $old);
     }
 
@@ -180,35 +180,71 @@ final class RehearsalScheduler
     private function terminJournal(PDO $db, array $r, ?array $old, string $op): void
     {
         if ($op == 'wieder') {
-            q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
-            freigabe($db, $r, 'Probe wieder angesetzt');
+            $this->wiederAnsetzenJournal($db, $r);
 
             return;
         }
         if (!$old) {
-            freigabe($db, $r, $r['status'] == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
+            $this->neuAnsetzenJournal($db, $r);
 
             return;
         }
-        $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
-        $neu = $r['day'] . ' ' . $r['start'] . '–' . $r['end'];
-        if ($alt != $neu || $old['room'] != $r['room']) {
-            freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . raum($db, $old['room'])['name']
-                . ' → ' . $neu . ' / ' . raum($db, $r['room'])['name']);
+        if ($this->terminZeitOderRaumGeaendert($old, $r)) {
+            $this->terminAenderungJournal($db, $r, $old);
 
             return;
         }
-        freigabe($db, $r, $old['status'] != $r['status'] ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
+        $this->statusOderDatenJournal($db, $r, $old);
     }
 
     /**
      * @param array<string, mixed> $r
      */
-    private function beiAushangEinfrieren(PDO $db, array $r): void
+    private function wiederAnsetzenJournal(PDO $db, array $r): void
     {
-        if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
-            (new DispositionFreeze())->festschreiben($db, (int) $r['id']);
-        }
+        q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
+        freigabe($db, $r, 'Probe wieder angesetzt');
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function neuAnsetzenJournal(PDO $db, array $r): void
+    {
+        freigabe($db, $r, $r['status'] == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
+    }
+
+    /**
+     * @param array<string, mixed> $old
+     * @param array<string, mixed> $r
+     */
+    private function terminZeitOderRaumGeaendert(array $old, array $r): bool
+    {
+        $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
+        $neu = $r['day'] . ' ' . $r['start'] . '–' . $r['end'];
+
+        return $alt != $neu || $old['room'] != $r['room'];
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed> $old
+     */
+    private function terminAenderungJournal(PDO $db, array $r, array $old): void
+    {
+        $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
+        $neu = $r['day'] . ' ' . $r['start'] . '–' . $r['end'];
+        freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . raum($db, $old['room'])['name']
+            . ' → ' . $neu . ' / ' . raum($db, $r['room'])['name']);
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed> $old
+     */
+    private function statusOderDatenJournal(PDO $db, array $r, array $old): void
+    {
+        freigabe($db, $r, $old['status'] != $r['status'] ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
     }
 
     /**
