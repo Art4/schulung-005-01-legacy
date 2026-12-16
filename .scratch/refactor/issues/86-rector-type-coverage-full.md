@@ -1,6 +1,6 @@
 # Raise Rector: Type Coverage Set to full TypeDeclarationLevel
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Rector: Type Coverage Set, Rector, type coverage, withTypeCoverageLevel
@@ -70,3 +70,9 @@ Holds:
 Browser URLs and observable behaviour unchanged.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/86-rector-type-coverage-full`; set Status done on ticket 86 and note merge here.
+
+### Merged
+
+<!-- continuous-refactoring:comment -->
+
+Branch `refactor/86-rector-type-coverage-full` ff-merged into `main` at `6305c19` (Driver review: mergeable). Feature branch deleted. `rector.php` has `withTypeCoverageLevel(64)`; dry-run clean. Status set to done.
