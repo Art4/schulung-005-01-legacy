@@ -1,6 +1,6 @@
 # Extract Personenübergänge from RehearsalClash into a dedicated module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalClash.php` — class from line 9; `collectRaumUndUebergaenge` still runs Raumkollision, Originalrequisite and Personenübergänge in one loop. Ticket 48 extracted Clash from Guard; ticket 53 deepened `raumPuffer`; Übergang pairing / minutes / öffentlicher Durchgang (from `assertPersonenUebergaenge` near line 176 through `oeffentlicherDurchgangMinuten`) stay on the same type as room padding.
@@ -30,3 +30,7 @@ Branch `refactor/60-62-disposition-deepen` delivers tickets 60, 61 and 62 togeth
 Tip: `35f4dd19b0554cbf04ceaac2e7c981cc4c7fe03f` (structure tip; use git rev-parse)
 
 See ticket 60 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/60-62-disposition-deepen, then set tickets 60-62 Status: done.
+
+### Merged
+
+Branch `refactor/60-62-disposition-deepen` merged into `main` (local ff-only).

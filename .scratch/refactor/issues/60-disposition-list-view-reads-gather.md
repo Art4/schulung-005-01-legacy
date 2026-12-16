@@ -1,6 +1,6 @@
 # Gather Zusatzbestellung and Ensemble reads behind DispositionList
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/dispo-view.php` — lines 135 and 146. After ticket 54 moved Proben / Termin / lookups / Slots / Holds / Pausen into `DispositionList::load`, the same screen still runs two live SQL queries in the template: Zusatzbestellung rows for the day (`auxiliary` join `person`) and Ensemble members (`member` join `person` for troupe 1).
@@ -48,3 +48,7 @@ Change: DispositionList load + slim dispo-view; DispositionPersonConstraints + G
 Checks (Docker): phpunit OK (54 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%. PHPMD codesize at default limits clean on Clash / Guard / DayBoard / List / Constraints / Transition.
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/60-62-disposition-deepen`, then set tickets 60–62 `Status: done`. Housekeeping 29 stays open (due 2026-12-23).
+
+### Merged
+
+Branch `refactor/60-62-disposition-deepen` merged into `main` (local ff-only).
