@@ -97,4 +97,30 @@ final class DispositionListTest extends TestCase
         self::assertSame('Maske', $data['auxiliaries'][0]['kind']);
         self::assertSame(['Akteur'], $data['ensemble']);
     }
+
+    public function testPublicationAndTroupeNamesMatchViewFormula(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Listen-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe) VALUES (1,?,1)', ['1']);
+
+        $data = (new DispositionList())->load($this->db, '2026-11-16', 1);
+        self::assertFalse((bool) one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+        self::assertCount(1, $data['slots']);
+        $slot = $data['slots'][0];
+        self::assertSame(1, (int) $slot['troupe']);
+        $db = $this->db;
+        $expectedNames = array_map(static fn ($id) => personName($db, $id), aufruf($db, $slot));
+        self::assertSame(['Akteur'], $expectedNames);
+
+        q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        self::assertNotNull(one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
+        $dataPublished = (new DispositionList())->load($this->db, '2026-11-16', 1);
+        self::assertCount(1, $dataPublished['slots']);
+    }
 }

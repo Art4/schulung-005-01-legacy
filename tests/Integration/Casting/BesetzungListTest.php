@@ -85,5 +85,6 @@ final class BesetzungListTest extends TestCase
         self::assertCount(2, $data['abdeckungen'][0]['candidates']);
         self::assertCount(1, $data['dayProbes']);
         self::assertSame('Besetzungs-Probe', $data['dayProbes'][0]['title']);
+        self::assertSame(sprache($this->db, $data['probe']), 'de');
     }
 }
