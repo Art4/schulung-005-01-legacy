@@ -70,7 +70,6 @@ final class AppFront
     {
         $helpers = new ViewHelpers();
         $html = $helpers->renderTemplate(dirname(__DIR__, 3) . '/templates/brett.php', ['day' => $day]);
-        /** @var string $page */
         $page = $helpers->seite('Schwarzes Brett', $html, $day);
 
         return new Response($page);
@@ -88,7 +87,6 @@ final class AppFront
         if ($path === '/disposition') {
             $controller = new DispositionController($d);
             if ($method === 'GET') {
-                /** @var string $html */
                 $html = $controller->listeAction($day, $id);
 
                 return new Response($html);
@@ -99,7 +97,6 @@ final class AppFront
 
         $controller = new BesetzungController($d);
         if ($method === 'GET') {
-            /** @var string $html */
             $html = $controller->indexAction($day, $id);
 
             return new Response($html);

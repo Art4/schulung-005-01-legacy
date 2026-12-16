@@ -23,10 +23,8 @@ class DispositionController
      * @param string $day
      * @param int|float|string $id
      * @param string $meldung
-     *
-     * @return string
      */
-    public function listeAction($day, $id, $meldung = '')
+    public function listeAction($day, $id, $meldung = ''): string
     {
         $helpers = new ViewHelpers();
         $view = (new DispositionList())->load($this->d, $day, (int) $id);
@@ -40,30 +38,24 @@ class DispositionController
 
     /**
      * @param array<string, mixed> $a
-     *
-     * @return int
      */
-    public function terminAction($a)
+    public function terminAction($a): int
     {
         return (new RehearsalScheduler())->apply($this->d, $a);
     }
 
     /**
      * @param array<string, mixed> $a
-     *
-     * @return int
      */
-    public function aufrufAction($a)
+    public function aufrufAction($a): int
     {
         return (new RehearsalCall())->apply($this->d, $a);
     }
 
     /**
      * @param array<string, mixed> $a
-     *
-     * @return int
      */
-    public function tagAction($a)
+    public function tagAction($a): int
     {
         return (new DayBoard())->apply($this->d, $a);
     }

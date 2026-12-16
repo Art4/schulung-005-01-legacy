@@ -27,10 +27,8 @@ class BesetzungController
      * @param string $day
      * @param int|float|string $id
      * @param string $meldung
-     *
-     * @return string
      */
-    public function indexAction($day, $id, $meldung = '')
+    public function indexAction($day, $id, $meldung = ''): string
     {
         $helpers = new ViewHelpers();
         $view = (new BesetzungList())->load($this->d, $day, (int) $id);
@@ -44,10 +42,8 @@ class BesetzungController
 
     /**
      * @param array<string, mixed> $a
-     *
-     * @return int
      */
-    public function wechselAction($a)
+    public function wechselAction($a): int
     {
         return (new CastChange())->apply($this->d, $this->orm, $a);
     }

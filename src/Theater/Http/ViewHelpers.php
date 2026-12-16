@@ -21,17 +21,15 @@ final class ViewHelpers
      *
      * @return mixed
      */
-    public function val($data, $k, $default = '')
+    public function val(array $data, $k, $default = '')
     {
         return isset($data[$k]) && is_string($data[$k]) ? $data[$k] : $default;
     }
 
     /**
      * @param mixed $value
-     *
-     * @return string
      */
-    public function h($value)
+    public function h($value): string
     {
         // Same coercion as the former global h(); annotate rather than narrow the parameter.
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); // @phpstan-ignore cast.string
@@ -41,10 +39,8 @@ final class ViewHelpers
      * @param mixed $path
      * @param mixed $day
      * @param mixed $id
-     *
-     * @return string
      */
-    public function linkTo($path, $day, $id = 0)
+    public function linkTo($path, $day, $id = 0): string
     {
         $q = ['day' => $day];
         if ($id) {
@@ -59,10 +55,8 @@ final class ViewHelpers
      * @param mixed $url
      * @param mixed $day
      * @param mixed $id
-     *
-     * @return void
      */
-    public function postTo($url, $day, $id = 0)
+    public function postTo($url, $day, $id = 0): void
     {
         echo '<form method="post" action="' . $this->h($url) . '"><input type="hidden" name="token" value="' . $this->h($_SESSION['token']) . '">'
             . '<input type="hidden" name="return_day" value="' . $this->h($day) . '">';
@@ -75,10 +69,8 @@ final class ViewHelpers
      * @param iterable<int, array{id: mixed, name: mixed}> $xs
      * @param mixed                                        $selected
      * @param mixed                                        $empty
-     *
-     * @return void
      */
-    public function options($xs, $selected, $empty = null)
+    public function options($xs, $selected, $empty = null): void
     {
         if ($empty !== null) {
             echo '<option value="">' . $this->h($empty) . '</option>';
@@ -108,10 +100,8 @@ final class ViewHelpers
     /**
      * @param mixed $path
      * @param mixed $day
-     *
-     * @return void
      */
-    public function dayPicker($path, $day)
+    public function dayPicker($path, $day): void
     {
         echo '<form class="inline" method="get" action="' . $this->h($path) . '"><label>Datum <input type="date" name="day" value="'
             . $this->h($day) . '" required></label> <button>Anzeigen</button></form>';
@@ -121,10 +111,8 @@ final class ViewHelpers
      * @param string $title
      * @param string $html
      * @param string $day
-     *
-     * @return string
      */
-    public function seite($title, $html, $day)
+    public function seite($title, $html, $day): string
     {
         ob_start();
         require dirname(__DIR__, 3) . '/templates/layout.php';

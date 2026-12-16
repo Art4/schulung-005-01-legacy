@@ -79,7 +79,7 @@ final class DbTest extends TestCase
 
         $caught = null;
         try {
-            (new Db())->schreibe($pdo, static function () use ($pdo): void {
+            (new Db())->schreibe($pdo, static function () use ($pdo): never {
                 (new Db())->q($pdo, 'INSERT INTO t(id) VALUES (?)', [2]);
                 throw new \RuntimeException('boom');
             });

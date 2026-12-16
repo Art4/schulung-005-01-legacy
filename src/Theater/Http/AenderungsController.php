@@ -31,7 +31,6 @@ final readonly class AenderungsController
         <?php
         /** @var string $html */
         $html = ob_get_clean();
-        /** @var string $page */
         $page = (new ViewHelpers())->seite('Änderungsprotokoll', $html, $day);
 
         return new Response($page);

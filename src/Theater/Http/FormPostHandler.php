@@ -66,7 +66,6 @@ final class FormPostHandler
             $returnDay = $dayFromTermin;
         }
 
-        /** @var string $location */
         $location = $helpers->linkTo($path, $returnDay, $id);
 
         return Response::redirect($location);
