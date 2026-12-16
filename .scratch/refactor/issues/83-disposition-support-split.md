@@ -13,3 +13,23 @@ Problem: Ticket 43 gathered both concerns out of procedural `dispo.php` into one
 Signal: Heat / leverage (call sites across ~15 Theater files) and Timing after ticket 79 — evidence: `DispositionSupport` suppressions and dual-job docblock; continues ticket 43. What the application does stays the same; only how the two jobs are named and grouped changes.
 
 Continues: ticket 43 (Kalender + lookups gather into DispositionSupport).
+
+## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+- **Deepened modules:** (1) `Theater\Disposition\DispositionKalender` — one job: Kalender / Zeit helpers (`z`, `datum`, `kalender`, `zeitraum`, `band`, `schnitt`). (2) `Theater\Disposition\DispositionLookups` — one job: Probe/Raum/Person/Sprache lookups (`raum`, `termin`, `sprache`, `personName`, `hatSprachfreigabe`). `DispositionSupport` is deleted once callers point at the owning type.
+- **Seam:** public methods keep today's signatures and return/throw behaviour; HTTP routes and HTML/SQL outcomes unchanged. Call sites construct `DispositionKalender` or `DispositionLookups` instead of `DispositionSupport`.
+- **Interface:** Kalender exposes six calendar/time methods; Lookups exposes five lookup methods. Drop `@SuppressWarnings("PHPMD.TooManyPublicMethods")` with the split.
+- **Locality:** both classes stay under `src/Theater/Disposition/`; date validation changes edit only Kalender; Probe/Raum/Person/Sprache lookup changes edit only Lookups.
+- **Tests that survive:** full Integration suite as pin. `DispositionSupportTest` splits into `DispositionKalenderTest` and `DispositionLookupsTest` (`#[CoversClass]` each). Other tests that construct `DispositionSupport` retarget the method's owner. `DispositionLifecyclePinTest` and related pins keep assertions, updated constructors only.
+- **Pin:** existing `DispositionSupportTest` / `DispositionLifecyclePinTest` characterization — run green on current `main` before structure moves. New characterization at each new type's public interface (same cases as today's Support tests for that half). Kind: characterization. Equivalence script not chosen: small return values / exceptions.
+- **What changes and where:** add `DispositionKalender.php` and `DispositionLookups.php`; move method bodies; update every `DispositionSupport` call site under `src/Theater/` and `tests/`; delete `DispositionSupport.php`; search the tree for leftover name hits.
+- **Slices:** (1) confirm existing Support / Lifecycle pin green on current tree (no structure commit). (2) `DispositionKalender` + its Integration pin (test-first for the new type). (3) `DispositionLookups` + its Integration pin (test-first). (4) retarget all call sites; delete `DispositionSupport`; retire `DispositionSupportTest` in favour of the two class pins. (5) Docker checks green; Theater coverage floor stays 100%; no predicate/coercion drift — annotate only for PHPStan.
+- **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor 100%; no `DispositionSupport` type left; browser URLs and observable behaviour unchanged.
+- **Decisions:** Default — two sibling transitional modules named `DispositionKalender` / `DispositionLookups` (same pattern as `DispositionPausen` / `DispositionWahl`); no leftover facade (BC promise none). No ADR-bar question. Principle: locality of change (calendar vs lookups) and smaller interface per type.
+- **This merge request:** delivers the whole of ticket 83.
+
