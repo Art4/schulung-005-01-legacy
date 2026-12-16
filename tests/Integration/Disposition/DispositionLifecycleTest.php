@@ -74,4 +74,39 @@ final class DispositionLifecycleTest extends TestCase
         self::assertSame('X', $row['status']);
         self::assertSame('Modul-Absage', one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1])['note']);
     }
+
+    public function testRausCreatesGuestHoldForConfirmedGuest(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 3],
+        );
+        $r = termin($this->db, 1);
+
+        (new DispositionLifecycle())->raus($this->db, $r, 'Gast-Absage');
+
+        $hold = one($this->db, 'SELECT person,release FROM guest_hold WHERE rehearsal=?', [1]);
+        self::assertNotNull($hold);
+        self::assertSame(3, (int) $hold['person']);
+        self::assertNull($hold['release']);
+    }
+
+    public function testRausSkipsGuestHoldWhenNotConfirmed(): void
+    {
+        q($this->db, "UPDATE rehearsal SET status='V' WHERE id=1");
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 3],
+        );
+        $r = termin($this->db, 1);
+
+        (new DispositionLifecycle())->raus($this->db, $r, 'Vormerk-Absage');
+
+        self::assertNull(one($this->db, 'SELECT 1 AS ok FROM guest_hold WHERE rehearsal=?', [1]));
+        self::assertSame('X', termin($this->db, 1)['status']);
+    }
 }

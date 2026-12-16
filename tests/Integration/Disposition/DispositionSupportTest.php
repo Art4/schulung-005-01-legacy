@@ -100,4 +100,18 @@ final class DispositionSupportTest extends TestCase
         self::assertFalse($support->hatSprachfreigabe($this->db, 2, 1, 'en'));
         self::assertFalse($support->hatSprachfreigabe($this->db, 2, 99, 'de'));
     }
+
+    public function testTerminMissingThrows(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Probe nicht gefunden.');
+        (new DispositionSupport())->termin($this->db, 99);
+    }
+
+    public function testSprachePrefersRehearsalLanguage(): void
+    {
+        $r = termin($this->db, 1);
+        $r['language'] = 'en';
+        self::assertSame('en', (new DispositionSupport())->sprache($this->db, $r));
+    }
 }

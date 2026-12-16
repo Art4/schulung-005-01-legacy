@@ -122,4 +122,20 @@ final class DispositionListTest extends TestCase
         self::assertTrue($dataPublished['published']);
         self::assertSame(['Akteur'], $dataPublished['slots'][0]['member_names']);
     }
+
+    public function testPersonSlotHasEmptyMemberNames(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Solo', 0]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Solo-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,?)', ['1', 2]);
+
+        $data = (new DispositionList())->load($this->db, '2026-11-16', 1);
+
+        self::assertCount(1, $data['slots']);
+        self::assertSame([], $data['slots'][0]['member_names']);
+    }
 }

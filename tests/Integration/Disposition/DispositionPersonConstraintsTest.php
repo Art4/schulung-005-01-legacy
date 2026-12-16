@@ -76,6 +76,26 @@ final class DispositionPersonConstraintsTest extends TestCase
         self::assertSame('Maske', $row['kind']);
     }
 
+    public function testOverlappingAuxiliaryReturnsNullWhenNoCollision(): void
+    {
+        q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '08:00', '08:30', 'Maske'],
+        );
+        $fenster = band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+
+        self::assertNull(
+            (new DispositionPersonConstraints())->overlappingAuxiliary(
+                $this->db,
+                2,
+                '2026-11-16',
+                $fenster[0],
+                $fenster[1],
+            ),
+        );
+    }
+
     public function testHasOpenGastAbsageRespectsExceptRehearsal(): void
     {
         $fenster = band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
