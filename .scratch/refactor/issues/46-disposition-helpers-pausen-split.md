@@ -32,3 +32,21 @@ Combined with tickets 45, 46 and 47 in one merge unit (same Disposition leftover
 - **Decisions:** Default — private methods on Guard (same pattern as tickets 38–44), not a new public clash type yet; class Excess on Guard may stay elevated until a later extract. Default — `DispositionPausen` / `DispositionWahl` as transitional non-`Theater\` classes beside Helpers. Same merge unit for 45–47. BC promise none → wrappers and controller `wahl` stay as thin delegates.
 - **This merge request:** delivers the whole of tickets 45, 46 and 47.
 
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/45-47-disposition-deepen-gather` delivers tickets 45, 46 and 47 together.
+
+Tip: `7bb683ca0a38dac0b353dd8d6f53fc3693e869a9`
+
+Pin: `DispositionWahlTest` / `DispositionPausenTest` committed before callers moved. Existing Guard / Helpers / Scheduler / Call / DayBoard pins stayed green.
+
+Change: `RehearsalGuard` room/transition checks orchestrate named private helpers; `DispositionPausen` holds day pause warnings; `DispositionWahl` holds the shared selection check; `dispo.php` / controller keep thin wrappers.
+
+Checks (Docker): phpunit OK (33 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%. PHPMD codesize at default limits no longer flags Guard `assertRaumKollision` / `assertPersonenUebergaenge` or Helpers ExcessiveClassComplexity.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/45-47-disposition-deepen-gather`, then set tickets 45–47 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
+
