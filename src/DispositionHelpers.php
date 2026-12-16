@@ -49,6 +49,21 @@ final class DispositionHelpers
     public function nummern(PDO $d, array $r): array
     {
         $p = $this->band($r);
+        [$l, $m] = $this->slotFenster($d, $r, $p);
+        $l = $this->maskenAnhaengen($l, $m);
+        $l = $this->technikAnhaengen($r, $p, $l);
+
+        return $l;
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array{0: int, 1: int} $p
+     *
+     * @return array{0: list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}>, 1: array<string, array{0: mixed, 1: int|float, 2: int|float}>}
+     */
+    private function slotFenster(PDO $d, array $r, array $p): array
+    {
         $l = [];
         $m = [];
         $sx = q(
@@ -92,11 +107,35 @@ final class DispositionHelpers
             }
         }
 
+        return [$l, $m];
+    }
+
+    /**
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $l
+     * @param array<string, array{0: mixed, 1: int|float, 2: int|float}> $m
+     *
+     * @return list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}>
+     */
+    private function maskenAnhaengen(array $l, array $m): array
+    {
         foreach ($m as $y) {
             if ($y[2]) {
                 $l[] = [$y[0], $y[1] - $y[2], $y[1], 0, null, '', 'M'];
             }
         }
+
+        return $l;
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array{0: int, 1: int} $p
+     * @param list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}> $l
+     *
+     * @return list<array{0: mixed, 1: int|float, 2: int|float, 3: mixed, 4: mixed, 5: mixed, 6: string}>
+     */
+    private function technikAnhaengen(array $r, array $p, array $l): array
+    {
         $tech = [$r['cues'] ? $r['insp'] : null, ($r['stunt'] && $r['full_run']) ? $r['stunt_coord'] : null];
         foreach (array_unique(array_filter($tech)) as $v) {
             $l[] = [$v, $p[0], $p[1], 0, null, '', 'R'];
@@ -119,6 +158,16 @@ final class DispositionHelpers
      */
     public function pausen(PDO $d, string $day): array
     {
+        $k = $this->pausenFensterSammeln($d, $day);
+
+        return $this->pausenLueckenPruefen($d, $day, $k);
+    }
+
+    /**
+     * @return array<int|string, array{r?: array<int, list<array{0: int|float, 1: int|float}>>, m?: list<array{0: int|float, 1: int|float}>}>
+     */
+    private function pausenFensterSammeln(PDO $d, string $day): array
+    {
         $k = [];
         foreach (q($d, "SELECT * FROM rehearsal WHERE status='B' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')", [$day, $day]) as $r) {
             foreach ($this->nummern($d, $r) as $o) {
@@ -132,6 +181,17 @@ final class DispositionHelpers
                 }
             }
         }
+
+        return $k;
+    }
+
+    /**
+     * @param array<int|string, array{r?: array<int, list<array{0: int|float, 1: int|float}>>, m?: list<array{0: int|float, 1: int|float}>}> $k
+     *
+     * @return list<string>
+     */
+    private function pausenLueckenPruefen(PDO $d, string $day, array $k): array
+    {
         $rtn = [];
         foreach ($k as $i => $ds) {
             $m = $ds['m'] ?? [];

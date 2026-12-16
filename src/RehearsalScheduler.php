@@ -16,16 +16,40 @@ final class RehearsalScheduler
         $id = (int) val($form, 'id');
         $op = val($form, 'op');
         if ($op == 'absagen') {
-            $r = termin($db, $id);
-            if ($r['status'] != 'X') {
-                raus($db, $r, 'Probe abgesagt');
-            }
-            return $id;
+            return $this->absagen($db, $id);
         }
+
         $old = $id ? termin($db, $id) : null;
         if ($old && ($old['status'] == 'X') != ($op == 'wieder')) {
             throw new DispoFehler('Diesen Vorgang zuerst in der Terminliste neu öffnen.');
         }
+
+        $r = $this->validierenUndBauen($db, $form, $old, $op);
+        $id = $this->persistieren($db, $r, $id, $old !== null);
+        $r = termin($db, $id);
+        $this->nachbuchung($db, $form, $r, $old, $op);
+
+        return $id;
+    }
+
+    private function absagen(PDO $db, int $id): int
+    {
+        $r = termin($db, $id);
+        if ($r['status'] != 'X') {
+            raus($db, $r, 'Probe abgesagt');
+        }
+
+        return $id;
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     * @param array<string, mixed>|null $old
+     *
+     * @return array<string, mixed>
+     */
+    private function validierenUndBauen(PDO $db, array $form, ?array $old, string $op): array
+    {
         $day = val($form, 'day');
         $start = val($form, 'start');
         $end = val($form, 'end');
@@ -45,32 +69,59 @@ final class RehearsalScheduler
         if ($op == 'wieder') {
             $s = $old['previous_status'] ?: 'V';
         }
-        $r = ['title' => $title, 'production' => $prod, 'day' => $day, 'start' => $start, 'end' => $end, 'room' => $room, 'status' => $s,
+
+        return [
+            'title' => $title, 'production' => $prod, 'day' => $day, 'start' => $start, 'end' => $end, 'room' => $room, 'status' => $s,
             'kind' => $kind, 'setup' => trim(val($form, 'setup')), 'fog' => (int) isset($form['fog']), 'language' => $lang,
             'order_fixed' => (int) isset($form['order_fixed']), 'cues' => (int) isset($form['cues']),
             'insp' => $this->wahl($db, 'person', val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
             'stunt' => (int) isset($form['stunt']), 'full_run' => (int) ($kind != 'L' && isset($form['full_run'])),
             'stunt_coord' => $this->wahl($db, 'person', val($form, 'stunt_coord')),
-            'photo_original' => $this->wahl($db, 'prop', val($form, 'photo_original')), 'approved' => (int) isset($form['approved'])];
-        if ($old) {
+            'photo_original' => $this->wahl($db, 'prop', val($form, 'photo_original')), 'approved' => (int) isset($form['approved']),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function persistieren(PDO $db, array $r, int $id, bool $exists): int
+    {
+        if ($exists) {
             $set = [];
             foreach (array_keys($r) as $k) {
                 $set[] = $k . '=?';
             }
             q($db, 'UPDATE rehearsal SET ' . implode(',', $set) . ' WHERE id=?', array_merge(array_values($r), [$id]));
-        } else {
-            q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($r)) . ') VALUES ('
-                . implode(',', array_fill(0, count($r), '?')) . ')', array_values($r));
-            $id = (int) $db->lastInsertId();
+
+            return $id;
         }
 
-        $r = termin($db, $id);
+        q($db, 'INSERT INTO rehearsal (' . implode(',', array_keys($r)) . ') VALUES ('
+            . implode(',', array_fill(0, count($r), '?')) . ')', array_values($r));
+
+        return (int) $db->lastInsertId();
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     * @param array<string, mixed> $r
+     * @param array<string, mixed>|null $old
+     */
+    private function nachbuchung(PDO $db, array $form, array $r, ?array $old, string $op): void
+    {
+        $title = $r['title'];
+        $day = $r['day'];
+        $start = $r['start'];
+        $end = $r['end'];
+        $room = $r['room'];
+        $s = $r['status'];
+
         foreach (pruef($db, $r, isset($form['override'])) as $x) {
             raus($db, $x, 'Vormerkung wegen „' . $title . '“ freigegeben');
             freigabe($db, $r, 'Vorrang vor „' . $x['title'] . '“ bestätigt');
         }
         if ($op == 'wieder') {
-            q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $id]);
+            q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
             freigabe($db, $r, 'Probe wieder angesetzt');
         } elseif (!$old) {
             freigabe($db, $r, $s == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
@@ -90,7 +141,6 @@ final class RehearsalScheduler
         if ($r['approved'] && (!$old || !$old['approved'])) {
             freigabe($db, $r, 'Dispositionsfreigabe erteilt');
         }
-        return $id;
     }
 
     private function wahl(PDO $db, string $table, mixed $val): ?int
@@ -102,6 +152,7 @@ final class RehearsalScheduler
         if (!one($db, "SELECT 1 FROM $table WHERE id=?", [$i])) {
             throw new DispoFehler('Auswahl nicht gefunden.');
         }
+
         return $i;
     }
 
