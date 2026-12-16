@@ -40,14 +40,7 @@ class DispositionController
 
     public function wahl($table, $val)
     {
-        if ($val === '') {
-            return null;
-        }
-        $i = (int) $val;
-        if (!one($this->d, "SELECT 1 FROM $table WHERE id=?", [$i])) {
-            throw new DispoFehler('Auswahl nicht gefunden.');
-        }
-        return $i;
+        return (new DispositionWahl())->wahl($this->d, $table, $val);
     }
 
     public function aufrufAction($a)

@@ -82,9 +82,11 @@ function pruef($d, $r, $ok = 0)
 
 function pausen($d, $day)
 {
-    return (new DispositionHelpers())->pausen($d, $day);
+    return (new DispositionPausen())->pausen($d, $day);
 }
 
 require_once __DIR__ . '/DispositionSupport.php';
 require_once __DIR__ . '/DispositionLifecycle.php';
 require_once __DIR__ . '/DispositionHelpers.php';
+require_once __DIR__ . '/DispositionPausen.php';
+require_once __DIR__ . '/DispositionWahl.php';

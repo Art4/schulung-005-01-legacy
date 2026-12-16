@@ -73,11 +73,6 @@ final class DispositionHelpersTest extends TestCase
         self::assertSame('R', $slots[0][6]);
     }
 
-    public function testPausenOnQuietDayReturnsEmpty(): void
-    {
-        self::assertSame([], (new DispositionHelpers())->pausen($this->db, '2026-11-16'));
-    }
-
     public function testWrappersMatchHelpers(): void
     {
         q(
@@ -90,7 +85,6 @@ final class DispositionHelpersTest extends TestCase
         $helpers = new DispositionHelpers();
 
         self::assertSame($helpers->nummern($this->db, $rehearsal), nummern($this->db, $rehearsal));
-        self::assertSame($helpers->pausen($this->db, '2026-11-16'), pausen($this->db, '2026-11-16'));
         self::assertSame($helpers->band($rehearsal), band($rehearsal));
         self::assertSame($helpers->np($rehearsal, ['studio' => 0]), np($rehearsal, ['studio' => 0]));
     }

@@ -114,14 +114,6 @@ final class RehearsalCall
 
     private function wahl(PDO $db, string $table, mixed $val): ?int
     {
-        if ($val === '') {
-            return null;
-        }
-        $i = (int) $val;
-        if (!one($db, "SELECT 1 FROM $table WHERE id=?", [$i])) {
-            throw new DispoFehler('Auswahl nicht gefunden.');
-        }
-
-        return $i;
+        return (new DispositionWahl())->wahl($db, $table, $val);
     }
 }
