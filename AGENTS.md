@@ -6,7 +6,7 @@ The app runs only in Docker. Do not install or invoke PHP, Composer, or other ap
 - Stop: `bin/stop`
 - Seed / reset DB: `bin/seed` (supports `--reset`, `--wochen=1..104`)
 
-Wrappers set `HOST_UID`/`HOST_GID` so container processes match the caller and `src/var/` stays writable without root-owned files.
+Wrappers set `HOST_UID`/`HOST_GID` so container processes match the caller and `var/` stays writable without root-owned files.
 
 ## Git workflow
 
