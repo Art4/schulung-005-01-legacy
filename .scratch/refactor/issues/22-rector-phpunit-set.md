@@ -19,3 +19,20 @@ Batched with tickets 19, 20, 21 on branch `refactor/19-22-guardrails-tooling`.
 - **Slices:** (1) enable sets in `rector.php`; (2) `rector process` only.
 - **Done when:** `docker compose run --rm app php vendor/bin/rector process --dry-run` reports no remaining changes; phpunit + phpstan green.
 - **Decisions:** enable composer-based PHPUnit set plus code-quality/attributes helpers — that is Rector 2's PHPUnit suite surface.
+
+### Branch `refactor/19-22-guardrails-tooling`
+
+Prepared for Driver review (local, unmerged; no forge). HEAD `715c02a307dff512d4fdf02cfba46879f49735a8`.
+
+Delivers tickets 19 (PHPMD), 20 (coverage floor), 21 (PHPStan deprecation rules), 22 (Rector PHPUnit set) as one Guardrails tooling merge unit.
+
+**Checks (Docker):**
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- phpstan analyse (with deprecation rules) — OK
+- phpunit — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
+- rector process --dry-run — OK
+- php-cs-fixer check — zero fixable files
+
+**Merge (after Driver approval):** git checkout main && git merge --ff-only refactor/19-22-guardrails-tooling; set Status done on tickets 19–22 and note merge here.
+

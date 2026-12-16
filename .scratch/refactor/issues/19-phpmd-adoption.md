@@ -19,3 +19,20 @@ Batched with tickets 20, 21, 22 on branch `refactor/19-22-guardrails-tooling` (l
 - **Slices:** (1) dependency + `phpmd.xml.dist`.
 - **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpmd analyze src/Theater --format text --ruleset phpmd.xml.dist` exits 0; no `phpmd.baseline.xml`.
 - **Decisions:** default — analyze `src/Theater` only (tests would trip DepthOfInheritance via PHPUnit\Framework\TestCase); PHPMD 3.x newest major.
+
+### Branch `refactor/19-22-guardrails-tooling`
+
+Prepared for Driver review (local, unmerged; no forge). HEAD `715c02a307dff512d4fdf02cfba46879f49735a8`.
+
+Delivers tickets 19 (PHPMD), 20 (coverage floor), 21 (PHPStan deprecation rules), 22 (Rector PHPUnit set) as one Guardrails tooling merge unit.
+
+**Checks (Docker):**
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- phpstan analyse (with deprecation rules) — OK
+- phpunit — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
+- rector process --dry-run — OK
+- php-cs-fixer check — zero fixable files
+
+**Merge (after Driver approval):** git checkout main && git merge --ff-only refactor/19-22-guardrails-tooling; set Status done on tickets 19–22 and note merge here.
+
