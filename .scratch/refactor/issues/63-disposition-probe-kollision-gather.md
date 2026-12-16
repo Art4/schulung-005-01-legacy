@@ -37,8 +37,8 @@ Combined with tickets 64 and 65 in one merge unit (same leftover Disposition / C
 <!-- continuous-refactoring:comment -->
 Prepared branch for merge (no remote forge).
 
-Branch  delivers tickets 63, 64 and 65 together.
+Branch `refactor/63-65-disposition-cast-gather` delivers tickets 63, 64 and 65 together.
 
-Tip:  (branch tip; use git rev-parse)
+Tip: `3f621156755f1d9254699bad878b48a73c30563f` (structure tip; use git rev-parse)
 
 See ticket 63 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/63-65-disposition-cast-gather, then set tickets 63-65 Status: done.
