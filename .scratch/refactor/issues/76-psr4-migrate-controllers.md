@@ -15,3 +15,24 @@ Signal: Timing / missing locality relative to the PSR-4 goal — evidence: ticke
 Continues: ticket 75 (domain modules under Theater\).
 
 ## Comments
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+- **Deepened module:** Each listed controller/service becomes a PSR-4 class under `Theater\Http\` (same public methods and behaviour). The one job of this move is autoloading by convention; no domain or HTTP behaviour change.
+- **Seam:** Public constructors and methods of `DispositionController`, `BesetzungController`, `RaumplanService`, `RaumplanController`, `AenderungsService`, `AenderungsController`; browser URLs (`/disposition`, `/besetzung`, `/raumplan`, `/aenderungen`) and template paths (`src/dispo-view*.php`, `src/casting-view.php`, `src/brett.php`) stay as today.
+- **Interface:** Unchanged method signatures; FQCNs gain `Theater\Http\`. `AppFront` and Integration tests get `use` imports. Thin stubs remain at `src/mvc.php`, `src/casting.php`, `src/modern.php` so existing `require_once` entry surfaces keep working.
+- **Locality:** Controllers and their paired services move together under `Theater\Http\` (beside `AppFront`). Template `require` paths inside controllers are rewritten from `__DIR__` to `dirname(__DIR__, 2)` so they still load files under `src/`. Ticket 77 (templates move) stays unmerged and out of scope.
+- **Tests that survive:** Existing Integration characterization that reaches these types via `AppFront` or controller helpers (`AppFrontTest`, `Rehearsal*Test`, `DayBoardTest`, `CastChangeTest`); update `use` / drop obsolete `require_once` of the multi-class scripts. New `#[CoversClass]` Integration tests so each migrated type hits 100% line coverage under the Theater floor.
+- **Pin:** Existing Integration suite (especially `AppFrontTest` + Disposition/Casting tests that construct the controllers). Kind: characterization. Equivalence script not chosen: HTTP/HTML/SQL side effects already pinned by that suite.
+- **What changes and where:**
+  1. Characterization tests for all six types (pass against current global classes first, or land with the move).
+  2. Move into `src/Theater/Http/{DispositionController,BesetzungController,RaumplanService,RaumplanController,AenderungsService,AenderungsController}.php` with `namespace Theater\Http`.
+  3. Fix template requires to `dirname(__DIR__, 2) . '/dispo-view.php'` / `casting-view.php`.
+  4. Update `AppFront` and tests to the new FQCNs; replace `mvc.php` / `casting.php` / `modern.php` with thin stubs; drop them from `phpstan.neon` `scanFiles` (classes are under `paths`).
+  5. PHPStan level 10 / PHPMD: annotate only — no predicate/coercion/failure-mode drift; Theater coverage floor stays 100%.
+- **Slices:** (1) pin — existing suite green on main tip. (2) characterization tests for the six types. (3) migrate all six into `Theater\Http\`, thin stubs, update call sites, dump-autoload; checks green. One merge unit (call prefers larger units; six small classes, reviewable).
+- **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor 100%; `class_exists` for each migrated FQCN via Composer; `index.php` may still `require_once` the thin stubs; browser paths and HTTP behaviour unchanged; templates still under `src/`.
+- **Decisions:** Default — controllers/services under `Theater\Http\` (HTTP edge beside `AppFront`), not domain subnamespaces. Default — keep thin stub files at the old script paths (Strangler Fig / entry surface). Default — one merge unit for all six. BC promise none → public PHP names change; HTTP URLs and HTML/SQL outcomes stay identical. Principle weighed: Strangler Fig; technique: move + update imports.
+- **This merge request:** delivers the **whole** ticket.
+
