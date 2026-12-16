@@ -19,3 +19,14 @@ Observable behaviour of the application stays the same; this is structure only.
 Plan
 
 Combined with tickets 63 and 64 in one merge unit (same leftover Disposition / Casting surface; larger merge unit). See ticket 63 for the full plan text. This merge request delivers the whole of tickets 63, 64 and 65.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch  delivers tickets 63, 64 and 65 together.
+
+Tip:  (branch tip; use git rev-parse)
+
+See ticket 63 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/63-65-disposition-cast-gather, then set tickets 63-65 Status: done.

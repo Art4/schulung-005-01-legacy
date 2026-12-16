@@ -31,3 +31,14 @@ Combined with tickets 64 and 65 in one merge unit (same leftover Disposition / C
 - **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor holds; DayBoard no longer holds Probe–nummern scan body; Helpers no longer carries band/schnitt; casting.php no longer defines Rolle/MiniOrm.
 - **Decisions:** Default — `CastRoleOrm.php` transitional beside CastChange (same pattern as tickets 42–62), not a full Theater\ move yet. Default — `overlappingProbe` (or similarly named) on Constraints returning bool or colliding title, DayBoard throws DispoFehler. Same merge unit for 63–65. BC promise none → Zusatz / Kalender / Besetzung behaviour stay identical. Principle weighed: locality — what changes together lives together; technique: gather behind existing / sibling modules.
 - **This merge request:** delivers the whole of tickets 63, 64 and 65.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch  delivers tickets 63, 64 and 65 together.
+
+Tip:  (branch tip; use git rev-parse)
+
+See ticket 63 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/63-65-disposition-cast-gather, then set tickets 63-65 Status: done.
