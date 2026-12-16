@@ -1,0 +1,47 @@
+# Switch Rector type coverage to the prepared typeDeclarations set
+
+Status: ready-for-agent
+Blocked by:
+
+Search words: Rector typeDeclarations, withPreparedSets typeDeclarations, withTypeCoverageLevel, type coverage
+
+Finish Rector type coverage by dropping the level API and enabling Rector’s prepared type-declarations set instead. Tickets 16 and 86 raised `withTypeCoverageLevel` to 64; that path stays in conflict with the prepared set and is not the intended end state.
+
+**Where:** `rector.php`; PHP under `src/Theater`, `tests/Unit`, and `tests/Integration`.
+
+**Problem:** `rector.php` still ends with `->withTypeCoverageLevel(64)`. That call conflicts with `withPreparedSets(typeDeclarations: true)`. The project has no external BC promise, so Rector’s native prepared set is the path (not `art4/rector-bc-library`).
+
+**Signal:** `rector.php` has `withTypeCoverageLevel(64)` and `withPreparedSets(deadCode: true, codeQuality: true, phpunitCodeQuality: true)` without `typeDeclarations: true`.
+
+**Merge request will contain:** remove `withTypeCoverageLevel`; add `typeDeclarations: true` on the existing `withPreparedSets(...)` call; Rector `process` until dry-run is clean if the prepared set still finds changes; php-cs-fixer follow-up only if Rector leaves style drift; no HTML-template rewrites; browser URLs and observable behaviour unchanged.
+
+## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+
+Plan
+
+What changes and where
+- `rector.php`: remove `->withTypeCoverageLevel(64)`; add `typeDeclarations: true` to the existing `withPreparedSets(...)` call so it reads `withPreparedSets(deadCode: true, codeQuality: true, phpunitCodeQuality: true, typeDeclarations: true)`. Do not keep both APIs (they conflict). Do not add `art4/rector-bc-library`.
+- Run Rector’s own `process` on the existing paths (`src/Theater`, `tests/Unit`, `tests/Integration`) until dry-run is clean, if the prepared set still reports changes beyond what level 64 already applied.
+- Apply php-cs-fixer only where Rector left style drift; no hand-typed type annotations beyond what Rector emits.
+
+Slices
+1. Config: switch to prepared `typeDeclarations` and remove the level call; one commit with any Rector process output needed for a clean dry-run.
+2. php-cs-fixer follow-up on files Rector left off style, if any (one commit).
+
+Done when
+- `rector.php` has no `withTypeCoverageLevel` and has `typeDeclarations: true` on `withPreparedSets`.
+- `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/rector process --dry-run` reports no remaining changes.
+- Same Docker wrapper: `phpunit`, `phpstan analyse`, `php-cs-fixer check --config=.php-cs-fixer.dist.php --using-cache=no`, `phpmd analyze src/Theater --ruleset phpmd.xml.dist`, and Theater coverage floor (`XDEBUG_MODE=coverage`) all green.
+- Browser URLs and observable behaviour unchanged.
+
+Decisions
+- Native Rector prepared-set path (BC promise none); no BC library.
+- Level API removed entirely; prepared set alone — they conflict if combined.
+- Larger merge unit: config switch plus any remaining Rector output in one branch.
+
+Branch
+`refactor/87-rector-type-declarations-prepared-set`
