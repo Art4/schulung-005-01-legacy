@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Casting;
 
 use BesetzungController;
+use CastChange;
 use DispoFehler;
 use PDO;
-use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 
 #[Medium]
-#[CoversNothing]
+#[CoversClass(CastChange::class)]
 final class CastChangeTest extends TestCase
 {
     private string $dbPath;
@@ -27,6 +28,7 @@ final class CastChangeTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
+        require_once dirname(__DIR__, 3) . '/src/CastChange.php';
         require_once dirname(__DIR__, 3) . '/src/casting.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');
@@ -70,7 +72,7 @@ final class CastChangeTest extends TestCase
 
     public function testAbdeckungWithLanguageQualSetsCover(): void
     {
-        $id = $this->controller->wechselAction([
+        $id = (new CastChange())->apply($this->db, $this->controller->orm, [
             'op' => 'abdeckung',
             'role' => '1',
             'id' => '1',
@@ -90,11 +92,25 @@ final class CastChangeTest extends TestCase
         $this->expectExceptionMessage('James Bond und der Vampir dürfen in dieser Produktion nicht gleichzeitig aktiv besetzt sein.');
 
         // Bond already active; promoting Vampir's alternate makes both active → conflict.
-        $this->controller->wechselAction([
+        (new CastChange())->apply($this->db, $this->controller->orm, [
             'op' => 'uebernehmen',
             'role' => '2',
             'day' => '2026-11-20',
             'person' => '',
         ]);
+    }
+
+    public function testControllerDelegateMatchesCastChange(): void
+    {
+        $id = $this->controller->wechselAction([
+            'op' => 'abdeckung',
+            'role' => '1',
+            'id' => '1',
+            'person' => '4',
+            'day' => '2026-11-16',
+        ]);
+        self::assertSame(1, $id);
+        $cover = one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
+        self::assertSame(4, (int) $cover['person']);
     }
 }

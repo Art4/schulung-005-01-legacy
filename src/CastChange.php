@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Besetzung changes formerly inline in {@see BesetzungController::wechselAction()}.
+ * Transitional module beside {@see RehearsalGuard} until casting sits under Theater\.
+ */
+final class CastChange
+{
+    /**
+     * @param array<string, mixed> $form
+     */
+    public function apply(PDO $db, MiniOrm $orm, array $form): int
+    {
+        $r = $orm->rolle((int) val($form, 'role'));
+        $op = val($form, 'op');
+        $from = kalender(val($form, 'day'));
+        if ($op == 'abdeckung') {
+            $p = termin($db, (int) val($form, 'id'));
+            if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
+                throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
+            }
+            if (!val($form, 'person')) {
+                q($db, 'DELETE FROM cover WHERE rehearsal=? AND role=?', [$p['id'], $r->id]);
+            } else {
+                $person = (int) val($form, 'person');
+                if (!one($db, 'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?', [$r->id, $person, sprache($db, $p)])) {
+                    throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
+                }
+                q(
+                    $db,
+                    'INSERT INTO cover VALUES (?,?,?) ON CONFLICT(rehearsal,role) DO UPDATE SET person=excluded.person',
+                    [$p['id'], $r->id, $person],
+                );
+            }
+            if ($p['status'] != 'X') {
+                pruef($db, $p);
+            }
+            freigabe($db, $p, 'Einzelabdeckung geändert');
+            return $p['id'];
+        }
+
+        $bisher = $r->active;
+        if ($op == 'uebernehmen') {
+            if (!$r->alternate) {
+                throw new DispoFehler('Für diese Rolle gibt es keine Zweitbesetzung.');
+            }
+            $r->active = $r->alternate;
+            $r->alternate = $bisher;
+        } else {
+            if ($r->active && !$r->alternate) {
+                $r->alternate = $r->active;
+            }
+            $r->active = null;
+        }
+        $orm->save($r);
+
+        if (one(
+            $db,
+            "SELECT 1 FROM role a JOIN role b ON a.production=b.production
+            WHERE a.production=? AND a.tag='B' AND b.tag='V' AND a.active IS NOT NULL AND b.active IS NOT NULL",
+            [$r->production],
+        )) {
+            throw new DispoFehler('James Bond und der Vampir dürfen in dieser Produktion nicht gleichzeitig aktiv besetzt sein.');
+        }
+
+        $probe = q(
+            $db,
+            "SELECT DISTINCT t.* FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
+            LEFT JOIN cover c ON c.rehearsal=t.id AND c.role=s.role
+            WHERE s.role=? AND t.day>=? AND t.status<>'X' AND c.person IS NULL AND NOT EXISTS (SELECT 1 FROM frozen_role f WHERE f.rehearsal=t.id AND f.role=s.role)",
+            [$r->id, $from],
+        )->fetchAll();
+        // Keep the cast of the already elapsed performances.
+        if ($bisher) {
+            q($db, 'INSERT OR IGNORE INTO cover SELECT DISTINCT t.id,s.role,? FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
+                WHERE s.role=? AND t.day<? AND NOT EXISTS
+                (SELECT 1 FROM frozen_role f WHERE f.rehearsal=t.id AND f.role=s.role)', [$bisher, $r->id, $from]);
+        } else {
+            q($db, 'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT t.id,s.role FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
+                WHERE s.role=? AND t.day<?', [$r->id, $from]);
+        }
+        foreach ($probe as $p) {
+            if ($r->active && !one(
+                $db,
+                'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?',
+                [$r->id, $r->active, sprache($db, $p)],
+            )) {
+                throw new DispoFehler('Sprachfreigabe fehlt für „' . $p['title'] . '“.');
+            }
+            pruef($db, $p);
+            freigabe($db, $p, 'Stammbesetzung geändert');
+        }
+        return 0;
+    }
+}

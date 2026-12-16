@@ -7,12 +7,13 @@ namespace Theater\Tests\Integration\Disposition;
 use DispoFehler;
 use DispositionController;
 use PDO;
-use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use RehearsalScheduler;
 
 #[Medium]
-#[CoversNothing]
+#[CoversClass(RehearsalScheduler::class)]
 final class RehearsalSchedulerTest extends TestCase
 {
     private string $dbPath;
@@ -27,6 +28,7 @@ final class RehearsalSchedulerTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
+        require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
         require_once dirname(__DIR__, 3) . '/src/mvc.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-termin-');
@@ -58,7 +60,7 @@ final class RehearsalSchedulerTest extends TestCase
 
     public function testBuchenCreatesConfirmedRehearsal(): void
     {
-        $id = $this->controller->terminAction([
+        $form = [
             'op' => 'buchen',
             'title' => 'Leseprobe',
             'day' => '2026-11-16',
@@ -72,7 +74,8 @@ final class RehearsalSchedulerTest extends TestCase
             'insp' => '',
             'stunt_coord' => '',
             'photo_original' => '',
-        ]);
+        ];
+        $id = (new RehearsalScheduler())->apply($this->db, $form);
 
         self::assertSame(1, $id);
         $row = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [$id]);
@@ -86,7 +89,7 @@ final class RehearsalSchedulerTest extends TestCase
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Bitte Titel, Produktion, Raum und Probenart prüfen.');
 
-        $this->controller->terminAction([
+        (new RehearsalScheduler())->apply($this->db, [
             'op' => 'speichern',
             'title' => '',
             'day' => '2026-11-16',
@@ -101,6 +104,29 @@ final class RehearsalSchedulerTest extends TestCase
             'stunt_coord' => '',
             'photo_original' => '',
         ]);
+    }
+
+    public function testControllerDelegateMatchesScheduler(): void
+    {
+        $form = [
+            'op' => 'buchen',
+            'title' => 'Via Controller',
+            'day' => '2026-11-16',
+            'start' => '12:00',
+            'end' => '13:00',
+            'room' => '1',
+            'production' => '1',
+            'kind' => 'L',
+            'language' => '',
+            'setup' => '',
+            'insp' => '',
+            'stunt_coord' => '',
+            'photo_original' => '',
+        ];
+        $id = $this->controller->terminAction($form);
+        $row = one($this->db, 'SELECT title,status FROM rehearsal WHERE id=?', [$id]);
+        self::assertSame('Via Controller', $row['title']);
+        self::assertSame('B', $row['status']);
     }
 }
 

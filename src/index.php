@@ -9,6 +9,8 @@ require __DIR__ . '/db.php';
 require __DIR__ . '/view.php';
 require __DIR__ . '/dispo.php';
 require __DIR__ . '/RehearsalGuard.php';
+require __DIR__ . '/RehearsalScheduler.php';
+require __DIR__ . '/CastChange.php';
 require __DIR__ . '/mvc.php';
 require __DIR__ . '/casting.php';
 require __DIR__ . '/modern.php';
