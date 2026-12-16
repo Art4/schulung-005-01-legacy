@@ -92,14 +92,16 @@ function dispatch(Request $request)
     return Response::redirect(linkTo($path, $returnDay, $id));
 }
 
-$request = new Request($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET, $_POST);
-$buffer = ob_get_level();
-try {
-    dispatch($request)->send();
-} catch (Throwable $e) {
-    while (ob_get_level() > $buffer) {
-        ob_end_clean();
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
+    $request = new Request($_SERVER['REQUEST_URI'] ?? '/', $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET, $_POST);
+    $buffer = ob_get_level();
+    try {
+        dispatch($request)->send();
+    } catch (Throwable $e) {
+        while (ob_get_level() > $buffer) {
+            ob_end_clean();
+        }
+        error_log((string) $e);
+        (new Response('Die Anwendung konnte diese Anfrage nicht verarbeiten.', 500))->send();
     }
-    error_log((string) $e);
-    (new Response('Die Anwendung konnte diese Anfrage nicht verarbeiten.', 500))->send();
 }
