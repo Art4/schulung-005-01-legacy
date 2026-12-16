@@ -31,3 +31,21 @@ Combined with tickets 40 and 41 in one merge unit (same Disposition / Besetzung 
 - **Done when:** `docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; pinned Prüflogik / Besetzung / Tagesplan cases unchanged; dense check bodies are orchestrators rather than one opaque block each.
 - **Decisions:** Default — private methods named after Geschäftsregeln steps, not one extract-per-branch for length alone. Same merge unit as tickets 40 and 41. BC promise none → public seam unchanged.
 - **This merge request:** delivers the whole of tickets 39, 40 and 41.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/39-41-guard-cast-dayboard-deepen` delivers tickets 39, 40 and 41 together.
+
+Tip: `875bb487453df5fd6a826da89dc9c0edcd2f8455`
+
+Pin: existing characterization tests in `RehearsalGuardTest`, `CastChangeTest`, `DayBoardTest` — confirmed green before structure moved.
+
+Change: `RehearsalGuard` splits person and Raum/Übergänge checks into named private methods; `CastChange::apply` routes to `einzelabdeckung` / `stammbesetzung`; `DayBoard::apply` routes to `gast` / `zusatz` / `mitglied` / `aushang`. Public seams unchanged.
+
+Checks (Docker): phpunit OK (19 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK. CastChange / DayBoard method complexity under codesize thresholds at default limits; Guard `assertPersonen` and `collectRaumUndUebergaenge` are orchestrators (leaf Raum/Übergang helpers still dense by domain rules). ExcessiveClassComplexity on Guard rose slightly (method-count effect of the split).
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/39-41-guard-cast-dayboard-deepen`, then set tickets 39–41 `Status: done` and note the merge on each.
+
