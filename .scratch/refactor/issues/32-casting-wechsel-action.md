@@ -29,3 +29,16 @@ Plan
 - **Done when:** `docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; pinned Besetzung cases unchanged.
 - **Decisions:** Default — transitional class beside `RehearsalGuard` (non-`Theater\`) for the same PHPStan/PHPMD reasons as ticket 30/31.
 - **This merge request:** delivers the whole ticket together with ticket 31 on one branch (larger merge unit).
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Branch `refactor/31-32-disposition-cast-deepen` delivers the whole ticket (together with ticket 31).
+
+Pin: characterization tests in `tests/Integration/Casting/CastChangeTest.php` (abdeckung with Sprachfreigabe; Bond/Vampir conflict; controller delegate). Committed before the extract.
+
+Change: `src/CastChange.php` holds the former `wechselAction` body; `BesetzungController::wechselAction` is a one-line delegate; `src/index.php` requires the new class.
+
+Checks (Docker): phpunit OK (10 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/31-32-disposition-cast-deepen`, then set tickets 31 and 32 `Status: done` and note the merge on both.

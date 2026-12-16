@@ -30,3 +30,18 @@ Plan
 - **Decisions:** Default — place the module beside `RehearsalGuard` / `RaumplanService` (non-`Theater\` transitional class) so PHPStan level 10 and PHPMD on `src/Theater` stay green without typing the whole procedural helper graph in this merge request. Only `terminAction` moves now; further thinning of `aufrufAction` / `tagAction` is a later ticket if still needed.
 - **This merge request:** delivers the whole ticket, and ticket 32 in the same branch (larger merge unit: two independent extracts, same pattern).
 
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Branch `refactor/31-32-disposition-cast-deepen` delivers the whole ticket (and ticket 32).
+
+Pin: characterization tests in `tests/Integration/Disposition/RehearsalSchedulerTest.php` (buchen → confirmed; empty title rejected; controller delegate). Committed before the extract.
+
+Change: `src/RehearsalScheduler.php` holds the former `terminAction` body; `DispositionController::terminAction` is a one-line delegate; `src/index.php` requires the new class. `aufrufAction` / `tagAction` / `listeAction` stay on the controller.
+
+Checks (Docker): phpunit OK (10 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Review notes: duplicated `festschreiben` / `gefroren` remain on the controller for `aufrufAction` / `tagAction` (left for a later thin); one-line controller delegates are intentional.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/31-32-disposition-cast-deepen`, then set tickets 31 and 32 `Status: done` and note the merge on both.
+
