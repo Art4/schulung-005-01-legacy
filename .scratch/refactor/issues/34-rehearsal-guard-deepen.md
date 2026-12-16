@@ -49,5 +49,3 @@ Review notes: Raumbelegung and Übergangszeiten stay in one private method becau
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/34-35-disposition-helpers-guard`, then set tickets 34 and 35 `Status: done` and note the merge.
 
-Tip: `2bccff6`
-

@@ -49,6 +49,4 @@ Review notes: thin wrappers are intentional (same pattern as tickets 30–33); s
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/34-35-disposition-helpers-guard`, then set tickets 34 and 35 `Status: done` and note the merge. Housekeeping 29 stays open (due 2026-12-23).
 
-Tip: `2bccff6`
-
 
