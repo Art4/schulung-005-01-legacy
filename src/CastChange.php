@@ -15,32 +15,49 @@ final class CastChange
     {
         $r = $orm->rolle((int) val($form, 'role'));
         $op = val($form, 'op');
-        $from = kalender(val($form, 'day'));
         if ($op == 'abdeckung') {
-            $p = termin($db, (int) val($form, 'id'));
-            if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
-                throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
-            }
-            if (!val($form, 'person')) {
-                q($db, 'DELETE FROM cover WHERE rehearsal=? AND role=?', [$p['id'], $r->id]);
-            } else {
-                $person = (int) val($form, 'person');
-                if (!one($db, 'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?', [$r->id, $person, sprache($db, $p)])) {
-                    throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
-                }
-                q(
-                    $db,
-                    'INSERT INTO cover VALUES (?,?,?) ON CONFLICT(rehearsal,role) DO UPDATE SET person=excluded.person',
-                    [$p['id'], $r->id, $person],
-                );
-            }
-            if ($p['status'] != 'X') {
-                pruef($db, $p);
-            }
-            freigabe($db, $p, 'Einzelabdeckung geändert');
-            return $p['id'];
+            return $this->einzelabdeckung($db, $r, $form);
         }
 
+        return $this->stammbesetzung($db, $orm, $r, $form, $op);
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     */
+    private function einzelabdeckung(PDO $db, Rolle $r, array $form): int
+    {
+        $p = termin($db, (int) val($form, 'id'));
+        if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
+            throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
+        }
+        if (!val($form, 'person')) {
+            q($db, 'DELETE FROM cover WHERE rehearsal=? AND role=?', [$p['id'], $r->id]);
+        } else {
+            $person = (int) val($form, 'person');
+            if (!one($db, 'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?', [$r->id, $person, sprache($db, $p)])) {
+                throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
+            }
+            q(
+                $db,
+                'INSERT INTO cover VALUES (?,?,?) ON CONFLICT(rehearsal,role) DO UPDATE SET person=excluded.person',
+                [$p['id'], $r->id, $person],
+            );
+        }
+        if ($p['status'] != 'X') {
+            pruef($db, $p);
+        }
+        freigabe($db, $p, 'Einzelabdeckung geändert');
+
+        return $p['id'];
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     */
+    private function stammbesetzung(PDO $db, MiniOrm $orm, Rolle $r, array $form, string $op): int
+    {
+        $from = kalender(val($form, 'day'));
         $bisher = $r->active;
         if ($op == 'uebernehmen') {
             if (!$r->alternate) {
@@ -92,6 +109,7 @@ final class CastChange
             pruef($db, $p);
             freigabe($db, $p, 'Stammbesetzung geändert');
         }
+
         return 0;
     }
 }
