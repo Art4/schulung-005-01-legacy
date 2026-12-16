@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Theater\Tests\Integration\Disposition;
+
+use DispoFehler;
+use PDO;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Medium;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Pin for Absage / Freigabe and Kalender / Lookup helpers before gather (tickets 42–43).
+ * CoversNothing: pins procedural wrappers in dispo.php until DispositionLifecycle / DispositionSupport exist.
+ */
+#[Medium]
+#[CoversNothing]
+final class DispositionLifecyclePinTest extends TestCase
+{
+    private string $dbPath;
+
+    private PDO $db;
+
+    protected function setUp(): void
+    {
+        require_once dirname(__DIR__, 3) . '/src/db.php';
+        require_once dirname(__DIR__, 3) . '/src/dispo.php';
+
+        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-');
+        self::assertNotFalse($this->dbPath);
+        $schema = file_get_contents(dirname(__DIR__, 3) . '/src/schema.sql');
+        self::assertNotFalse($schema);
+
+        $this->db = new PDO('sqlite:' . $this->dbPath);
+        $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        $this->db->exec('PRAGMA foreign_keys=ON');
+        $this->db->exec($schema);
+
+        q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (1,?,?,?,?,?)', [
+            'Probe 1', 1, 0, 0, 0,
+        ]);
+        q($this->db, 'INSERT INTO production(id,name,language) VALUES (1,?,?)', ['Hamlet', 'de']);
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,language) VALUES (1,?,?,?,?,?,?,'B','L','')",
+            ['Pin-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+    }
+
+    protected function tearDown(): void
+    {
+        $this->db = new PDO('sqlite::memory:');
+        if (is_file($this->dbPath)) {
+            unlink($this->dbPath);
+        }
+    }
+
+    public function testFreigabeWritesJournalNote(): void
+    {
+        $r = termin($this->db, 1);
+        freigabe($this->db, $r, 'Pin-Notiz');
+
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
+        self::assertNotNull($note);
+        self::assertSame('Pin-Notiz', $note['note']);
+    }
+
+    public function testRausSetsStatusXAndJournalsGrund(): void
+    {
+        $r = termin($this->db, 1);
+        raus($this->db, $r, 'Probe abgesagt');
+
+        $row = termin($this->db, 1);
+        self::assertSame('X', $row['status']);
+        self::assertSame('B', $row['previous_status']);
+        $note = one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        self::assertSame('Probe abgesagt', $note['note']);
+    }
+
+    public function testKalenderKeepsValidDayAndFallsBack(): void
+    {
+        self::assertSame('2026-11-16', kalender('2026-11-16'));
+        self::assertSame('2026-11-16', kalender('nonsense'));
+    }
+
+    public function testZeitraumRejectsEqualStartAndEnd(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Datum und Uhrzeiten prüfen. Beginn und Ende müssen verschieden sein.');
+        zeitraum('2026-11-16', '10:00', '10:00');
+    }
+
+    public function testTerminLoadsAndMissingThrows(): void
+    {
+        $row = termin($this->db, 1);
+        self::assertSame('Pin-Probe', $row['title']);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Probe nicht gefunden.');
+        termin($this->db, 999);
+    }
+
+    public function testSpracheAndPersonNameLookups(): void
+    {
+        $r = termin($this->db, 1);
+        self::assertSame('de', sprache($this->db, $r));
+        self::assertSame('Akteur', personName($this->db, 2));
+        $room = raum($this->db, 1);
+        self::assertSame('Probe 1', $room['name']);
+    }
+}
