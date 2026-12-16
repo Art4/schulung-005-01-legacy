@@ -84,4 +84,16 @@ final class DispositionSupport
     {
         return one($d, 'SELECT name FROM person WHERE id=?', [$i])['name'];
     }
+
+    /**
+     * Whether person+role has Sprachfreigabe for the given Probensprache.
+     */
+    public function hatSprachfreigabe(PDO $d, int|string $person, int|string $role, mixed $lang): bool
+    {
+        return (bool) one(
+            $d,
+            'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
+            [$person, $role, $lang],
+        );
+    }
 }

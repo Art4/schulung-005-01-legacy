@@ -89,4 +89,15 @@ final class DispositionSupportTest extends TestCase
         self::assertSame(schnitt(10, 20, 15, 25), $support->schnitt(10, 20, 15, 25));
         self::assertFalse($support->schnitt(10, 15, 15, 20));
     }
+
+    public function testHatSprachfreigabeReadsQual(): void
+    {
+        q($this->db, "INSERT INTO role(id,production,name,tag) VALUES (1,1,'Hamlet','')");
+        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+
+        $support = new DispositionSupport();
+        self::assertTrue($support->hatSprachfreigabe($this->db, 2, 1, 'de'));
+        self::assertFalse($support->hatSprachfreigabe($this->db, 2, 1, 'en'));
+        self::assertFalse($support->hatSprachfreigabe($this->db, 2, 99, 'de'));
+    }
 }

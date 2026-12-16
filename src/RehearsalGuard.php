@@ -91,10 +91,11 @@ final class RehearsalGuard
      */
     private function assertRollenSprachfreigabe(PDO $db, array $rehearsal, array $aa, bool $confirmed): void
     {
-        if ($confirmed && $aa[4] && !one(
+        if ($confirmed && $aa[4] && !(new DispositionSupport())->hatSprachfreigabe(
             $db,
-            'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
-            [$aa[0], $aa[4], sprache($db, $rehearsal)],
+            $aa[0],
+            $aa[4],
+            sprache($db, $rehearsal),
         )) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }

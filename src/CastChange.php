@@ -63,7 +63,7 @@ final class CastChange
             return;
         }
         $person = (int) val($form, 'person');
-        if (!one($db, 'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?', [$r->id, $person, sprache($db, $p)])) {
+        if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $r->id, sprache($db, $p))) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
         q(
@@ -165,10 +165,11 @@ final class CastChange
     private function kuenftigeProbenNachStammbesetzung(PDO $db, Rolle $r, array $probe): void
     {
         foreach ($probe as $p) {
-            if ($r->active && !one(
+            if ($r->active && !(new DispositionSupport())->hatSprachfreigabe(
                 $db,
-                'SELECT 1 FROM qual WHERE role=? AND person=? AND lang=?',
-                [$r->id, $r->active, sprache($db, $p)],
+                $r->active,
+                $r->id,
+                sprache($db, $p),
             )) {
                 throw new DispoFehler('Sprachfreigabe fehlt für „' . $p['title'] . '“.');
             }
