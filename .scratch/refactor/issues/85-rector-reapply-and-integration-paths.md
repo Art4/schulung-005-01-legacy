@@ -51,7 +51,7 @@ Branch
 
 Prepared for Driver review (local, unmerged; no forge).
 
-Branch `refactor/85-rector-reapply-integration` at `cb0116d6aec722727122a3dec21401f6058da51f` (docs tip; refactor tip `fd44531b692660a5bf6cc8a8b139125755bc9dfc`).
+Branch `refactor/85-rector-reapply-integration` at `2f5d50d5892a4ccfbabfcbcd49680a78646bf76d` (docs tip; refactor tip `fd44531b692660a5bf6cc8a8b139125755bc9dfc`).
 
 Holds:
 - `rector.php` paths: `src/Theater`, `tests/Unit`, `tests/Integration`
