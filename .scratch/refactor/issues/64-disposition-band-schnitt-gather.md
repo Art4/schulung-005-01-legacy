@@ -1,6 +1,6 @@
 # Gather band and schnitt behind DispositionSupport
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/DispositionHelpers.php` — public `band` and `schnitt` (from line 16); procedural wrappers in `src/dispo.php`. Ticket 43 gathered Kalender / Zeit (`z`, `zeitraum`) and entity lookups into `DispositionSupport`; ticket 44 deepened Helpers’ `slotFenster` / `nummern` path. Minute-window math (`band` / `schnitt`) still sits on the person-slot expansion module.
@@ -30,3 +30,7 @@ Branch `refactor/63-65-disposition-cast-gather` delivers tickets 63, 64 and 65 t
 Tip: `3f621156755f1d9254699bad878b48a73c30563f` (structure tip; use git rev-parse)
 
 See ticket 63 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/63-65-disposition-cast-gather, then set tickets 63-65 Status: done.
+
+### Merged
+
+Branch `refactor/63-65-disposition-cast-gather` merged into `main` (local ff-only).

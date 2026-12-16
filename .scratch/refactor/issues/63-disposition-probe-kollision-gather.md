@@ -1,6 +1,6 @@
 # Gather Zusatz Probe-Kollision behind DispositionPersonConstraints
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/DayBoard.php` — private `assertKeineProbeKollision` (from line 93). Ticket 61 gathered Gast-Absage and Auxiliary overlap into `DispositionPersonConstraints`; DayBoard still scans `nummern` for person–Probe overlap when booking a Zusatzbestellung.
@@ -42,3 +42,7 @@ Branch `refactor/63-65-disposition-cast-gather` delivers tickets 63, 64 and 65 t
 Tip: `3f621156755f1d9254699bad878b48a73c30563f` (structure tip; use git rev-parse)
 
 See ticket 63 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/63-65-disposition-cast-gather, then set tickets 63-65 Status: done.
+
+### Merged
+
+Branch `refactor/63-65-disposition-cast-gather` merged into `main` (local ff-only).
