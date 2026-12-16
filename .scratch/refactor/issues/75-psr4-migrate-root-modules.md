@@ -98,3 +98,7 @@ Branch `refactor/75-psr4-disposition-cluster` (HEAD `0a4bd7f`) addresses Driver 
 **Checks re-run (Docker):** phpunit OK (92 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (280/280 lines).
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-disposition-cluster`. Ticket stays open for remaining modules.
+
+### Merged part 2
+
+Branch `refactor/75-psr4-disposition-cluster` merged into `main` (local ff-only). Disposition* under Theater\\Disposition\\; remainder still open.
