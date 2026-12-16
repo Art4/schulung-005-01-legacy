@@ -32,3 +32,22 @@ Combined with ticket 35 in one merge unit (helpers gathered first, then this dee
 - **Decisions:** Default — private methods named after Geschäftsregeln groups (Bestätigung / Personen / RaumUndUebergaenge), not one extract-per-block for length alone. Same merge unit as ticket 35.
 - **This merge request:** delivers the whole of tickets 34 and 35.
 
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/34-35-disposition-helpers-guard` delivers tickets 34 and 35 together.
+
+Pin: existing `RehearsalGuardTest` plus new helper pins on the same branch (helper pin committed before structure moved).
+
+Change: `assertAllowed` orchestrates `assertBestaetigung`, `assertPersonen`, and `collectRaumUndUebergaenge`; helpers live in `DispositionHelpers` behind wrappers (ticket 35).
+
+Checks (Docker): phpunit OK (19 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Review notes: Raumbelegung and Übergangszeiten stay in one private method because the original loop interleaves them; splitting further would raise reader load without a clearer seam.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/34-35-disposition-helpers-guard`, then set tickets 34 and 35 `Status: done` and note the merge.
+
+Tip: `2bccff6`
+

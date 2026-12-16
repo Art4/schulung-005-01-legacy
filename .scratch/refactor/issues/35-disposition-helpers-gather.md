@@ -32,3 +32,23 @@ Combined with ticket 34 in one merge unit (same Disposition / Prüflogik area; h
 - **Decisions:** Default — transitional class beside `RehearsalGuard` (non-`Theater\`) for the same PHPStan/PHPMD reasons as tickets 30–33. Deliver tickets 35 and 34 in one merge unit. BC promise none → wrappers stay for the procedural edge; no shim beyond that.
 - **This merge request:** delivers the whole of tickets 35 and 34.
 
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/34-35-disposition-helpers-guard` delivers tickets 35 and 34 together.
+
+Pin: characterization tests in `tests/Integration/Disposition/DispositionHelpersTest.php` (nummern expands person slot; pausen quiet day; wrappers match helpers). Committed before the extract. Existing `RehearsalGuardTest` stayed green.
+
+Change: `src/DispositionHelpers.php` holds former `band` / `schnitt` / `aufruf` / `nummern` / `np` / `pausen` bodies; those functions in `src/dispo.php` are one-line wrappers; `src/RehearsalGuard.php` splits `assertAllowed` into Bestätigung / Personen / RaumUndUebergaenge private methods.
+
+Checks (Docker): phpunit OK (19 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Review notes: thin wrappers are intentional (same pattern as tickets 30–33); short helper method names keep the procedural seam; one `DispositionHelpers` instance per wrapper call left as-is.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/34-35-disposition-helpers-guard`, then set tickets 34 and 35 `Status: done` and note the merge. Housekeeping 29 stays open (due 2026-12-23).
+
+Tip: `2bccff6`
+
+
