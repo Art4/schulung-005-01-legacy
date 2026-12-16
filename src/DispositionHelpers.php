@@ -4,25 +4,11 @@ declare(strict_types=1);
 
 /**
  * Person-slot expansion helpers formerly procedural in dispo.php.
+ * Time-window primitives live in {@see DispositionSupport}.
  * Pause warnings live in {@see DispositionPausen}. Transitional beside {@see RehearsalGuard}.
  */
 final class DispositionHelpers
 {
-    /**
-     * @param array<string, mixed> $x
-     *
-     * @return array{0: int, 1: int}
-     */
-    public function band(array $x): array
-    {
-        return [z($x['day'], $x['start']), z($x['day'], $x['end']) + ($x['end'] < $x['start'] ? 1440 : 0)];
-    }
-
-    public function schnitt(int|float $a, int|float $b, int|float $c, int|float $d): bool
-    {
-        return $a < $d && $c < $b;
-    }
-
     /**
      * @param array<string, mixed> $s
      *
@@ -48,7 +34,7 @@ final class DispositionHelpers
      */
     public function nummern(PDO $d, array $r): array
     {
-        $p = $this->band($r);
+        $p = (new DispositionSupport())->band($r);
         [$l, $m] = $this->slotFenster($d, $r, $p);
         $l = $this->maskenAnhaengen($l, $m);
         $l = $this->technikAnhaengen($r, $p, $l);

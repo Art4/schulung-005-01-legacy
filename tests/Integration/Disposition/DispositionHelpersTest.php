@@ -68,8 +68,8 @@ final class DispositionHelpersTest extends TestCase
 
         self::assertCount(1, $slots);
         self::assertSame(2, $slots[0][0]);
-        self::assertSame((new DispositionHelpers())->band($rehearsal)[0], $slots[0][1]);
-        self::assertSame((new DispositionHelpers())->band($rehearsal)[1], $slots[0][2]);
+        self::assertSame(band($rehearsal)[0], $slots[0][1]);
+        self::assertSame(band($rehearsal)[1], $slots[0][2]);
         self::assertSame('R', $slots[0][6]);
     }
 
@@ -85,7 +85,6 @@ final class DispositionHelpersTest extends TestCase
         $helpers = new DispositionHelpers();
 
         self::assertSame($helpers->nummern($this->db, $rehearsal), nummern($this->db, $rehearsal));
-        self::assertSame($helpers->band($rehearsal), band($rehearsal));
         self::assertSame($helpers->np($rehearsal, ['studio' => 0]), np($rehearsal, ['studio' => 0]));
     }
 }

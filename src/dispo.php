@@ -17,12 +17,12 @@ function kalender($t)
 
 function band($x)
 {
-    return (new DispositionHelpers())->band($x);
+    return (new DispositionSupport())->band($x);
 }
 
 function schnitt($a, $b, $c, $d)
 {
-    return (new DispositionHelpers())->schnitt($a, $b, $c, $d);
+    return (new DispositionSupport())->schnitt($a, $b, $c, $d);
 }
 
 function zeitraum($t, $s, $e)

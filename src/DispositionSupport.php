@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Kalender / Zeit and Probe/Raum/Person/Sprache lookups formerly procedural in dispo.php.
+ * Kalender / Zeit (incl. band/schnitt) and Probe/Raum/Person/Sprache lookups formerly procedural in dispo.php.
  * Transitional module beside {@see DispositionHelpers} until the disposition edge is fully under Theater\.
  */
 final class DispositionSupport
@@ -30,6 +30,21 @@ final class DispositionSupport
             || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $e) || $s == $e) {
             throw new DispoFehler('Datum und Uhrzeiten prüfen. Beginn und Ende müssen verschieden sein.');
         }
+    }
+
+    /**
+     * @param array<string, mixed> $x
+     *
+     * @return array{0: int, 1: int}
+     */
+    public function band(array $x): array
+    {
+        return [$this->z($x['day'], $x['start']), $this->z($x['day'], $x['end']) + ($x['end'] < $x['start'] ? 1440 : 0)];
+    }
+
+    public function schnitt(int|float $a, int|float $b, int|float $c, int|float $d): bool
+    {
+        return $a < $d && $c < $b;
     }
 
     /**

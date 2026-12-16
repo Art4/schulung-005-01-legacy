@@ -76,4 +76,17 @@ final class DispositionSupportTest extends TestCase
         self::assertSame(z('2026-11-16', '10:00'), $support->z('2026-11-16', '10:00'));
         self::assertSame(datum('2026-11-16'), $support->datum('2026-11-16'));
     }
+
+    public function testBandAndSchnittMatchWrappers(): void
+    {
+        $support = new DispositionSupport();
+        $rehearsal = [
+            'day' => '2026-11-16',
+            'start' => '10:00',
+            'end' => '11:00',
+        ];
+        self::assertSame(band($rehearsal), $support->band($rehearsal));
+        self::assertSame(schnitt(10, 20, 15, 25), $support->schnitt(10, 20, 15, 25));
+        self::assertFalse($support->schnitt(10, 15, 15, 20));
+    }
 }
