@@ -1,6 +1,6 @@
 # Deepen CastChange by splitting Stammbesetzung bodies
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/CastChange.php` — private `stammbesetzung()` from line 58. Ticket 40 split `apply` into Einzelabdeckung / Stammbesetzung; the Stammbesetzung body still packs übernehmen vs aufheben, the Bond/Vampir simultaneous-cast check, cover/`frozen_role` for past Proben, and Sprachfreigabe plus Prüflogik for future Proben in one method.
@@ -50,3 +50,7 @@ Checks (Docker): phpunit OK (50 tests); phpstan analyse OK; php-cs-fixer check z
 **Review:** Spec matches plan. Standards: reader load down on stammbesetzung / indexAction+view SQL / slotAendern; `extract()` in indexAction kept as the thinnest wire to casting-view locals (same as listeAction).
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/57-59-besetzung-call-deepen`, then set tickets 57–59 `Status: done`. Housekeeping 29 stays open (due 2026-12-23).
+
+### Merged
+
+Branch `refactor/57-59-besetzung-call-deepen` merged into `main` (local ff-only).

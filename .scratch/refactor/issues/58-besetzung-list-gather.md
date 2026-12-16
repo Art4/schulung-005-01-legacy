@@ -1,6 +1,6 @@
 # Gather Besetzung index loading behind one read module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/casting.php` — `BesetzungController::indexAction` from line 52, plus query blocks still inside `src/casting-view.php` (probe roles / cover / day probe list). The controller loads the selected Probe and the Stammbesetzung role table, then the view runs further SQL for Einzelabdeckung options and the day’s Proben list.
@@ -30,3 +30,7 @@ Branch `refactor/57-59-besetzung-call-deepen` delivers tickets 57, 58 and 59 tog
 Tip: `40c1342fa135784a212c9f761076e34bb26a2e0e` (structure tip; use git rev-parse)
 
 See ticket 57 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/57-59-besetzung-call-deepen, then set tickets 57-59 Status: done.
+
+### Merged
+
+Branch `refactor/57-59-besetzung-call-deepen` merged into `main` (local ff-only).
