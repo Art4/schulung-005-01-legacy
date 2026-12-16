@@ -1,0 +1,22 @@
+# Deepen RehearsalCall by splitting einsatz validation and insert
+
+Status: ready-for-agent
+Blocked by:
+
+Where: `src/RehearsalCall.php` — `einsatz()` from line 39, the body deepened at top level in ticket 37 from `DispositionController::aufrufAction`.
+
+Problem: Choosing Rolle / Person / Ensemble, validating Bestellfenster bounds, rejecting frozen Ensemble inserts, and writing the `slot` row still sit in one dense private method. PHPMD at default codesize limits reports cyclomatic complexity 15 and NPath complexity 240 on `einsatz` (thresholds 10 / 200). The extract moved the seam; the module is still shallow relative to the Bestellung insert rules it hides.
+
+Signal: Tooling pressure (PHPMD CyclomaticComplexity / NPathComplexity at default limits) — evidence: `src/RehearsalCall.php:39`. Continues ticket 37.
+
+Observable behaviour of the application stays the same; this is structure only.
+
+## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+Combined with tickets 48 and 49 in one merge unit (same Disposition leftover surface; larger merge unit). See ticket 48 for the full plan text (RehearsalClash extract, DispositionFreeze gather, RehearsalCall einsatz deepen). This merge request delivers the whole of tickets 48, 49 and 50.
+

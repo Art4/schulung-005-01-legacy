@@ -97,4 +97,25 @@ final class RehearsalGuardTest extends TestCase
 
         self::assertSame($viaWrapper, $viaGuard);
     }
+
+    public function testConfirmedRoomClashIsBlocked(): void
+    {
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '10:30', '11:30', 1],
+        );
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Raumbelegung kollidiert mit „Erste“.');
+
+        pruef($this->db, $rehearsal);
+    }
 }
