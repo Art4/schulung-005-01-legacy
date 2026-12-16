@@ -35,7 +35,7 @@ Plan
 <!-- continuous-refactoring:comment -->
 Prepared branch for merge (no remote forge).
 
-Branch `refactor/33-disposition-aufruf-tag-deepen` (tip `de1ce1c`) delivers the whole ticket, and files Investigation tickets 34–35 on the same branch for later runs.
+Branch `refactor/33-disposition-aufruf-tag-deepen` (tip `5e4ad60`) delivers the whole ticket, and files Investigation tickets 34–35 on the same branch for later runs.
 
 Pin: characterization tests in `tests/Integration/Disposition/RehearsalCallTest.php` and `DayBoardTest.php` (einsatz; cancelled probe blocked; aushang; mitglied; controller delegates). Committed before the extract.
 
