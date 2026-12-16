@@ -11,7 +11,6 @@ return RectorConfig::configure()
         __DIR__ . '/tests/Integration',
     ])
     ->withPhpSets(php85: true)
-    ->withPreparedSets(deadCode: true, codeQuality: true, phpunitCodeQuality: true)
+    ->withPreparedSets(deadCode: true, codeQuality: true, phpunitCodeQuality: true, typeDeclarations: true)
     ->withComposerBased(phpunit: true)
-    ->withAttributesSets(phpunit: true)
-    ->withTypeCoverageLevel(64);
+    ->withAttributesSets(phpunit: true);
