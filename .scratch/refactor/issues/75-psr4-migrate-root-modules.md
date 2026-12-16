@@ -1,0 +1,40 @@
+# Migrate root-level domain modules into Theater\ PSR-4
+
+Status: ready-for-agent
+
+Search words: PSR-4 Theater namespace migrate root modules
+
+Where: One-class-per-file modules still sitting at `src/*.php` without a namespace — `AppFront`, `BesetzungList`, `BrettBoard`, `CastChange`, `CastRoleOrm` (`Rolle` / `MiniOrm`), `DayBoard`, all `Disposition*`, all `Rehearsal*`, plus `Response` in `http.php` and `DispoFehler` in `db.php`. Composer already maps `Theater\\` → `src/Theater/`; only `Theater\Http\Request` lives there today. Controllers and multi-class scripts (`mvc.php`, `casting.php`, `modern.php`) and browser-facing templates (`dispo-view*.php`, `brett.php`, …) stay put in this ticket.
+
+Problem: Domain modules are still loaded by hand-written `require_once` from `index.php` / `dispo.php` instead of the PSR-4 map. Ticket 04 only proved the autoloader with `Request`. Later gather/deepen tickets left classes transitional beside the scripts on purpose so PHPStan level 10 and PHPMD on `src/Theater` stayed green without typing the procedural helper graph. The app cannot finish the PSR-4 move until those modules sit under `Theater\` and the static checks that already cover that tree stay green.
+
+Signal: Understandability / missing locality relative to the PSR-4 goal — evidence: `composer.json` maps `Theater\\` → `src/Theater/`; `src/index.php` still `require_once`s ~15 class files; ticket 04 and ticket 30 comments state the full move was deferred. What the application does (HTTP paths, status codes, HTML, SQL outcomes) stays the same.
+
+Continues: ticket 04 (PSR-4 proof). Names earlier deferrals in tickets 30–74.
+
+## Comments
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+- **Deepened module:** Each listed root-level class becomes a PSR-4 class under `Theater\` (same public methods and behaviour). The one job of this move is autoloading by convention; no domain logic change.
+- **Seam:** Public constructors and methods of the migrated classes; HTTP routes and script paths (`index.php`, `dispo-view*.php`, `brett.php`, `casting.php`, `mvc.php`, `modern.php`) stay as today.
+- **Interface:** Unchanged method signatures; FQCNs gain a namespace (`Theater\Disposition\DispositionWahl`, …). Call sites get `use` imports. Procedural wrappers in `dispo.php` stay as thin delegates.
+- **Locality:** Domain modules move with their tests’ imports. Browser entry/template scripts and multi-class controller files stay at `src/` for a follow-up. `CastRoleOrm.php` splits into `Rolle.php` and `MiniOrm.php` under `Theater\Casting\` (PSR-4 one-class-per-file).
+- **Tests that survive:** All existing Integration characterization tests for these modules; update `use` / `require_once` / `CoversClass` to the new FQCNs. New thin unit/integration coverage where the Theater coverage floor would otherwise drop (especially `RehearsalClash`, `Rolle`, `MiniOrm`, `Response`, `DispoFehler`).
+- **Pin:** Existing Integration suite for the migrated modules (named tests under `tests/Integration/{Disposition,Casting,Http}/`). Kind: characterization. Equivalence script not chosen: many exception/DB side effects; suite already pins behaviour.
+- **What changes and where:**
+  1. `phpstan.neon` gains `scanFiles` for procedural helpers (`db.php`, `dispo.php`, `view.php`, `http.php` leftover, `mvc.php`, `casting.php`, `modern.php`) so Theater modules that call `q` / `one` / … analyse cleanly.
+  2. Move classes into:
+     - `Theater\DispoFehler`
+     - `Theater\Http\{Response, AppFront}`
+     - `Theater\Disposition\{DispositionSupport, DispositionLifecycle, DispositionHelpers, DispositionList, DispositionFreeze, DispositionPausen, DispositionWahl, DispositionPersonConstraints}`
+     - `Theater\Rehearsal\{RehearsalGuard, RehearsalClash, RehearsalTransition, RehearsalScheduler, RehearsalCall}`
+     - `Theater\Casting\{CastChange, Rolle, MiniOrm, BesetzungList}`
+     - `Theater\Board\{DayBoard, BrettBoard}`
+  3. Drop `require_once` of those class files from `index.php` / inter-module requires; add `use` at call sites (including `dispo.php`, controllers, tests).
+  4. Fix PHPStan level 10 and PHPMD on the migrated tree without changing observable behaviour; keep Theater coverage floor (≥ `.coverage-floor`).
+- **Slices:** (1) pin — run existing Integration suite green on main tip. (2) phpstan `scanFiles`. (3) migrate `DispoFehler` + `Response` + update call sites. (4) migrate Disposition\* cluster. (5) migrate Rehearsal\* cluster. (6) migrate Casting + Board + AppFront; split CastRoleOrm. (7) remove obsolete root class files and index requires; dump-autoload; phpstan/phpmd/coverage green.
+- **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor holds; `class_exists` for each migrated FQCN via Composer autoload; no `require_once` of the migrated class files from `index.php`; browser paths unchanged.
+- **Decisions:** Default — domain subnamespaces under `Theater\` (matches `Theater\Http\Request`), not a flat `Theater\` root. Default — leave `DispositionController` / `BesetzungController` / `modern.php` classes for a follow-up so entry scripts stay reviewable. Default — `scanFiles` for procedural helpers rather than rewriting them in this unit. BC promise none → public PHP names change with the move; HTTP URLs and HTML/SQL outcomes stay identical. Principle weighed: Strangler Fig — modules move behind the existing autoload map; technique: move + update imports.
+- **This merge request:** delivers the whole ticket.
