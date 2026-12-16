@@ -37,3 +37,8 @@ Plan
 
 <!-- continuous-refactoring:comment -->
 Claimed by continuous-refactoring-run for the document-root / leftover src/ layout goal (Driver round). Housekeeping 29 left alone (due 2026-12-23).
+
+<!-- continuous-refactoring:comment -->
+Prepared branch (UNMERGED — leave for Driver): `refactor/78-document-root-layout` at `2f8a18201b28cf39a22f3fa29341968b8fc6adbc`. Holds: `public/index.php` thin front controller; Dockerfile `-t public public/index.php`; stubs and `src/index.php` removed; `src/bootstrap/{db,view,dispo}.php`; `templates/layout.php` for `seite()` chrome; `database/{seed.php,schema.sql}`; default runtime under repo-root `var/` (existing sqlite moved, not wiped); requires/tests/phpstan/CS Fixer/entrypoint/bin/seed/tests README updated. `AGENTS.md` left unchanged (human wording asked). Browser URLs unchanged.
+
+**Checks (Docker):** phpunit OK (180 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1014/1014 lines).
