@@ -13,9 +13,7 @@ final readonly class RaumplanController
 {
     public function __construct(
         private RaumplanService $service,
-    )
-    {
-    }
+    ) {}
 
     public function __invoke(Request $request): Response
     {

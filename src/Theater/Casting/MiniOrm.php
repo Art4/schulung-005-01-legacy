@@ -19,9 +19,7 @@ class MiniOrm
      */
     public function __construct(
         public $db,
-    )
-    {
-    }
+    ) {}
 
     /**
      * @param mixed $i

@@ -14,9 +14,7 @@ final readonly class RaumplanService
 {
     public function __construct(
         private PDO $db,
-    )
-    {
-    }
+    ) {}
 
     /**
      * @return list<array<string, mixed>>

@@ -10,9 +10,7 @@ final readonly class AenderungsController
 {
     public function __construct(
         private AenderungsService $service,
-    )
-    {
-    }
+    ) {}
 
     public function __invoke(Request $request): Response
     {

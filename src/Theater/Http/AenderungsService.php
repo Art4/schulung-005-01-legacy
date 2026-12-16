@@ -14,9 +14,7 @@ final readonly class AenderungsService
 {
     public function __construct(
         private PDO $db,
-    )
-    {
-    }
+    ) {}
 
     /**
      * @return list<array<string, mixed>>
