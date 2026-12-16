@@ -101,4 +101,188 @@ final class RehearsalTransitionTest extends TestCase
             $p,
         );
     }
+
+    public function testDifferentPersonSkipsPairing(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Andere', 0]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:05', '12:00', 2],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 3, null, null, null, 0, 0],
+        );
+
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $other = one(
+            $this->db,
+            'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
+            [1],
+        );
+        self::assertNotNull($rehearsal);
+        self::assertNotNull($other);
+
+        (new RehearsalTransition())->assertPersonenUebergaenge(
+            $this->db,
+            $rehearsal,
+            raum($this->db, $rehearsal['room']),
+            nummern($this->db, $rehearsal),
+            $other,
+            band($other),
+        );
+
+        self::assertTrue(true);
+    }
+
+    public function testLaterSlotAsFirstSwapsPairingOrder(): void
+    {
+        // Current probe ends after the other starts → aa[1] > bb[1] swaps pairing (line 53).
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Andere', 1, '2026-11-16', '10:00', '11:00', 2],
+        );
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Aktuell', 1, '2026-11-16', '10:50', '12:00', 1],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $other = one(
+            $this->db,
+            'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
+            [1],
+        );
+        self::assertNotNull($rehearsal);
+        self::assertNotNull($other);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Akteur kollidiert mit „Andere“.');
+
+        (new RehearsalTransition())->assertPersonenUebergaenge(
+            $this->db,
+            $rehearsal,
+            raum($this->db, $rehearsal['room']),
+            nummern($this->db, $rehearsal),
+            $other,
+            band($other),
+        );
+    }
+
+    public function testPublicPassageUsesAdmissionWindowMinutes(): void
+    {
+        q($this->db, 'UPDATE room SET building=1, public_passage=1 WHERE id IN (1,2)');
+        q($this->db, "INSERT INTO admission(day,start,end) VALUES ('2026-11-16','10:55','11:10')");
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:05', '12:00', 2],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $other = one(
+            $this->db,
+            'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
+            [1],
+        );
+        self::assertNotNull($rehearsal);
+        self::assertNotNull($other);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
+
+        (new RehearsalTransition())->assertPersonenUebergaenge(
+            $this->db,
+            $rehearsal,
+            raum($this->db, $rehearsal['room']),
+            nummern($this->db, $rehearsal),
+            $other,
+            band($other),
+        );
+    }
+
+    public function testKlausNeedsThirtyMinutesAfterScenicProbe(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?)', ['Klaus Kinski', 1]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','R')",
+            ['Szenisch', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,approved) VALUES (2,?,?,?,?,?,?,'B','L',1)",
+            ['Danach', 1, '2026-11-16', '11:20', '12:00', 2],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 1, null, null, null, 0, 0],
+        );
+        q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 1, null, null, null, 0, 0],
+        );
+
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $other = one(
+            $this->db,
+            'SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room WHERE t.id=?',
+            [1],
+        );
+        self::assertNotNull($rehearsal);
+        self::assertNotNull($other);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Klaus Kinski kollidiert mit „Szenisch“.');
+
+        (new RehearsalTransition())->assertPersonenUebergaenge(
+            $this->db,
+            $rehearsal,
+            raum($this->db, $rehearsal['room']),
+            nummern($this->db, $rehearsal),
+            $other,
+            band($other),
+        );
+    }
 }

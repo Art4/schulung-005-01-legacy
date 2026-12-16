@@ -119,4 +119,143 @@ final class RehearsalGuardTest extends TestCase
 
         pruef($this->db, $rehearsal);
     }
+
+    public function testConfirmedCuesWithoutInspIsBlocked(): void
+    {
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,cues) VALUES (1,?,?,?,?,?,?,'B','R',1)",
+            ['Zeichen', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für die technischen Zeichen fehlt die Inspizienz.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testConfirmedStuntFullRunWithoutCoordIsBlocked(): void
+    {
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,stunt,full_run) VALUES (1,?,?,?,?,?,?,'B','R',1,1)",
+            ['Stunt', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für den vollständigen Durchlauf fehlt die Stuntkoordination.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testKlausKinskiMondayMorningNeedsApproval(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?)', ['Klaus Kinski', 1]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Montag', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,1)', ['1']);
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testConfirmedRoleWithoutSprachfreigabeIsBlocked(): void
+    {
+        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Sprache', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für diese Rolle fehlt die Sprachfreigabe.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testOverlappingDualEinsatzInSameProbeIsBlocked(): void
+    {
+        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (2,1,'Geist','',2)");
+        q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (2,2,?,0)', ['de', 'de']);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Doppel', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,2)', ['1', '2']);
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Ensemble hat zwei gleichzeitige Einsätze in dieser Probe.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testAuxiliaryCollisionIsBlocked(): void
+    {
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Maske-Probe', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,2)', ['1']);
+        q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '10:00', '10:30', 'Maske'],
+        );
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Ensemble ist in Maske bestellt.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testOpenGastAbsageIsBlocked(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Andere', 1, '2026-11-16', '09:00', '09:30', 1],
+        );
+        q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Neue', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $hold = band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        q(
+            $this->db,
+            'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,3,?,?)',
+            [$hold[0], $hold[1]],
+        );
+        q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (2,?,3)', ['1']);
+        $rehearsal = one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        self::assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Beim Gast Gast ist eine Absage noch offen.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
 }
