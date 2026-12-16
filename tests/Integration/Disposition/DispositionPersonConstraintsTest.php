@@ -89,4 +89,22 @@ final class DispositionPersonConstraintsTest extends TestCase
         self::assertTrue($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1]));
         self::assertFalse($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1], 1));
     }
+
+    public function testOverlappingProbeTitleFindsPersonSlot(): void
+    {
+        q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 2],
+        );
+        $fenster = band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
+        $c = new DispositionPersonConstraints();
+
+        self::assertSame(
+            'Andere Probe',
+            $c->overlappingProbeTitle($this->db, '2026-11-16', 2, $fenster[0], $fenster[1]),
+        );
+        $frei = band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
+        self::assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $frei[0], $frei[1]));
+    }
 }

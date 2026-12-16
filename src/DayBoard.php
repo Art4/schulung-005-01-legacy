@@ -6,7 +6,7 @@ require_once __DIR__ . '/DispositionPersonConstraints.php';
 
 /**
  * Day-level Disposition ops formerly inline in {@see DispositionController::tagAction()}.
- * Gast-Absage / Auxiliary overlap live in {@see DispositionPersonConstraints}.
+ * Gast-Absage / Auxiliary / Probe overlap for Zusatz live in {@see DispositionPersonConstraints}.
  * Transitional module beside {@see RehearsalCall} until the disposition edge is fully under Theater\.
  */
 final class DayBoard
@@ -92,16 +92,15 @@ final class DayBoard
      */
     private function assertKeineProbeKollision(PDO $db, string $day, int $p, array $fenster): void
     {
-        foreach (q(
+        $title = (new DispositionPersonConstraints())->overlappingProbeTitle(
             $db,
-            "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
-            [$day, $day],
-        ) as $r) {
-            foreach (nummern($db, $r) as $x) {
-                if ($x[0] == $p && schnitt($x[1], $x[2], $fenster[0], $fenster[1])) {
-                    throw new DispoFehler('Zusatzbestellung kollidiert mit „' . $r['title'] . '“.');
-                }
-            }
+            $day,
+            $p,
+            $fenster[0],
+            $fenster[1],
+        );
+        if ($title !== null) {
+            throw new DispoFehler('Zusatzbestellung kollidiert mit „' . $title . '“.');
         }
     }
 

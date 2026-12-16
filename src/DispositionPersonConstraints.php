@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Gast-Absage / Auxiliary overlap formerly duplicated on {@see RehearsalGuard} and {@see DayBoard}.
+ * Gast-Absage / Auxiliary / Probe–Zusatz overlap formerly on {@see RehearsalGuard} and {@see DayBoard}.
  * Transitional beside those modules until the disposition edge sits under Theater\.
  */
 final class DispositionPersonConstraints
@@ -47,5 +47,25 @@ final class DispositionPersonConstraints
             'SELECT 1 FROM guest_hold WHERE person=? AND release IS NULL AND a<? AND b>?',
             [$person, $to, $from],
         );
+    }
+
+    /**
+     * @return string|null title of the first overlapping Probe, if any
+     */
+    public function overlappingProbeTitle(PDO $db, string $day, int $person, int $from, int $to): ?string
+    {
+        foreach (q(
+            $db,
+            "SELECT * FROM rehearsal WHERE status<>'X' AND day BETWEEN date(?,'-1 day') AND date(?,'+1 day')",
+            [$day, $day],
+        ) as $r) {
+            foreach (nummern($db, $r) as $x) {
+                if ($x[0] == $person && schnitt($x[1], $x[2], $from, $to)) {
+                    return (string) $r['title'];
+                }
+            }
+        }
+
+        return null;
     }
 }
