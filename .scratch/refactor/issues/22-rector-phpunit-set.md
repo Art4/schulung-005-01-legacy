@@ -22,7 +22,7 @@ Batched with tickets 19, 20, 21 on branch `refactor/19-22-guardrails-tooling`.
 
 ### Branch `refactor/19-22-guardrails-tooling`
 
-Prepared for Driver review (local, unmerged; no forge). HEAD `9f20a56ccb6856f809f8222d6b17da1b872d5beb`.
+Prepared for Driver review (local, unmerged; no forge).
 
 Delivers tickets 19 (PHPMD), 20 (coverage floor), 21 (PHPStan deprecation rules), 22 (Rector PHPUnit set) as one Guardrails tooling merge unit.
 
