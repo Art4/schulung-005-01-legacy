@@ -55,16 +55,53 @@ final class RehearsalCall
         $troupe = val($form, 'troupe') == '1' ? 1 : null;
         $x = val($form, 'a');
         $y = val($form, 'b');
-        if ((int) ($person !== null) + (int) ($role !== null) + (int) ($troupe !== null) != 1
-            || ($role && !one($db, 'SELECT 1 FROM role WHERE id=? AND production=?', [$role, $r['production']]))
-            || (($x !== '' || $y !== '') && (!ctype_digit($x) || !ctype_digit($y) || (int) $x >= (int) $y || (int) $y > 1439))) {
+        if (!$this->einsatzAuswahlGueltig($db, $r, $person, $role, $troupe, $x, $y)) {
             throw new DispoFehler('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
         }
+        $this->assertEinsatzNichtFrozenEnsemble($db, $r, $troupe);
+
+        return [$person, $role, $troupe, $x, $y];
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function einsatzAuswahlGueltig(
+        PDO $db,
+        array $r,
+        ?int $person,
+        ?int $role,
+        ?int $troupe,
+        string $x,
+        string $y,
+    ): bool {
+        if ((int) ($person !== null) + (int) ($role !== null) + (int) ($troupe !== null) != 1) {
+            return false;
+        }
+        if ($role && !one($db, 'SELECT 1 FROM role WHERE id=? AND production=?', [$role, $r['production']])) {
+            return false;
+        }
+
+        return $this->einsatzFensterGueltig($x, $y);
+    }
+
+    private function einsatzFensterGueltig(string $x, string $y): bool
+    {
+        if ($x === '' && $y === '') {
+            return true;
+        }
+
+        return ctype_digit($x) && ctype_digit($y) && (int) $x < (int) $y && (int) $y <= 1439;
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function assertEinsatzNichtFrozenEnsemble(PDO $db, array $r, ?int $troupe): void
+    {
         if ($troupe && one($db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [$r['id']])) {
             throw new DispoFehler('Für bereits veröffentlichte Proben einzelne Personen nachbestellen.');
         }
-
-        return [$person, $role, $troupe, $x, $y];
     }
 
     /**
@@ -112,7 +149,7 @@ final class RehearsalCall
         if ($op == 'gruppen_ausnahme') {
             q($db, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', [$s['id'], $person]);
             q($db, 'DELETE FROM called WHERE slot=? AND person=?', [$s['id'], $person]);
-        } else        if ($op == 'nachbestellen') {
+        } elseif ($op == 'nachbestellen') {
             if ((new DispositionFreeze())->gefroren($db, $r['id'])) {
                 q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
             } else {
