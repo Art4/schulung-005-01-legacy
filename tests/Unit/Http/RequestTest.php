@@ -13,9 +13,9 @@ final class RequestTest extends TestCase
     {
         $request = new Request('/dispo?woche=3', 'GET', ['woche' => '3'], []);
 
-        self::assertSame('/dispo', $request->path());
-        self::assertSame('GET', $request->method());
-        self::assertSame(['woche' => '3'], $request->query());
-        self::assertSame([], $request->form());
+        $this->assertSame('/dispo', $request->path());
+        $this->assertSame('GET', $request->method());
+        $this->assertSame(['woche' => '3'], $request->query());
+        $this->assertSame([], $request->form());
     }
 }
