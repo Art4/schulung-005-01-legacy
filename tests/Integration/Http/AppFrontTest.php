@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Http;
 
-use PHPUnit\Framework\Attributes\CoversFunction;
+use AppFront;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -12,17 +13,24 @@ use Response;
 use Theater\Http\Request;
 
 #[Medium]
-#[CoversFunction('dispatch')]
+#[CoversClass(AppFront::class)]
 final class AppFrontTest extends TestCase
 {
+    private AppFront $front;
+
     public static function setUpBeforeClass(): void
     {
         require_once dirname(__DIR__, 3) . '/src/index.php';
     }
 
+    protected function setUp(): void
+    {
+        $this->front = new AppFront();
+    }
+
     public function testUnknownPathIsNotFound(): void
     {
-        $response = dispatch(new Request('/missing', 'GET', [], []));
+        $response = $this->front->dispatch(new Request('/missing', 'GET', [], []));
 
         self::assertSame(404, $this->statusOf($response));
         self::assertSame('Seite nicht gefunden.', $this->bodyOf($response));
@@ -30,7 +38,7 @@ final class AppFrontTest extends TestCase
 
     public function testPostToBrettIsMethodNotAllowed(): void
     {
-        $response = dispatch(new Request('/brett', 'POST', [], []));
+        $response = $this->front->dispatch(new Request('/brett', 'POST', [], []));
 
         self::assertSame(405, $this->statusOf($response));
         self::assertSame('Methode nicht erlaubt.', $this->bodyOf($response));
@@ -39,10 +47,20 @@ final class AppFrontTest extends TestCase
 
     public function testRootRedirectsToBrett(): void
     {
-        $response = dispatch(new Request('/', 'GET', [], []));
+        $response = $this->front->dispatch(new Request('/', 'GET', [], []));
 
         self::assertSame(303, $this->statusOf($response));
         self::assertSame('/brett', $this->headersOf($response)['Location'] ?? null);
+    }
+
+    public function testDispatchWrapperMatchesAppFront(): void
+    {
+        $request = new Request('/missing', 'GET', [], []);
+        $viaWrapper = dispatch($request);
+        $viaFront = $this->front->dispatch($request);
+
+        self::assertSame($this->statusOf($viaFront), $this->statusOf($viaWrapper));
+        self::assertSame($this->bodyOf($viaFront), $this->bodyOf($viaWrapper));
     }
 
     private function statusOf(Response $response): int

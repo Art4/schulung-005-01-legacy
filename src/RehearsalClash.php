@@ -98,18 +98,41 @@ final class RehearsalClash
         $k = $s['kind'] == 'T' ? 20 : 0;
         $x = np($rehearsal, $r0);
         $y = np($s, $s);
-        if ($rehearsal['kind'] == 'T' && $s['kind'] == 'T' && $rehearsal['production'] == $s['production']
-            && $rehearsal['setup'] != '' && $rehearsal['setup'] == $s['setup']) {
-            if ($p[0] >= $z[1]) {
-                $k = 0;
-                if ($x != 30) {
-                    $x = 0;
-                }
-            } elseif ($z[0] >= $p[1]) {
-                $h = 0;
-                if ($y != 30) {
-                    $y = 0;
-                }
+
+        return $this->gemeinsamerAufbauPuffer($rehearsal, $z, $s, $p, $h, $k, $x, $y);
+    }
+
+    /**
+     * @param array<string, mixed> $rehearsal
+     * @param array{0: int, 1: int} $z
+     * @param array<string, mixed> $s
+     * @param array{0: int, 1: int} $p
+     *
+     * @return array{0: int, 1: int, 2: int, 3: int}
+     */
+    private function gemeinsamerAufbauPuffer(
+        array $rehearsal,
+        array $z,
+        array $s,
+        array $p,
+        int $h,
+        int $k,
+        int $x,
+        int $y,
+    ): array {
+        if ($rehearsal['kind'] != 'T' || $s['kind'] != 'T' || $rehearsal['production'] != $s['production']
+            || $rehearsal['setup'] == '' || $rehearsal['setup'] != $s['setup']) {
+            return [$h, $k, $x, $y];
+        }
+        if ($p[0] >= $z[1]) {
+            $k = 0;
+            if ($x != 30) {
+                $x = 0;
+            }
+        } elseif ($z[0] >= $p[1]) {
+            $h = 0;
+            if ($y != 30) {
+                $y = 0;
             }
         }
 

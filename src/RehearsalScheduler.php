@@ -50,6 +50,19 @@ final class RehearsalScheduler
      */
     private function validierenUndBauen(PDO $db, array $form, ?array $old, string $op): array
     {
+        $felder = $this->terminFelderPruefen($db, $form, $old);
+
+        return $this->terminZeileBauen($db, $form, $old, $op, $felder);
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     * @param array<string, mixed>|null $old
+     *
+     * @return array{day: string, start: string, end: string, room: int, production: int, title: string, kind: string, language: string}
+     */
+    private function terminFelderPruefen(PDO $db, array $form, ?array $old): array
+    {
         $day = val($form, 'day');
         $start = val($form, 'start');
         $end = val($form, 'end');
@@ -65,20 +78,53 @@ final class RehearsalScheduler
             throw new DispoFehler('Bitte Titel, Produktion, Raum und Probenart prüfen.');
         }
 
-        $s = $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
-        if ($op == 'wieder') {
-            $s = $old['previous_status'] ?: 'V';
-        }
+        return [
+            'day' => $day,
+            'start' => $start,
+            'end' => $end,
+            'room' => $room,
+            'production' => $prod,
+            'title' => $title,
+            'kind' => $kind,
+            'language' => $lang,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $form
+     * @param array<string, mixed>|null $old
+     * @param array{day: string, start: string, end: string, room: int, production: int, title: string, kind: string, language: string} $felder
+     *
+     * @return array<string, mixed>
+     */
+    private function terminZeileBauen(PDO $db, array $form, ?array $old, string $op, array $felder): array
+    {
+        $s = $this->terminStatusWaehlen($op, $old);
+        $kind = $felder['kind'];
 
         return [
-            'title' => $title, 'production' => $prod, 'day' => $day, 'start' => $start, 'end' => $end, 'room' => $room, 'status' => $s,
-            'kind' => $kind, 'setup' => trim(val($form, 'setup')), 'fog' => (int) isset($form['fog']), 'language' => $lang,
+            'title' => $felder['title'], 'production' => $felder['production'], 'day' => $felder['day'],
+            'start' => $felder['start'], 'end' => $felder['end'], 'room' => $felder['room'], 'status' => $s,
+            'kind' => $kind, 'setup' => trim(val($form, 'setup')), 'fog' => (int) isset($form['fog']),
+            'language' => $felder['language'],
             'order_fixed' => (int) isset($form['order_fixed']), 'cues' => (int) isset($form['cues']),
             'insp' => $this->wahl($db, 'person', val($form, 'insp')), 'barefoot' => (int) isset($form['barefoot']),
             'stunt' => (int) isset($form['stunt']), 'full_run' => (int) ($kind != 'L' && isset($form['full_run'])),
             'stunt_coord' => $this->wahl($db, 'person', val($form, 'stunt_coord')),
             'photo_original' => $this->wahl($db, 'prop', val($form, 'photo_original')), 'approved' => (int) isset($form['approved']),
         ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $old
+     */
+    private function terminStatusWaehlen(string $op, ?array $old): string
+    {
+        if ($op == 'wieder') {
+            return $old['previous_status'] ?: 'V';
+        }
+
+        return $op == 'buchen' ? 'B' : ($old && $old['status'] == 'B' ? 'B' : 'V');
     }
 
     /**
@@ -109,35 +155,68 @@ final class RehearsalScheduler
      */
     private function nachbuchung(PDO $db, array $form, array $r, ?array $old, string $op): void
     {
-        $title = $r['title'];
-        $day = $r['day'];
-        $start = $r['start'];
-        $end = $r['end'];
-        $room = $r['room'];
-        $s = $r['status'];
+        $this->vormerkungenFreigeben($db, $form, $r);
+        $this->terminJournal($db, $r, $old, $op);
+        $this->beiAushangEinfrieren($db, $r);
+        $this->dispositionsfreigabeJournal($db, $r, $old);
+    }
 
+    /**
+     * @param array<string, mixed> $form
+     * @param array<string, mixed> $r
+     */
+    private function vormerkungenFreigeben(PDO $db, array $form, array $r): void
+    {
         foreach (pruef($db, $r, isset($form['override'])) as $x) {
-            raus($db, $x, 'Vormerkung wegen „' . $title . '“ freigegeben');
+            raus($db, $x, 'Vormerkung wegen „' . $r['title'] . '“ freigegeben');
             freigabe($db, $r, 'Vorrang vor „' . $x['title'] . '“ bestätigt');
         }
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed>|null $old
+     */
+    private function terminJournal(PDO $db, array $r, ?array $old, string $op): void
+    {
         if ($op == 'wieder') {
             q($db, 'UPDATE guest_hold SET release=? WHERE rehearsal=? AND release IS NULL', ['wieder angesetzt', $r['id']]);
             freigabe($db, $r, 'Probe wieder angesetzt');
-        } elseif (!$old) {
-            freigabe($db, $r, $s == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
-        } else {
-            $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
-            $neu = $day . ' ' . $start . '–' . $end;
-            if ($alt != $neu || $old['room'] != $room) {
-                freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . raum($db, $old['room'])['name']
-                    . ' → ' . $neu . ' / ' . raum($db, $room)['name']);
-            } else {
-                freigabe($db, $r, $old['status'] != $s ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
-            }
+
+            return;
         }
+        if (!$old) {
+            freigabe($db, $r, $r['status'] == 'B' ? 'Probe angesetzt und bestätigt' : 'Probe vorgemerkt');
+
+            return;
+        }
+        $alt = $old['day'] . ' ' . $old['start'] . '–' . $old['end'];
+        $neu = $r['day'] . ' ' . $r['start'] . '–' . $r['end'];
+        if ($alt != $neu || $old['room'] != $r['room']) {
+            freigabe($db, $r, 'Termin geändert: ' . $alt . ' / ' . raum($db, $old['room'])['name']
+                . ' → ' . $neu . ' / ' . raum($db, $r['room'])['name']);
+
+            return;
+        }
+        freigabe($db, $r, $old['status'] != $r['status'] ? 'Probe bestätigt' : 'Dispositionsdaten geändert');
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     */
+    private function beiAushangEinfrieren(PDO $db, array $r): void
+    {
         if ($r['status'] == 'B' && one($db, 'SELECT 1 FROM publication WHERE day=?', [$r['day']])) {
-            (new DispositionFreeze())->festschreiben($db, $r['id']);
+            (new DispositionFreeze())->festschreiben($db, (int) $r['id']);
         }
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed>|null $old
+     */
+    private function dispositionsfreigabeJournal(PDO $db, array $r, ?array $old): void
+    {
         if ($r['approved'] && (!$old || !$old['approved'])) {
             freigabe($db, $r, 'Dispositionsfreigabe erteilt');
         }
