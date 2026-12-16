@@ -45,3 +45,27 @@ Decisions
 
 Branch
 `refactor/87-rector-type-declarations-prepared-set`
+
+### Prepared branch (UNMERGED)
+
+<!-- continuous-refactoring:comment -->
+
+Prepared for Driver review (local, unmerged; no forge).
+
+Branch `refactor/87-rector-type-declarations-prepared-set` at `f20056ab14af5599b34f8ac7469cea88746feeb3`.
+
+Holds:
+- `rector.php`: removed `withTypeCoverageLevel(64)`; `withPreparedSets(..., typeDeclarations: true)` — native Rector prepared set; no `art4/rector-bc-library`
+- No further Rector process output: dry-run already clean after the config switch (level 64 had applied the same typing suite)
+
+**Checks (Docker):**
+- `rector process --dry-run` — OK (no remaining changes)
+- phpunit — OK (197 tests)
+- phpstan analyse — OK
+- php-cs-fixer check — zero fixable
+- phpmd analyze src/Theater — OK
+- Theater coverage floor — Lines 100%, `.coverage-floor` = 100
+
+Browser URLs and observable behaviour unchanged.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/87-rector-type-declarations-prepared-set`; set Status done on ticket 87 and note merge here.
