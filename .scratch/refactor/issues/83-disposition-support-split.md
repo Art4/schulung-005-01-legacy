@@ -33,3 +33,23 @@ Plan
 - **Decisions:** Default — two sibling transitional modules named `DispositionKalender` / `DispositionLookups` (same pattern as `DispositionPausen` / `DispositionWahl`); no leftover facade (BC promise none). No ADR-bar question. Principle: locality of change (calendar vs lookups) and smaller interface per type.
 - **This merge request:** delivers the whole of ticket 83.
 
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge). UNMERGED — leave for Driver.
+
+Branch `refactor/83-disposition-support-split` delivers ticket 83.
+
+Tip: `b6dd60368c64b22ecfabf61febb23a31382c5908`
+
+Pin: existing `DispositionSupportTest` / `DispositionLifecyclePinTest` green on pre-split tree; then `DispositionKalenderTest` and `DispositionLookupsTest` characterization before callers moved.
+
+Change: `DispositionKalender` holds Kalender/Zeit (`z`, `datum`, `kalender`, `zeitraum`, `band`, `schnitt`); `DispositionLookups` holds Probe/Raum/Person/Sprache (`raum`, `termin`, `sprache`, `personName`, `hatSprachfreigabe`); `DispositionSupport` deleted; all Theater and Integration call sites retargeted. TooManyPublicMethods suppression gone with the split.
+
+Checks (Docker): phpunit OK (197 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1061/1061 lines). Browser URLs and observable behaviour unchanged.
+
+One fact: no remaining `DispositionSupport` type in `src/` / `tests/` PHP (only historical docblock provenance) — proved by ripgrep and green suite.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/83-disposition-support-split`, then set ticket 83 `Status: done`. Housekeeping 29 stays open (due 2026-12-23).
+
