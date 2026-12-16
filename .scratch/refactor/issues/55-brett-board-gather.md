@@ -1,6 +1,6 @@
 # Gather Schwarzes Brett loading behind one board module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/brett.php` — the whole script. `AppFront::brett` only `require`s it; the file opens its own `SQLite3` connection, runs the Aushang / Nachtrag query, computes status labels (Vorschau, Nachtrag · Neu / Geändert / Abgesagt), loads Bestellung names per Probe, and emits HTML. Hot spot: `brett.php` in 9 of the last 200 commits; also pulled through the new `AppFront` path.
@@ -30,3 +30,7 @@ Branch `refactor/54-56-list-brett-dayboard` delivers tickets 54, 55 and 56 toget
 Tip: `1c30fe9585134a4fe7396efb7c8f5bc0345fb668` (structure commit; use git rev-parse)
 
 See ticket 54 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/54-56-list-brett-dayboard, then set tickets 54-56 Status: done.
+
+### Merged
+
+Branch `refactor/54-56-list-brett-dayboard` merged into `main` (local ff-only).

@@ -1,6 +1,6 @@
 # Deepen DayBoard by splitting Zusatzbestellung collision checks
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/DayBoard.php` — private `zusatz()` from line 49. Ticket 41 split `apply` into Gast / Zusatz / Mitglied / Aushang; the Zusatzbestellung body still packs person choice, Zeitfenster, open Gast-Absage check, overlap against every Probe's `nummern`, and overlap against other `auxiliary` rows in one method.
@@ -30,3 +30,7 @@ Branch `refactor/54-56-list-brett-dayboard` delivers tickets 54, 55 and 56 toget
 Tip: `1c30fe9585134a4fe7396efb7c8f5bc0345fb668` (structure commit; use git rev-parse)
 
 See ticket 54 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/54-56-list-brett-dayboard, then set tickets 54-56 Status: done.
+
+### Merged
+
+Branch `refactor/54-56-list-brett-dayboard` merged into `main` (local ff-only).

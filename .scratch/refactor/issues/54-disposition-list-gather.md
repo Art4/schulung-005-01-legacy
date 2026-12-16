@@ -1,6 +1,6 @@
 # Gather Disposition list loading behind one read module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/mvc.php` — `DispositionController::listeAction` from line 12. It still loads Proben rows, the selected Termin, Personen / Räume / Produktionen / Requisiten, Slots, Rollen, offene Gast-Holds and Pausenhinweise, then renders `dispo-view.php`. Tickets 31 and 33 left this action on the controller on purpose while Termin / Bestellung / Tagesplan moved out.
@@ -46,3 +46,7 @@ Tip: `1c30fe9585134a4fe7396efb7c8f5bc0345fb668` (structure commit; use git rev-p
 **Review:** Spec matches plan (DispositionList + BrettBoard extracts, DayBoard zusatz deepen). Standards: reader load down on listeAction / brett.php / zusatz; `extract()` in listeAction kept as the thinnest wire to `dispo-view.php` locals.
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/54-56-list-brett-dayboard`, then set tickets 54–56 `Status: done`.
+
+### Merged
+
+Branch `refactor/54-56-list-brett-dayboard` merged into `main` (local ff-only).
