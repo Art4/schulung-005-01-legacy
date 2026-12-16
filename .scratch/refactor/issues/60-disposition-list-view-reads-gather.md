@@ -31,3 +31,20 @@ Combined with tickets 61 and 62 in one merge unit (same Disposition leftover sur
 - **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor holds; `dispo-view.php` no longer holds the auxiliary / ensemble SQL; Guard and DayBoard no longer duplicate Gast/Auxiliary bodies; Clash no longer holds Übergang pairing / minutes helpers.
 - **Decisions:** module names `DispositionPersonConstraints` and `RehearsalTransition` (default; English class names like Clash/Guard). No ADR-bar question. Principles: larger merge unit for one leftover Disposition surface; Strangler via sibling transitional modules.
 - **This merge request:** whole of tickets 60, 61 and 62.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/60-62-disposition-deepen` delivers tickets 60, 61 and 62 together.
+
+Tip: `35f4dd19b0554cbf04ceaac2e7c981cc4c7fe03f` (structure tip; use git rev-parse)
+
+Pin: DispositionListTest / DayBoardTest / RehearsalGuardTest green before structure moved; new DispositionPersonConstraintsTest and RehearsalTransitionTest at the new seams; List test extended for auxiliaries / ensemble.
+
+Change: DispositionList load + slim dispo-view; DispositionPersonConstraints + Guard/DayBoard delegates; RehearsalTransition + Clash delegate.
+
+Checks (Docker): phpunit OK (54 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%. PHPMD codesize at default limits clean on Clash / Guard / DayBoard / List / Constraints / Transition.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/60-62-disposition-deepen`, then set tickets 60–62 `Status: done`. Housekeeping 29 stays open (due 2026-12-23).

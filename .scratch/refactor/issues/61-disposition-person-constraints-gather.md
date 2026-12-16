@@ -19,3 +19,14 @@ Observable behaviour of the application stays the same; this is structure only.
 Plan
 
 Combined with tickets 60 and 62 in one merge unit (same Disposition leftover surface; larger merge unit). See ticket 60 for the full plan text (`DispositionList` view-read gather, `DispositionPersonConstraints` extract, `RehearsalTransition` extract). This merge request delivers the whole of tickets 60, 61 and 62.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/60-62-disposition-deepen` delivers tickets 60, 61 and 62 together.
+
+Tip: `35f4dd19b0554cbf04ceaac2e7c981cc4c7fe03f` (structure tip; use git rev-parse)
+
+See ticket 60 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/60-62-disposition-deepen, then set tickets 60-62 Status: done.
