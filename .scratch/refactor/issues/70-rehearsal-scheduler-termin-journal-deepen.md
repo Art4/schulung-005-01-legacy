@@ -17,3 +17,12 @@ Signal: Understandability (dense journal lifecycle). Heat: `src/RehearsalSchedul
 Plan
 
 Combined with tickets 69 and 71 in one merge unit. See ticket 69 for the full plan text. This merge request delivers the whole of tickets 69, 70 and 71.
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/69-71-freeze-journal-abdeckung` delivers tickets 69, 70 and 71 together.
+
+Tip: `916eb63977498682a7bc420610c938f221f06f0d` — see ticket 69 for pin, change and checks.
