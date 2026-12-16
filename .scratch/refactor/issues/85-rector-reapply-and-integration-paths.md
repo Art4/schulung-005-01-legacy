@@ -1,6 +1,6 @@
 # Rector: re-apply sets and include Integration tests
 
-Status: claimed
+Status: done
 
 Search words: Rector, type coverage, PHPUnit Set, dry-run
 
@@ -77,3 +77,7 @@ Browser URLs and observable behaviour unchanged. Thin entry/views left out of Re
 <!-- continuous-refactoring:comment -->
 
 Driver request changes: drop leftover `DispositionKalender::band($other)` no-op and 6th-arg call sites in `tests/Integration/Disposition/RehearsalTransitionTest.php` after unused `$p` removal from `assertPersonenUebergaenge`. Tip SHA synced to branch HEAD after the fix.
+
+### Merged
+
+Branch `refactor/85-rector-reapply-integration` merged into `main` (local ff-only).
