@@ -61,7 +61,7 @@ final class RehearsalClash
                 continue;
             }
             $this->assertOriginalrequisite($rehearsal, $z, $s, $p);
-            (new RehearsalTransition())->assertPersonenUebergaenge($db, $rehearsal, $r0, $xx, $s, $p);
+            (new RehearsalTransition())->assertPersonenUebergaenge($db, $rehearsal, $r0, $xx, $s);
         }
 
         return $w;

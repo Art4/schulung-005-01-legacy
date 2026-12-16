@@ -88,7 +88,7 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         $this->assertNotNull($other);
         $r0 = (new DispositionLookups())->raum($this->db, $rehearsal['room']);
         $xx = (new DispositionHelpers())->nummern($this->db, $rehearsal);
-        $p = (new DispositionKalender())->band($other);
+        (new DispositionKalender())->band($other);
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
@@ -99,7 +99,6 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
             $r0,
             $xx,
             $other,
-            $p,
         );
     }
 
