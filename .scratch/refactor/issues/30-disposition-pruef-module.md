@@ -29,3 +29,16 @@ Plan
 - **Done when:** `docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; pinned `pruef` cases unchanged.
 - **Decisions:** Default — place the module beside `modern.php` / `RaumplanService` (non-`Theater\` transitional class) so PHPStan level 10 and PHPMD on `src/Theater` stay green without typing the whole procedural helper graph in this merge request. Moving under `Theater\Disposition` later is a separate slice once helpers are typed or stubbed.
 - **This merge request:** delivers the whole ticket (extract + pin + wrapper).
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Branch refactor/30-disposition-pruef-module delivers the whole ticket.
+
+Pin: characterization tests in tests/Integration/Disposition/RehearsalGuardTest.php (Vormerkung OK; barefoot without floor_ok blocked; wrapper equals Guard).
+
+Change: src/RehearsalGuard.php holds the former pruef body; pruef() is a one-line wrapper; src/index.php requires the new class.
+
+Checks (Docker): phpunit OK (4 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Merge after Driver approval: git checkout main && git merge --ff-only refactor/30-disposition-pruef-module, then set ticket 30 Status done and note the merge here. Tickets 31 and 32 stay open for later runs.
