@@ -17,6 +17,7 @@ require_once __DIR__ . '/RehearsalCall.php';
 require_once __DIR__ . '/DayBoard.php';
 require_once __DIR__ . '/DispositionList.php';
 require_once __DIR__ . '/BrettBoard.php';
+require_once __DIR__ . '/CastRoleOrm.php';
 require_once __DIR__ . '/CastChange.php';
 require_once __DIR__ . '/BesetzungList.php';
 require_once __DIR__ . '/mvc.php';

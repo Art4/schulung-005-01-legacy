@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/CastRoleOrm.php';
+
 /**
  * Besetzung changes formerly inline in {@see BesetzungController::wechselAction()}.
- * Transitional module beside {@see RehearsalGuard} until casting sits under Theater\.
+ * Rolle / MiniOrm live in {@see CastRoleOrm.php}. Transitional beside {@see RehearsalGuard}.
  */
 final class CastChange
 {
