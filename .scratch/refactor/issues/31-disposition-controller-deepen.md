@@ -12,3 +12,21 @@ Signal: Understandability (PHPMD ExcessiveClassComplexity / high method complexi
 Observable behaviour of the application stays the same; this is structure only.
 
 ## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+- **Deepened module:** `RehearsalScheduler` in `src/RehearsalScheduler.php` — one job: run the Termin lifecycle that lived in `DispositionController::terminAction` (Vormerkung/Bestätigung/Absage/Wiederansetzen, persistence, Prüflogik call, Journal notes, publication freeze).
+- **Seam:** `RehearsalScheduler::apply(\PDO $db, array $form): int` — same inputs/outputs as `terminAction($a)`.
+- **Interface:** that one public method; person/prop selection used only by this path is private on the module. `wahl` on the controller stays for `aufrufAction` / `tagAction`.
+- **Locality:** move the body of `terminAction` into the class; leave `terminAction` as a one-line delegate. Leave `listeAction`, `aufrufAction`, `tagAction`, `festschreiben`, `gefroren` on the controller for this merge request (terminAction is the cyclomatic hot spot).
+- **Tests that survive:** none today on this path. New characterization tests at the seam (via the controller delegate after extract, and directly on the scheduler).
+- **Pin:** characterization tests on a temporary SQLite DB loaded from `src/schema.sql` — at least: (1) `op=buchen` with valid title/room/production creates a Vormerkung and returns its id; (2) empty title throws the existing validation message. Kind: characterization. Equivalence script not chosen: seam returns an id / throws, fixtures small enough for direct asserts.
+- **What changes and where:** add `src/RehearsalScheduler.php`; slim `terminAction` in `src/mvc.php`; require the new class from `src/index.php`; add `tests/Integration/Disposition/RehearsalSchedulerTest.php`.
+- **Slices:** (1) pin against `terminAction` as it stands; (2) extract into `RehearsalScheduler` with controller delegate; (3) Docker checks green.
+- **Done when:** `docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; pinned Termin cases unchanged.
+- **Decisions:** Default — place the module beside `RehearsalGuard` / `RaumplanService` (non-`Theater\` transitional class) so PHPStan level 10 and PHPMD on `src/Theater` stay green without typing the whole procedural helper graph in this merge request. Only `terminAction` moves now; further thinning of `aufrufAction` / `tagAction` is a later ticket if still needed.
+- **This merge request:** delivers the whole ticket, and ticket 32 in the same branch (larger merge unit: two independent extracts, same pattern).
+
