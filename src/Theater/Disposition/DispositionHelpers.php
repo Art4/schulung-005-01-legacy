@@ -126,12 +126,12 @@ final class DispositionHelpers
         $a = $p[0];
         $b = $p[1];
         if ($r['order_fixed'] && $s['a'] !== null && $s['b'] !== null) {
-            /** @var int|float|string $slotA */
+            /** @var int|float $slotA */
             $slotA = $s['a'];
-            /** @var int|float|string $slotB */
+            /** @var int|float $slotB */
             $slotB = $s['b'];
-            $a += (int) $slotA;
-            $b = $p[0] + (int) $slotB;
+            $a += $slotA;
+            $b = $p[0] + $slotB;
             if ($a < $p[0] || $a >= $b || $b > $p[1]) {
                 throw new DispoFehler('Ein Bestellfenster liegt außerhalb der Probe.');
             }
@@ -207,13 +207,9 @@ final class DispositionHelpers
     {
         /** @var list<int|string|null> $tech */
         $tech = [$r['cues'] ? $r['insp'] : null, ($r['stunt'] && $r['full_run']) ? $r['stunt_coord'] : null];
-        $filtered = [];
-        foreach ($tech as $candidate) {
-            if (is_int($candidate) || is_string($candidate)) {
-                $filtered[] = $candidate;
-            }
-        }
-        foreach (array_unique($filtered) as $v) {
+        /** @var array<int, int|string> $kept */
+        $kept = array_filter($tech);
+        foreach (array_unique($kept) as $v) {
             $l[] = [$v, $p[0], $p[1], 0, null, '', 'R'];
         }
 

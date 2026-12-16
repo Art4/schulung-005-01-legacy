@@ -35,8 +35,9 @@ final class DispositionSupport
 
     public function zeitraum(mixed $t, mixed $s, mixed $e): void
     {
-        if (!$this->datum($t) || !is_string($s) || !is_string($e)
-            || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $s)
+        /** @var string $s */
+        /** @var string $e */
+        if (!$this->datum($t) || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $s)
             || !preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D', $e) || $s == $e) {
             throw new DispoFehler('Datum und Uhrzeiten prüfen. Beginn und Ende müssen verschieden sein.');
         }
