@@ -18,25 +18,45 @@ final class RehearsalGuard
         $z = band($rehearsal);
         $r0 = raum($db, $rehearsal['room']);
         $xx = nummern($db, $rehearsal);
-        $w = [];
-        $fix = $rehearsal['status'] == 'B';
-        if ($fix) {
-            if ($rehearsal['barefoot'] && $rehearsal['kind'] != 'L' && !$r0['floor_ok']) {
-                throw new DispoFehler('Die Bodenfreigabe für diese Probe fehlt.');
-            }
-            if ($rehearsal['cues'] && !$rehearsal['insp']) {
-                throw new DispoFehler('Für die technischen Zeichen fehlt die Inspizienz.');
-            }
-            if ($rehearsal['stunt'] && $rehearsal['full_run'] && !$rehearsal['stunt_coord']) {
-                throw new DispoFehler('Für den vollständigen Durchlauf fehlt die Stuntkoordination.');
-            }
+        $confirmed = $rehearsal['status'] == 'B';
+        $this->assertBestaetigung($rehearsal, $r0, $confirmed);
+        $this->assertPersonen($db, $rehearsal, $xx, $confirmed);
+
+        return $this->collectRaumUndUebergaenge($db, $rehearsal, $r0, $z, $xx, $confirmed, $overrideVormerkungen);
+    }
+
+    /**
+     * @param array<string, mixed> $rehearsal
+     * @param array<string, mixed> $r0
+     */
+    private function assertBestaetigung(array $rehearsal, array $r0, bool $confirmed): void
+    {
+        if (!$confirmed) {
+            return;
         }
+        if ($rehearsal['barefoot'] && $rehearsal['kind'] != 'L' && !$r0['floor_ok']) {
+            throw new DispoFehler('Die Bodenfreigabe für diese Probe fehlt.');
+        }
+        if ($rehearsal['cues'] && !$rehearsal['insp']) {
+            throw new DispoFehler('Für die technischen Zeichen fehlt die Inspizienz.');
+        }
+        if ($rehearsal['stunt'] && $rehearsal['full_run'] && !$rehearsal['stunt_coord']) {
+            throw new DispoFehler('Für den vollständigen Durchlauf fehlt die Stuntkoordination.');
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $rehearsal
+     * @param list<array<int, mixed>> $xx
+     */
+    private function assertPersonen(PDO $db, array $rehearsal, array $xx, bool $confirmed): void
+    {
         foreach ($xx as $i => $aa) {
-            if ($fix && $aa[0] == 1 && !$rehearsal['approved'] && gmdate('N', $aa[1] * 60) == 1
+            if ($confirmed && $aa[0] == 1 && !$rehearsal['approved'] && gmdate('N', $aa[1] * 60) == 1
                 && $aa[1] % 1440 < 660) {
                 throw new DispoFehler('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
             }
-            if ($fix && $aa[4] && !one(
+            if ($confirmed && $aa[4] && !one(
                 $db,
                 'SELECT 1 FROM qual WHERE person=? AND role=? AND lang=?',
                 [$aa[0], $aa[4], sprache($db, $rehearsal)],
@@ -68,7 +88,26 @@ final class RehearsalGuard
                 throw new DispoFehler('Beim Gast ' . personName($db, $aa[0]) . ' ist eine Absage noch offen.');
             }
         }
+    }
 
+    /**
+     * @param array<string, mixed> $rehearsal
+     * @param array<string, mixed> $r0
+     * @param array{0: int, 1: int} $z
+     * @param list<array<int, mixed>> $xx
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function collectRaumUndUebergaenge(
+        PDO $db,
+        array $rehearsal,
+        array $r0,
+        array $z,
+        array $xx,
+        bool $confirmed,
+        int $overrideVormerkungen,
+    ): array {
+        $w = [];
         $rs = q(
             $db,
             "SELECT t.*, x.building, x.public_passage, x.studio FROM rehearsal t JOIN room x ON x.id=t.room
@@ -97,7 +136,7 @@ final class RehearsalGuard
                     }
                 }
                 if (schnitt($z[0] - $h, $z[1] + $x, $p[0] - $k, $p[1] + $y)) {
-                    if ($fix && $s['status'] == 'V' && $overrideVormerkungen) {
+                    if ($confirmed && $s['status'] == 'V' && $overrideVormerkungen) {
                         $w[] = $s;
                         continue;
                     }
