@@ -12,3 +12,23 @@ Signal: Understandability (PHPMD codesize at default limits) and Domain critical
 Observable behaviour of the application stays the same; this is structure only.
 
 ## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+Combined with ticket 35 in one merge unit (helpers gathered first, then this deepen on the same branch).
+
+- **Deepened module:** `RehearsalGuard` — same public job (`assertAllowed`), implementation split so Bestätigung, Personenverfügbarkeit, and Raumbelegung/Übergangszeiten are named private methods instead of one 140-line body.
+- **Seam:** `RehearsalGuard::assertAllowed(\PDO $db, array $rehearsal, int $overrideVormerkungen = 0): array` unchanged; `pruef()` wrapper unchanged.
+- **Interface:** still one public method; private methods are internal seams only.
+- **Locality:** keep Guard in `src/RehearsalGuard.php`; after ticket 35, slot/time helpers live in `DispositionHelpers` (still reached via existing wrappers from the Guard).
+- **Tests that survive:** `tests/Integration/Disposition/RehearsalGuardTest.php` (and new helper pins from 35). No rewrite of the Guard pin.
+- **Pin:** existing characterization tests in `RehearsalGuardTest` — Vormerkung OK; barefoot without floor_ok blocked; wrapper equals Guard. Kind: characterization (already on main). Equivalence script not chosen.
+- **What changes and where:** private methods on `RehearsalGuard` for (1) Bestätigung prerequisites, (2) person-slot checks, (3) other-rehearsal room / photo / transition checks; `assertAllowed` only orchestrates.
+- **Slices (shared with 35):** (1) pin; (2) extract `DispositionHelpers`; (3) split Guard methods; (4) Docker checks green.
+- **Done when:** same Docker checks as ticket 35; Guard pin cases unchanged; `assertAllowed` is an orchestrator (PHPMD-style complexity no longer concentrated in one method body).
+- **Decisions:** Default — private methods named after Geschäftsregeln groups (Bestätigung / Personen / RaumUndUebergaenge), not one extract-per-block for length alone. Same merge unit as ticket 35.
+- **This merge request:** delivers the whole of tickets 34 and 35.
+
