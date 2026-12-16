@@ -1,6 +1,6 @@
 # Introduce PHPStan Deprecation Rules
 
-Status: claimed
+Status: done
 Blocked by: 17
 
 Search words: PHPStan Deprecation Rules, PHPStan
@@ -36,3 +36,7 @@ Delivers tickets 19 (PHPMD), 20 (coverage floor), 21 (PHPStan deprecation rules)
 
 **Merge (after Driver approval):** git checkout main && git merge --ff-only refactor/19-22-guardrails-tooling; set Status done on tickets 19–22 and note merge here.
 
+
+### Merged
+
+Branch `refactor/19-22-guardrails-tooling` merged into `main` (local ff-only).
