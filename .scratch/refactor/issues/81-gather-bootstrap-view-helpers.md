@@ -22,3 +22,10 @@ Plan
 
 Same plan as ticket 80 (combined merge unit). Deepened module for this ticket: `Theater\Http\ViewHelpers`. Seam: static methods `val`, `h`, `linkTo`, `postTo`, `options`, `statusText`, `dayPicker`, `seite`. Templates and controllers switch to `ViewHelpers::…`; `seite` still requires `templates/layout.php`. Done when and Decisions: see ticket 80 plan comment (one MR for 80+81, static methods, migrate-then-delete, URLs/HTML unchanged).
 
+
+<!-- continuous-refactoring:comment -->
+Prepared branch (UNMERGED — leave for Driver):  at . Holds:  and  (instance methods); every former bootstrap helper call site migrated;  and  deleted; empty  removed earlier;  scanFiles cleared;  /  use Composer autoload. Browser URLs unchanged.
+
+**Checks (Docker):** phpunit OK (190 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1056/1056 lines).
+
+**Decision note:** plan default of static methods was switched to instance methods during implement so PHPMD StaticAccess stays green (same style as ticket 79).
