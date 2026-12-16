@@ -129,3 +129,26 @@ Branch `refactor/75-psr4-rehearsal-cluster` delivers **part** of ticket 75: migr
 ### Merged part 3
 
 Branch `refactor/75-psr4-rehearsal-cluster` merged into `main` (local ff-only). Rehearsal* under Theater\\Rehearsal\\; remainder still open.
+
+<!-- continuous-refactoring:comment -->
+### Prepared for Driver (local, no forge) — part 4 (Casting + Board + AppFront)
+
+Branch `refactor/75-psr4-casting-board-appfront` delivers the **remaining part** of ticket 75: migrate Casting, Board and AppFront into `Theater\` under the existing PSR-4 map (plan slice 6), and drop the last class-file `require_once`s from `index.php`.
+
+**What this part holds:**
+- `Theater\Casting\{CastChange, BesetzungList, Rolle, MiniOrm}` (`CastRoleOrm.php` split into one-class-per-file)
+- `Theater\Board\{DayBoard, BrettBoard}`
+- `Theater\Http\AppFront`
+- Characterization tests brought each module to 100% line coverage before the move; call sites and Integration tests updated with `use` imports
+- Root class files removed; `index.php` only loads procedural scripts + autoload; `mvc.php` / `casting.php` / `brett.php` import the FQCNs
+- PHPStan level 10 kept green with `@var` annotations (no predicate/coercion/failure-mode changes)
+- AppFront session setup made idempotent for repeated in-process dispatch (`session_status` guard + `@mkdir`); HTTP paths / behaviour unchanged
+- Controllers / multi-class scripts (`mvc.php`, `casting.php`, `modern.php`) and browser templates stay at `src/` as planned
+
+**Checks (Docker):** phpunit OK (162 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (948/948 lines).
+
+**One fact:** each migrated FQCN loads via Composer PSR-4 (`class_exists`); proved by running `class_exists` in Docker after the move.
+
+**Review:** Spec matches plan slice 6; pin commit precedes the move; no Standards findings to fix. Dismissed: `Rolle` has no dedicated `CoversClass` test — property bag only, exercised via `MiniOrmTest` `UsesClass`.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-casting-board-appfront`. After merge this ticket’s listed domain modules are all under `Theater\`; mark `Status: done` (controllers/templates remain a follow-up outside this ticket’s Where).
