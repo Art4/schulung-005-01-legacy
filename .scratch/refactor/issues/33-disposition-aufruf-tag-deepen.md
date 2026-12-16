@@ -29,3 +29,20 @@ Plan
 - **Done when:** `docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; pinned Bestellung / Tagesplan cases unchanged.
 - **Decisions:** Default — transitional classes beside `RehearsalScheduler` / `RehearsalGuard` (non-`Theater\`) for the same PHPStan/PHPMD reasons as tickets 30–32. Deliver both extracts in one merge unit (ticket 33 alone; 34–35 stay for later runs).
 - **This merge request:** delivers the whole ticket (both modules + pins + wrappers).
+
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/33-disposition-aufruf-tag-deepen` (tip `de1ce1c`) delivers the whole ticket, and files Investigation tickets 34–35 on the same branch for later runs.
+
+Pin: characterization tests in `tests/Integration/Disposition/RehearsalCallTest.php` and `DayBoardTest.php` (einsatz; cancelled probe blocked; aushang; mitglied; controller delegates). Committed before the extract.
+
+Change: `src/RehearsalCall.php` holds former `aufrufAction` plus `festschreiben` / `gefroren`; `src/DayBoard.php` holds former `tagAction`; controller methods are one-line delegates; `src/index.php` requires the new classes. `listeAction` / `wahl` stay on the controller.
+
+Checks (Docker): phpunit OK (16 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Review notes: duplicated private `wahl` on both modules left for a later gather; one-line controller delegates are intentional (same pattern as tickets 30–32).
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/33-disposition-aufruf-tag-deepen`, then set ticket 33 `Status: done` and note the merge. Tickets 34 and 35 stay open.
