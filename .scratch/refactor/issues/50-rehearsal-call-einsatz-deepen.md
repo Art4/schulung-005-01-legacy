@@ -1,6 +1,6 @@
 # Deepen RehearsalCall by splitting einsatz validation and insert
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalCall.php` — `einsatz()` from line 39, the body deepened at top level in ticket 37 from `DispositionController::aufrufAction`.
@@ -33,3 +33,7 @@ Tip: `8dde489eb1c4c65be454d91ed87d31979feec1ca` (branch tip; use git rev-parse)
 See ticket 48 for pin, change and checks. Merge after Driver approval: `git checkout main && git merge --ff-only refactor/48-50-disposition-deepen-gather`, then set tickets 48–50 `Status: done`.
 
 
+
+### Merged
+
+Branch `refactor/48-50-disposition-deepen-gather` merged into `main` (local ff-only).

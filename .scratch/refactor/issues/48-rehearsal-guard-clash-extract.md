@@ -1,6 +1,6 @@
 # Extract room and transition Prüflogik from RehearsalGuard into a dedicated module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/RehearsalGuard.php` — class from line 9; room clash / Requisite / Personenübergänge still live as private methods on the same type as Bestätigung and Personen checks (`collectRaumUndUebergaenge` from line 146 through `oeffentlicherDurchgangMinuten` at line 352). Ticket 45 deepened the private bodies and left class Excess for a later extract.
@@ -51,3 +51,7 @@ Checks (Docker): phpunit OK (36 tests); phpstan analyse OK; php-cs-fixer check z
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/48-50-disposition-deepen-gather`, then set tickets 48–50 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
 
 
+
+### Merged
+
+Branch `refactor/48-50-disposition-deepen-gather` merged into `main` (local ff-only).

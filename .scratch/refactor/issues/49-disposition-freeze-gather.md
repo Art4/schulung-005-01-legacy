@@ -1,6 +1,6 @@
 # Gather festschreiben behind one Disposition freeze module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: duplicated freeze of Ensemble-Aufrufe — private `gefroren` / `festschreiben` on `RehearsalScheduler` (`src/RehearsalScheduler.php:151`–`:170`) and public `gefroren` / `festschreiben` on `RehearsalCall` (`src/RehearsalCall.php:94`–`:113`). `DayBoard::aushang` calls `RehearsalCall::festschreiben`. Both copies insert into `called` for troupe slots then `frozen`.
@@ -33,3 +33,7 @@ Tip: `8dde489eb1c4c65be454d91ed87d31979feec1ca` (branch tip; use git rev-parse)
 See ticket 48 for pin, change and checks. Merge after Driver approval: `git checkout main && git merge --ff-only refactor/48-50-disposition-deepen-gather`, then set tickets 48–50 `Status: done`.
 
 
+
+### Merged
+
+Branch `refactor/48-50-disposition-deepen-gather` merged into `main` (local ff-only).
