@@ -52,7 +52,7 @@ Branch
 
 Prepared for Driver review (local, unmerged; no forge).
 
-Branch `refactor/87-rector-type-declarations-prepared-set` at `f20056ab14af5599b34f8ac7469cea88746feeb3`.
+Branch `refactor/87-rector-type-declarations-prepared-set` at `8d653272a0117fefe918b56847d1fb7d461dfeef`.
 
 Holds:
 - `rector.php`: removed `withTypeCoverageLevel(64)`; `withPreparedSets(..., typeDeclarations: true)` — native Rector prepared set; no `art4/rector-bc-library`
