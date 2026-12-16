@@ -1,0 +1,47 @@
+# Raise Rector: Type Coverage Set to full TypeDeclarationLevel
+
+Status: ready-for-agent
+Blocked by:
+
+Search words: Rector: Type Coverage Set, Rector, type coverage, withTypeCoverageLevel
+
+Raise declared type coverage from the current `withTypeCoverageLevel(10)` to the full Rector TypeDeclarationLevel rule set (65 rules; level 64 enables every rule). Earlier tickets 16 (level 1) and 85 (paths + re-apply, level raised to 10) left the Stage only partly applied against the agreed degree: all TypeDeclarationLevel rules with a clean dry-run.
+
+**Where:** `rector.php`; PHP under `src/Theater`, `tests/Unit`, and `tests/Integration`.
+
+**Problem:** Fulfilment for Rector type coverage needs the typing suites fully applied at the agreed degree. Level 10 enables only the first ~11 of 65 rules. The project has no external BC promise, so Rector’s native `withTypeCoverageLevel` path is used (not `art4/rector-bc-library`).
+
+**Signal:** `rector.php` has `->withTypeCoverageLevel(10)`; vendor `TypeDeclarationLevel::RULES` has 65 entries; dry-run is clean at level 10.
+
+**Merge request will contain:** bump `withTypeCoverageLevel` to 64 (or equivalent full type-declarations coverage without duplicating conflicting sets); one or more commits of Rector `process` output until dry-run is clean; php-cs-fixer follow-up if Rector leaves style drift; no HTML-template rewrites; browser URLs and observable behaviour unchanged.
+
+## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+
+Plan
+
+What changes and where
+- `rector.php`: raise `withTypeCoverageLevel(10)` to `withTypeCoverageLevel(64)` so every rule in Rector’s TypeDeclarationLevel list (65 rules, indices 0–64) is enabled. Do not enable `withPreparedSets(typeDeclarations: true)` alongside it (conflicts with the level API). Do not add `art4/rector-bc-library`.
+- Run Rector’s own `process` on the existing paths (`src/Theater`, `tests/Unit`, `tests/Integration`) until dry-run is clean.
+- Apply php-cs-fixer only where Rector left style drift; no hand-typed type annotations beyond what Rector emits.
+
+Slices
+1. Config: set `withTypeCoverageLevel(64)` (one commit with Rector process output, or config then process if the process diff is large).
+2. php-cs-fixer follow-up on files Rector left off style, if any (one commit).
+
+Done when
+- `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/rector process --dry-run` reports no remaining changes.
+- Same Docker wrapper: `phpunit`, `phpstan analyse`, `php-cs-fixer check --config=.php-cs-fixer.dist.php --using-cache=no`, `phpmd analyze src/Theater --ruleset phpmd.xml.dist`, and Theater coverage floor (`XDEBUG_MODE=coverage`) all green.
+- Browser URLs and observable behaviour unchanged.
+
+Decisions
+- Larger merge unit: jump from level 10 to 64 in one branch (AGENTS.md prefers larger tooling rollouts when checks stay green).
+- Native Rector type-coverage path (BC promise none); no BC library.
+- Level 64 is the max index of TypeDeclarationLevel::RULES (65 rules); values above clamp to the same set.
+- If the full jump fails checks after Rector output, bisect with large steps (e.g. 10→30→50→64) and keep the highest green level; document under Decisions if short of 64.
+
+Branch
+`refactor/86-rector-type-coverage-full`
