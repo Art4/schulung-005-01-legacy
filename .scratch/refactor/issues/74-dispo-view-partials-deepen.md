@@ -25,4 +25,4 @@ Prepared branch for merge (no remote forge).
 
 Branch `refactor/72-74-sprachfreigabe-lifecycle-view` delivers tickets 72, 73 and 74 together.
 
-Tip: `0a42d0335ecb237b3a9af7e133b1a4c4c27150ca` (use `git rev-parse`) — see ticket 72 for pin, change and checks.
+Tip: `c88385f0bd265a1a2f30e9dcf7d45ce03258c9e5` (use `git rev-parse`) — see ticket 72 for pin, change and checks.
