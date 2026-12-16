@@ -32,3 +32,20 @@ Combined with tickets 36 and 38 in one merge unit (same Disposition area; larger
 - **Decisions:** Default — private methods named after Bestellung ops groups (Einsatz / SlotAendern). Same merge unit as 36 and 38.
 - **This merge request:** delivers the whole of tickets 36, 37 and 38.
 
+### Prepared for Driver (local, no forge)
+
+<!-- continuous-refactoring:comment -->
+Prepared branch for merge (no remote forge).
+
+Branch `refactor/36-38-disposition-deepen` delivers tickets 36, 37 and 38 together.
+
+Pin: existing `RehearsalSchedulerTest`, `RehearsalCallTest`, and `DispositionHelpersTest` stayed green before structure moved (19 tests total suite).
+
+Change: `RehearsalScheduler::apply` orchestrates Absagen / ValidierenUndBauen / Persistieren / Nachbuchung; `RehearsalCall::apply` orchestrates Einsatz / SlotAendern; `DispositionHelpers::nummern` / `pausen` orchestrate named private steps.
+
+Checks (Docker): phpunit OK (19 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; coverage floor still 100 percent on src/Theater.
+
+Review notes: festschreiben remains duplicated on Scheduler and Call (left by plan); no new public types.
+
+Merge after Driver approval: `git checkout main && git merge --ff-only refactor/36-38-disposition-deepen`, then set tickets 36–38 `Status: done` and note the merge. Housekeeping 29 stays open (due 2026-12-23).
+
