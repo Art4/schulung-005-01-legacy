@@ -14,3 +14,8 @@ Every unit test also names what it runs without covering (`#[UsesClass]` / `#[Us
 ### Plan
 
 Batched with tickets 25 and 27 on branch `refactor/25-27-coverage-metadata`. See ticket 25 Plan for slices and Done when. No Integration/Functional suites yet — size attributes deferred until those folders hold tests. `RequestTest` needs no `#[UsesClass]` (only covers `Request`).
+
+### Branch `refactor/25-27-coverage-metadata`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review with ticket 25. See ticket 25 for checks and merge instructions.

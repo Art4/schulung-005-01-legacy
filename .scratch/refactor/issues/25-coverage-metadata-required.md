@@ -20,3 +20,20 @@ Batched with tickets 26 and 27 on branch `refactor/25-27-coverage-metadata` (AGE
 - **Done when (Docker):** plain `phpunit` green; coverage run with `XDEBUG_MODE=coverage` green and line coverage ≥ `.coverage-floor`; no risky tests.
 - **Decisions:** default — batch 25–27 in one reviewable merge unit; PHPUnit 11 attributes (not annotations).
 - **This merge request:** delivers tickets 25, 26, and 27 together.
+
+### Branch `refactor/25-27-coverage-metadata`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge).
+
+Delivers tickets 25 (coverage metadata required), 26 (strict metadata), 27 (coverage complete) as one Guardrails tooling merge unit, plus in-place tickets 23–24 filed on the same branch.
+
+**Checks (Docker):**
+- phpunit — OK (1 test)
+- coverage with XDEBUG_MODE=coverage — Classes/Methods/Lines 100%; `.coverage-floor` = 100
+- phpstan analyse — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater — OK
+- rector process --dry-run — OK
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/25-27-coverage-metadata`; set `Status: done` on tickets 25–27 and note the merge here.

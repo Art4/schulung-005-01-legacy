@@ -14,3 +14,8 @@ Bring every measured class under a test of its own so no production code changes
 ### Plan
 
 Batched with tickets 25 and 26 on branch `refactor/25-27-coverage-metadata`. Scope today is only `Theater\Http\Request`, already covered by `RequestTest` with `#[CoversClass]`. After metadata flags, re-measure; if still 100 %, keep `.coverage-floor` at 100 and close with evidence — no further characterization tests required unless coverage drops.
+
+### Branch `refactor/25-27-coverage-metadata`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review with ticket 25. Coverage stayed at 100% after metadata; no extra characterization tests. See ticket 25 for checks and merge instructions.
