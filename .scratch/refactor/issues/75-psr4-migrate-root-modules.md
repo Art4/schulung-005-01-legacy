@@ -102,3 +102,26 @@ Branch `refactor/75-psr4-disposition-cluster` (HEAD `0a4bd7f`) addresses Driver 
 ### Merged part 2
 
 Branch `refactor/75-psr4-disposition-cluster` merged into `main` (local ff-only). Disposition* under Theater\\Disposition\\; remainder still open.
+
+<!-- continuous-refactoring:comment -->
+### Prepared for Driver (local, no forge) — part 3 (Rehearsal cluster)
+
+Branch `refactor/75-psr4-rehearsal-cluster` delivers **part** of ticket 75: migrate the whole Rehearsal\* cluster into `Theater\Rehearsal\` under the existing PSR-4 map.
+
+**What this part holds:**
+- `Theater\Rehearsal\{RehearsalGuard, RehearsalClash, RehearsalTransition, RehearsalScheduler, RehearsalCall}`
+- Characterization tests brought each module to 100% line coverage before the move (incl. new `RehearsalClashTest`); call sites and Integration tests updated with `use` imports
+- Root `src/Rehearsal*.php` removed; `index.php` no longer `require_once`s them; `dispo.php` / `mvc.php` import the FQCNs
+- PHPStan level 10 kept green with `@var` annotations (no predicate/coercion/failure-mode changes)
+- Browser paths / HTTP behaviour unchanged
+
+**Still open for later parts:** Casting (incl. Rolle/MiniOrm split), Board (DayBoard, BrettBoard), AppFront.
+
+**Checks (Docker):** phpunit OK (127 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (629/629 lines).
+
+**One fact:** each migrated FQCN loads via Composer PSR-4 (`class_exists`); proved by running `class_exists` in Docker after the move.
+
+**Review:** Spec matches plan slice 5 (Rehearsal cluster); pin commit precedes the move; no Standards findings to fix.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-rehearsal-cluster`. Ticket stays open for remaining modules.
+
