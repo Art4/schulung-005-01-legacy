@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
-use DispoFehler;
+use Theater\DispoFehler;
 use DispositionSupport;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;

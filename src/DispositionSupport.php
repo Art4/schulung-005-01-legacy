@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Kalender / Zeit (incl. band/schnitt) and Probe/Raum/Person/Sprache lookups formerly procedural in dispo.php.
  * Transitional module beside {@see DispositionHelpers} until the disposition edge is fully under Theater\.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
+use Theater\DispoFehler;
 use DayBoard;
-use DispoFehler;
 use DispositionController;
 use DispositionFreeze;
 use PDO;

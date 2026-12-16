@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
 use Theater\Http\Request;
+use Theater\Http\Response;
 
 /**
  * HTTP front formerly inlined in {@see dispatch()} in index.php.

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Rolle persistence formerly inlined in casting.php beside BesetzungController.
  * Transitional beside {@see CastChange} until casting sits under Theater\.

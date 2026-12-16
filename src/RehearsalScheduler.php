@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Termin lifecycle formerly inline in {@see DispositionController::terminAction()}.
  * Transitional module beside {@see RehearsalGuard} until the disposition edge is fully under Theater\.

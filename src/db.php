@@ -29,8 +29,6 @@ function one($d, $s, $a = [])
     return $row === false ? null : $row;
 }
 
-class DispoFehler extends RuntimeException {}
-
 function schreibe($d, $f)
 {
     $d->exec('BEGIN IMMEDIATE');

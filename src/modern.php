@@ -1,6 +1,7 @@
 <?php
 
 use Theater\Http\Request;
+use Theater\Http\Response;
 
 final class RaumplanService
 {

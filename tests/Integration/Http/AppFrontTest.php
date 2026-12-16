@@ -9,8 +9,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
-use Response;
 use Theater\Http\Request;
+use Theater\Http\Response;
 
 #[Medium]
 #[CoversClass(AppFront::class)]

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
+use Theater\DispoFehler;
 use CastChange;
-use DispoFehler;
 use DispositionLifecycle;
 use DispositionList;
 use MiniOrm;

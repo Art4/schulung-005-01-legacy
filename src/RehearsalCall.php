@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Slot Bestellung formerly inline in {@see DispositionController::aufrufAction()}.
  * Transitional module beside {@see RehearsalScheduler} until the disposition edge is fully under Theater\.

@@ -3,6 +3,13 @@ parameters:
     paths:
         - src/Theater
         - tests/Unit
+    scanFiles:
+        - src/db.php
+        - src/dispo.php
+        - src/view.php
+        - src/mvc.php
+        - src/casting.php
+        - src/modern.php
     excludePaths:
         - vendor
 

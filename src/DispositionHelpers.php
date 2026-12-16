@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Person-slot expansion helpers formerly procedural in dispo.php.
  * Time-window primitives live in {@see DispositionSupport}.

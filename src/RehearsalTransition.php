@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Personenübergänge formerly private on {@see RehearsalClash}.
  * Transitional beside Clash until the disposition edge sits under Theater\.

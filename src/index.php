@@ -3,8 +3,8 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Theater\Http\Request;
+use Theater\Http\Response;
 
-require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/view.php';
 require_once __DIR__ . '/dispo.php';

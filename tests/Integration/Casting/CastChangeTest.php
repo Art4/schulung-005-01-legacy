@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Casting;
 
+use Theater\DispoFehler;
 use BesetzungController;
 use CastChange;
-use DispoFehler;
 use MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;

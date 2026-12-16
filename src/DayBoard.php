@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 require_once __DIR__ . '/DispositionPersonConstraints.php';
 
 /**

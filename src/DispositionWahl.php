@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Theater\DispoFehler;
+
 /**
  * Foreign-key selection check formerly copied as wahl on Scheduler / Call / DayBoard / controller.
  * Transitional module beside {@see DispositionSupport} until the disposition edge is fully under Theater\.

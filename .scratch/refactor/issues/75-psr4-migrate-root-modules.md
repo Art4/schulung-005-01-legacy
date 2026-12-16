@@ -37,4 +37,25 @@ Plan
 - **Slices:** (1) pin — run existing Integration suite green on main tip. (2) phpstan `scanFiles`. (3) migrate `DispoFehler` + `Response` + update call sites. (4) migrate Disposition\* cluster. (5) migrate Rehearsal\* cluster. (6) migrate Casting + Board + AppFront; split CastRoleOrm. (7) remove obsolete root class files and index requires; dump-autoload; phpstan/phpmd/coverage green.
 - **Done when:** `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit` green; `phpstan analyse` OK; `php-cs-fixer check` zero fixable; `phpmd analyze src/Theater` OK; Theater coverage floor holds; `class_exists` for each migrated FQCN via Composer autoload; no `require_once` of the migrated class files from `index.php`; browser paths unchanged.
 - **Decisions:** Default — domain subnamespaces under `Theater\` (matches `Theater\Http\Request`), not a flat `Theater\` root. Default — leave `DispositionController` / `BesetzungController` / `modern.php` classes for a follow-up so entry scripts stay reviewable. Default — `scanFiles` for procedural helpers rather than rewriting them in this unit. BC promise none → public PHP names change with the move; HTTP URLs and HTML/SQL outcomes stay identical. Principle weighed: Strangler Fig — modules move behind the existing autoload map; technique: move + update imports.
-- **This merge request:** delivers the whole ticket.
+- **This merge request:** delivers **part** — `Response` + `DispoFehler` (+ phpstan `scanFiles`). Remaining root-level domain modules stay for follow-up parts (coverage floor).
+
+<!-- continuous-refactoring:comment -->
+### Prepared for Driver (local, no forge) — part 1
+
+Branch `refactor/75-psr4-migrate-root-modules` delivers **part** of ticket 75: migrate `Response` and `DispoFehler` into `Theater\` under the existing PSR-4 map.
+
+**What this part holds:**
+- `Theater\Http\Response` (`src/Theater/Http/Response.php`); `src/http.php` is a stub pointer
+- `Theater\DispoFehler` (`src/Theater/DispoFehler.php`); removed from `src/db.php`
+- Call sites and tests updated with `use` imports; unit tests for both types
+- `phpstan.neon` `scanFiles` for procedural helpers (`db.php`, `dispo.php`, `view.php`, `mvc.php`, `casting.php`, `modern.php`) so later Theater modules can analyse against them
+- Browser paths / HTTP behaviour unchanged
+
+**Why only this part:** Moving the remaining root-level domain modules into `src/Theater/` pulls them under the Theater coverage floor (100%). Existing Integration characterization does not yet cover those modules at 100% line coverage; bringing them in would lower the floor. Follow-up parts migrate further clusters once coverage (or scoped pins) allow.
+
+**Checks (Docker):** phpunit OK (76 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100%.
+
+**Review:** Spec matches this part of the plan; no Standards findings.
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-migrate-root-modules`. Ticket stays open for remaining modules.
+
