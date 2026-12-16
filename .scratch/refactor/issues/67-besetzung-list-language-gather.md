@@ -1,6 +1,6 @@
 # Gather Besetzung probe language label behind BesetzungList
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/casting-view.php` — line 6. After ticket 58 moved Besetzung index queries into `BesetzungList::load`, the template still calls `sprache($d, $probe)` to show the probe language next to day and start.
@@ -30,3 +30,7 @@ Branch `refactor/66-68-list-aushang` delivers tickets 66, 67 and 68 together.
 Tip: `c1be99492e65e22ea63f2ed7873e7522228dd9e8` (rework tip after Driver request-changes; use git rev-parse)
 
 See ticket 66 for pin, change and checks. Merge after Driver approval: git checkout main && git merge --ff-only refactor/66-68-list-aushang, then set tickets 66-68 Status: done.
+
+### Merged
+
+Branch `refactor/66-68-list-aushang` merged into `main` (local ff-only).

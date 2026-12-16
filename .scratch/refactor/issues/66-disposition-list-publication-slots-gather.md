@@ -1,6 +1,6 @@
 # Gather publication and slot ensemble names behind DispositionList
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/dispo-view.php` — lines 19 and 73–75. After tickets 54 and 60 moved Proben / lookups / Zusatzbestellung / Ensemble into `DispositionList::load`, the Disposition template still runs a live `publication` query and resolves Ensemble Bestellung names via `aufruf` + `personName` inside the HTML.
@@ -48,3 +48,7 @@ Change: DispositionList `published` + `member_names`; BesetzungList `probeLangua
 Checks (Docker): phpunit OK; phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK.
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/66-68-list-aushang`, then set tickets 66–68 `Status: done`.
+
+### Merged
+
+Branch `refactor/66-68-list-aushang` merged into `main` (local ff-only).
