@@ -137,7 +137,7 @@ final class RehearsalCall
             throw new DispoFehler('Bestellung nicht gefunden.');
         }
         if ($op == 'aufnahme') {
-            q($db, 'UPDATE slot SET recorded=? WHERE id=?', [1 - $s['recorded'], $s['id']]);
+            $this->aufnahmeUmschalten($db, $s);
 
             return;
         }
@@ -147,15 +147,41 @@ final class RehearsalCall
             throw new DispoFehler('Ensemble und Person wählen.');
         }
         if ($op == 'gruppen_ausnahme') {
-            q($db, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', [$s['id'], $person]);
-            q($db, 'DELETE FROM called WHERE slot=? AND person=?', [$s['id'], $person]);
+            $this->gruppenAusnahme($db, $s, $person);
         } elseif ($op == 'nachbestellen') {
-            if ((new DispositionFreeze())->gefroren($db, $r['id'])) {
-                q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
-            } else {
-                q($db, 'DELETE FROM exclusion WHERE slot=? AND person=?', [$s['id'], $person]);
-            }
+            $this->nachbestellen($db, $r, $s, $person);
         }
+    }
+
+    /**
+     * @param array<string, mixed> $s
+     */
+    private function aufnahmeUmschalten(PDO $db, array $s): void
+    {
+        q($db, 'UPDATE slot SET recorded=? WHERE id=?', [1 - $s['recorded'], $s['id']]);
+    }
+
+    /**
+     * @param array<string, mixed> $s
+     */
+    private function gruppenAusnahme(PDO $db, array $s, int $person): void
+    {
+        q($db, 'INSERT OR IGNORE INTO exclusion VALUES (?,?)', [$s['id'], $person]);
+        q($db, 'DELETE FROM called WHERE slot=? AND person=?', [$s['id'], $person]);
+    }
+
+    /**
+     * @param array<string, mixed> $r
+     * @param array<string, mixed> $s
+     */
+    private function nachbestellen(PDO $db, array $r, array $s, int $person): void
+    {
+        if ((new DispositionFreeze())->gefroren($db, $r['id'])) {
+            q($db, 'INSERT OR IGNORE INTO called VALUES (?,?)', [$s['id'], $person]);
+
+            return;
+        }
+        q($db, 'DELETE FROM exclusion WHERE slot=? AND person=?', [$s['id'], $person]);
     }
 
     private function wahl(PDO $db, string $table, mixed $val): ?int
