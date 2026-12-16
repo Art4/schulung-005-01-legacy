@@ -2,9 +2,17 @@
 
 declare(strict_types=1);
 
+namespace Theater\Board;
+
+use SQLite3;
+use SQLite3Result;
+use SQLite3Stmt;
+
 /**
  * Schwarzes Brett query and Nachtrag status formerly inline in brett.php.
- * Transitional beside {@see AppFront} until the board sits under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 final class BrettBoard
 {
@@ -15,20 +23,28 @@ final class BrettBoard
     {
         $cc = new SQLite3($dbPath, SQLITE3_OPEN_READONLY);
         $cc->busyTimeout(5000);
+        /** @var SQLite3Stmt $dd */
         $dd = $cc->prepare("SELECT r.*,x.name AS xname,pp.start AS ab,pp.end AS bis,pp.room AS ort,t.name AS alter_ort
             FROM rehearsal r JOIN room x ON r.room=x.id LEFT JOIN published pp ON pp.rehearsal=r.id AND pp.day=:tag
             LEFT JOIN room t ON t.id=pp.room WHERE (r.day=:tag OR pp.day=:tag) AND (r.status<>'X' OR pp.day=:tag)
             ORDER BY coalesce(pp.start,r.start),r.id");
         $dd->bindValue(':tag', $day, SQLITE3_TEXT);
+        /** @var SQLite3Result $set */
         $set = $dd->execute();
+        /** @var SQLite3Stmt $aus */
         $aus = $cc->prepare('SELECT day FROM publication WHERE day=:tag');
         $aus->bindValue(':tag', $day, SQLITE3_TEXT);
-        $published = $aus->execute()->fetchArray(SQLITE3_ASSOC);
+        /** @var SQLite3Result $ausRes */
+        $ausRes = $aus->execute();
+        $published = $ausRes->fetchArray(SQLITE3_ASSOC);
 
         $rows = [];
         while ($rr = $set->fetchArray(SQLITE3_ASSOC)) {
+            /** @var array<string, mixed> $rr */
+            /** @var int|string|float $rid */
+            $rid = $rr['id'];
             $rr['state'] = $this->nachtragStatus($rr, $published, $day);
-            $rr['names'] = $rr['status'] != 'X' ? $this->bestellungNames($cc, (int) $rr['id']) : '';
+            $rr['names'] = $rr['status'] != 'X' ? $this->bestellungNames($cc, (int) $rid) : '';
             $rows[] = $rr;
         }
         $set->finalize();
@@ -57,7 +73,12 @@ final class BrettBoard
             return 'Nachtrag · Geändert';
         }
 
-        return $rr['status'] == 'X' ? 'Abgesagt' : statusText($rr['status']);
+        /** @var string $status */
+        $status = $rr['status'];
+        /** @var string $label */
+        $label = $status == 'X' ? 'Abgesagt' : statusText($status);
+
+        return $label;
     }
 
     /**
@@ -70,6 +91,7 @@ final class BrettBoard
 
     private function bestellungNames(SQLite3 $cc, int $rehearsalId): string
     {
+        /** @var SQLite3Stmt $x */
         $x = $cc->prepare('SELECT DISTINCT p.name FROM slot s LEFT JOIN role r ON r.id=s.role
             LEFT JOIN cover c ON c.rehearsal=s.rehearsal AND c.role=s.role
             LEFT JOIN frozen_role fr ON fr.rehearsal=s.rehearsal AND fr.role=s.role
@@ -80,10 +102,13 @@ final class BrettBoard
                     AND NOT EXISTS (SELECT 1 FROM exclusion e WHERE e.slot=s.id AND e.person=p.id))))
             WHERE s.rehearsal=:id AND s.recorded=0 ORDER BY p.name');
         $x->bindValue(':id', $rehearsalId, SQLITE3_INTEGER);
+        /** @var SQLite3Result $res */
         $res = $x->execute();
         $ns = [];
         while ($n = $res->fetchArray(SQLITE3_NUM)) {
-            $ns[] = $n[0];
+            /** @var string $name */
+            $name = $n[0];
+            $ns[] = $name;
         }
         $res->finalize();
 

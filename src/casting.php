@@ -1,5 +1,9 @@
 <?php
 
+use Theater\Casting\BesetzungList;
+use Theater\Casting\CastChange;
+use Theater\Casting\MiniOrm;
+
 class BesetzungController
 {
     public $d;

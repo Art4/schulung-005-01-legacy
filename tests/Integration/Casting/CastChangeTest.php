@@ -6,8 +6,8 @@ namespace Theater\Tests\Integration\Casting;
 
 use Theater\DispoFehler;
 use BesetzungController;
-use CastChange;
-use MiniOrm;
+use Theater\Casting\CastChange;
+use Theater\Casting\MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -28,8 +28,6 @@ final class CastChangeTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/CastRoleOrm.php';
-        require_once dirname(__DIR__, 3) . '/src/CastChange.php';
         require_once dirname(__DIR__, 3) . '/src/casting.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-cast-');

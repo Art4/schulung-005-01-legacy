@@ -1,4 +1,7 @@
 <?php
+
+use Theater\Board\BrettBoard;
+
 $board = (new BrettBoard())->load(theaterFile(), $day);
 $published = $board['published'];
 dayPicker('/brett', $day);

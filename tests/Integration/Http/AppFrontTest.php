@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Http;
 
-use AppFront;
+use Theater\Http\AppFront;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;

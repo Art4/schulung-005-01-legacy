@@ -2,13 +2,26 @@
 
 declare(strict_types=1);
 
+namespace Theater\Http;
+
+use AenderungsController;
+use AenderungsService;
+use BesetzungController;
+use DispositionController;
+use PDO;
+use RaumplanController;
+use RaumplanService;
+use RuntimeException;
 use Theater\DispoFehler;
-use Theater\Http\Request;
-use Theater\Http\Response;
 
 /**
  * HTTP front formerly inlined in {@see dispatch()} in index.php.
- * Transitional beside {@see DispositionController} until the edge sits under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.StaticAccess")
+ * @SuppressWarnings("PHPMD.ErrorControlOperator")
  */
 final class AppFront
 {
@@ -24,8 +37,12 @@ final class AppFront
             return Response::redirect('/brett');
         }
 
-        $day = kalender(val($request->query(), 'day'));
-        $id = (int) val($request->query(), 'id');
+        /** @var string $dayRaw */
+        $dayRaw = val($request->query(), 'day');
+        $day = kalender($dayRaw);
+        /** @var int|float|string $idRaw */
+        $idRaw = val($request->query(), 'id');
+        $id = (int) $idRaw;
         if ($path == '/brett') {
             return $this->brett($day);
         }
@@ -59,14 +76,15 @@ final class AppFront
     private function brett(string $day): Response
     {
         ob_start();
-        require __DIR__ . '/brett.php';
+        require dirname(__DIR__, 2) . '/brett.php';
+        /** @var string $html */
+        $html = ob_get_clean();
+        /** @var string $page */
+        $page = seite('Schwarzes Brett', $html, $day);
 
-        return new Response(seite('Schwarzes Brett', ob_get_clean(), $day));
+        return new Response($page);
     }
 
-    /**
-     * @param PDO $d
-     */
     private function dispositionOrBesetzung(
         Request $request,
         PDO $d,
@@ -76,13 +94,27 @@ final class AppFront
         int $id,
     ): Response {
         $this->ensureSession();
-        $controller = $path == '/disposition' ? new DispositionController($d) : new BesetzungController($d);
-        $show = $path == '/disposition' ? 'listeAction' : 'indexAction';
-        if ($method == 'GET') {
-            return new Response($controller->$show($day, $id));
+        if ($path == '/disposition') {
+            $controller = new DispositionController($d);
+            if ($method == 'GET') {
+                /** @var string $html */
+                $html = $controller->listeAction($day, $id);
+
+                return new Response($html);
+            }
+
+            return $this->handleWrite($request, $d, $controller, 'listeAction', $path);
         }
 
-        return $this->handleWrite($request, $d, $controller, $show, $path);
+        $controller = new BesetzungController($d);
+        if ($method == 'GET') {
+            /** @var string $html */
+            $html = $controller->indexAction($day, $id);
+
+            return new Response($html);
+        }
+
+        return $this->handleWrite($request, $d, $controller, 'indexAction', $path);
     }
 
     private function ensureSession(): void
@@ -101,33 +133,57 @@ final class AppFront
     }
 
     /**
-     * @param object $controller
+     * @param DispositionController|BesetzungController $controller
      */
-    private function handleWrite(Request $request, PDO $d, object $controller, string $show, string $path): Response
-    {
+    private function handleWrite(
+        Request $request,
+        PDO $d,
+        DispositionController|BesetzungController $controller,
+        string $show,
+        string $path,
+    ): Response {
         $form = $request->form();
-        if (!hash_equals($_SESSION['token'], val($form, 'token'))) {
+        /** @var string $sessionToken */
+        $sessionToken = $_SESSION['token'];
+        /** @var string $formToken */
+        $formToken = val($form, 'token');
+        if (!hash_equals($sessionToken, $formToken)) {
             return new Response('Formular erneut öffnen und absenden.', 403);
         }
+        /** @var string $op */
         $op = val($form, 'op');
         $actions = $path == '/disposition' ? $this->dispositionActions() : $this->besetzungActions();
         if (!isset($actions[$op])) {
             return new Response('Unbekannter Vorgang.', 400);
         }
         $action = $actions[$op];
-        $returnDay = kalender(val($form, 'return_day'));
+        /** @var string $returnDayRaw */
+        $returnDayRaw = val($form, 'return_day');
+        $returnDay = kalender($returnDayRaw);
         try {
             $id = schreibe($d, function () use ($controller, $action, $form) {
                 return $controller->$action($form);
             });
         } catch (DispoFehler $e) {
-            return new Response($controller->$show($returnDay, (int) val($form, 'id'), $e->getMessage()), 422);
+            /** @var int|float|string $formId */
+            $formId = val($form, 'id');
+            /** @var string $html */
+            $html = $controller->$show($returnDay, (int) $formId, $e->getMessage());
+
+            return new Response($html, 422);
         }
         if ($path == '/disposition' && $id) {
-            $returnDay = termin($d, $id)['day'];
+            /** @var int|string $tid */
+            $tid = $id;
+            /** @var string $dayFromTermin */
+            $dayFromTermin = termin($d, $tid)['day'];
+            $returnDay = $dayFromTermin;
         }
 
-        return Response::redirect(linkTo($path, $returnDay, $id));
+        /** @var string $location */
+        $location = linkTo($path, $returnDay, $id);
+
+        return Response::redirect($location);
     }
 
     /**

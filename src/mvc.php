@@ -1,5 +1,6 @@
 <?php
 
+use Theater\Board\DayBoard;
 use Theater\Disposition\DispositionList;
 use Theater\Disposition\DispositionWahl;
 use Theater\Rehearsal\RehearsalCall;

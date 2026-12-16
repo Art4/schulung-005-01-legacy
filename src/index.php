@@ -2,21 +2,16 @@
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+use Theater\Http\AppFront;
 use Theater\Http\Request;
 use Theater\Http\Response;
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/view.php';
 require_once __DIR__ . '/dispo.php';
-require_once __DIR__ . '/DayBoard.php';
-require_once __DIR__ . '/BrettBoard.php';
-require_once __DIR__ . '/CastRoleOrm.php';
-require_once __DIR__ . '/CastChange.php';
-require_once __DIR__ . '/BesetzungList.php';
 require_once __DIR__ . '/mvc.php';
 require_once __DIR__ . '/casting.php';
 require_once __DIR__ . '/modern.php';
-require_once __DIR__ . '/AppFront.php';
 
 if (!function_exists('dispatch')) {
     function dispatch(Request $request)

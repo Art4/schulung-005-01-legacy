@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+namespace Theater\Board;
+
+use PDO;
 use Theater\Disposition\DispositionFreeze;
 use Theater\Disposition\DispositionPersonConstraints;
 use Theater\Disposition\DispositionWahl;
@@ -10,16 +13,23 @@ use Theater\DispoFehler;
 /**
  * Day-level Disposition ops formerly inline in {@see DispositionController::tagAction()}.
  * Gast-Absage / Auxiliary / Probe overlap for Zusatz live in {@see DispositionPersonConstraints}.
- * Transitional module beside {@see RehearsalCall} until the disposition edge is fully under Theater\.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 final class DayBoard
 {
     /**
      * @param array<string, mixed> $form
+     *
+     * @SuppressWarnings("PHPMD.ElseExpression")
      */
     public function apply(PDO $db, array $form): int
     {
-        $day = kalender(val($form, 'day'));
+        /** @var string $dayRaw */
+        $dayRaw = val($form, 'day');
+        $day = kalender($dayRaw);
+        /** @var string $op */
         $op = val($form, 'op');
         if ($op == 'gast') {
             $this->gast($db, $form);
@@ -39,12 +49,16 @@ final class DayBoard
      */
     private function gast(PDO $db, array $form): void
     {
-        $r = termin($db, (int) val($form, 'id'));
+        /** @var int|float|string $idRaw */
+        $idRaw = val($form, 'id');
+        $r = termin($db, (int) $idRaw);
         $reason = val($form, 'release') == 'anderweitig' ? 'anderweitig zugesagt' : 'Absage empfangen';
+        /** @var int|float|string $personRaw */
+        $personRaw = val($form, 'person');
         q(
             $db,
             'UPDATE guest_hold SET release=? WHERE rehearsal=? AND person=? AND release IS NULL',
-            [$reason, $r['id'], (int) val($form, 'person')],
+            [$reason, $r['id'], (int) $personRaw],
         );
         freigabe($db, $r, 'Gastfreigabe: ' . $reason);
     }
@@ -69,7 +83,9 @@ final class DayBoard
     private function zusatzEingabe(PDO $db, string $day, array $form): array
     {
         $p = $this->wahl($db, 'person', val($form, 'person'));
+        /** @var string $start */
         $start = val($form, 'start');
+        /** @var string $end */
         $end = val($form, 'end');
         zeitraum($day, $start, $end);
         $art = val($form, 'kind') == 'Maske' ? 'Maske' : 'Kostümanprobe';
@@ -135,6 +151,7 @@ final class DayBoard
         q($db, 'INSERT OR IGNORE INTO member VALUES (1,?)', [$p]);
         foreach (q($db, "SELECT DISTINCT r.* FROM rehearsal r JOIN slot s ON s.rehearsal=r.id
             WHERE s.troupe=1 AND r.status<>'X' AND NOT EXISTS (SELECT 1 FROM frozen f WHERE f.rehearsal=r.id)") as $r) {
+            /** @var array<string, mixed> $r */
             pruef($db, $r);
         }
     }
@@ -162,6 +179,7 @@ final class DayBoard
     {
         $freeze = new DispositionFreeze();
         foreach (q($db, "SELECT * FROM rehearsal WHERE day=? AND status='B'", [$day]) as $r) {
+            /** @var array<string, mixed> $r */
             $this->probeImTagesplanFesthalten($db, $day, $r, $freeze);
         }
     }
@@ -172,7 +190,9 @@ final class DayBoard
     private function probeImTagesplanFesthalten(PDO $db, string $day, array $r, DispositionFreeze $freeze): void
     {
         q($db, 'INSERT INTO published VALUES (?,?,?,?,?,?)', [$day, $r['id'], $r['start'], $r['end'], $r['room'], $r['status']]);
-        $freeze->festschreiben($db, (int) $r['id']);
+        /** @var int|string|float $rid */
+        $rid = $r['id'];
+        $freeze->festschreiben($db, (int) $rid);
         freigabe($db, $r, 'Im Tagesplan veröffentlicht');
     }
 

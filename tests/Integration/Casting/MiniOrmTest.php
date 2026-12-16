@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Casting;
 
 use Theater\DispoFehler;
-use MiniOrm;
+use Theater\Casting\MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Rolle;
+use Theater\Casting\Rolle;
 
 #[Medium]
 #[CoversClass(MiniOrm::class)]
@@ -25,7 +25,6 @@ final class MiniOrmTest extends TestCase
     protected function setUp(): void
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
-        require_once dirname(__DIR__, 3) . '/src/CastRoleOrm.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-orm-');
         self::assertNotFalse($this->dbPath);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Http;
 
-use BrettBoard;
+use Theater\Board\BrettBoard;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -20,7 +20,6 @@ final class BrettBoardTest extends TestCase
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
-        require_once dirname(__DIR__, 3) . '/src/BrettBoard.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
         self::assertNotFalse($this->dbPath);
@@ -99,4 +98,5 @@ final class BrettBoardTest extends TestCase
 
         self::assertSame('Akteur', $board['rows'][0]['names']);
     }
+
 }

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Disposition;
 
 use Theater\DispoFehler;
-use CastChange;
+use Theater\Casting\CastChange;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionList;
-use MiniOrm;
+use Theater\Casting\MiniOrm;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Medium;
@@ -30,8 +30,6 @@ final class Tickets72to74PinTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/view.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/CastRoleOrm.php';
-        require_once dirname(__DIR__, 3) . '/src/CastChange.php';
         
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-72-74-');
         self::assertNotFalse($this->dbPath);

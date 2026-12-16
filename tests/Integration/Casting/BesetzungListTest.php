@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Casting;
 
-use BesetzungList;
+use Theater\Casting\BesetzungList;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
@@ -22,7 +22,6 @@ final class BesetzungListTest extends TestCase
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
-        require_once dirname(__DIR__, 3) . '/src/BesetzungList.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
         self::assertNotFalse($this->dbPath);

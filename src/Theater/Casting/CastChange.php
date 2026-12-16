@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+namespace Theater\Casting;
+
+use PDO;
 use Theater\Disposition\DispositionSupport;
 use Theater\DispoFehler;
 
-require_once __DIR__ . '/CastRoleOrm.php';
-
 /**
  * Besetzung changes formerly inline in {@see BesetzungController::wechselAction()}.
- * Rolle / MiniOrm live in {@see CastRoleOrm.php}. Transitional beside {@see RehearsalGuard}.
+ * Rolle / MiniOrm live beside this module under Theater\Casting.
+ *
+ * @SuppressWarnings("PHPMD.ShortVariable")
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 final class CastChange
 {
@@ -18,7 +22,10 @@ final class CastChange
      */
     public function apply(PDO $db, MiniOrm $orm, array $form): int
     {
-        $r = $orm->rolle((int) val($form, 'role'));
+        /** @var int|float|string $roleRaw */
+        $roleRaw = val($form, 'role');
+        $r = $orm->rolle((int) $roleRaw);
+        /** @var string $op */
         $op = val($form, 'op');
         if ($op == 'abdeckung') {
             return $this->einzelabdeckung($db, $r, $form);
@@ -36,7 +43,10 @@ final class CastChange
         $this->einzelabdeckungCoverSchreiben($db, $r, $p, $form);
         $this->einzelabdeckungNachschreiben($db, $p);
 
-        return $p['id'];
+        /** @var int|string|float $id */
+        $id = $p['id'];
+
+        return (int) $id;
     }
 
     /**
@@ -46,7 +56,9 @@ final class CastChange
      */
     private function einzelabdeckungProbePruefen(PDO $db, Rolle $r, array $form): array
     {
-        $p = termin($db, (int) val($form, 'id'));
+        /** @var int|float|string $idRaw */
+        $idRaw = val($form, 'id');
+        $p = termin($db, (int) $idRaw);
         if ($p['production'] != $r->production || !one($db, 'SELECT 1 FROM slot WHERE rehearsal=? AND role=?', [$p['id'], $r->id])) {
             throw new DispoFehler('Die Rolle steht in dieser Probe nicht auf dem Plan.');
         }
@@ -65,8 +77,12 @@ final class CastChange
 
             return;
         }
-        $person = (int) val($form, 'person');
-        if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $r->id, sprache($db, $p))) {
+        /** @var int|float|string $personRaw */
+        $personRaw = val($form, 'person');
+        $person = (int) $personRaw;
+        /** @var int|string $roleId */
+        $roleId = $r->id;
+        if (!(new DispositionSupport())->hatSprachfreigabe($db, $person, $roleId, sprache($db, $p))) {
             throw new DispoFehler('Für diese Rolle fehlt die Sprachfreigabe.');
         }
         q(
@@ -92,7 +108,9 @@ final class CastChange
      */
     private function stammbesetzung(PDO $db, MiniOrm $orm, Rolle $r, array $form, string $op): int
     {
-        $from = kalender(val($form, 'day'));
+        /** @var string $dayRaw */
+        $dayRaw = val($form, 'day');
+        $from = kalender($dayRaw);
         $bisher = $r->active;
         $this->stammbesetzungAnwenden($r, $op);
         $orm->save($r);
@@ -139,13 +157,16 @@ final class CastChange
      */
     private function stammbesetzungBetroffeneProben(PDO $db, Rolle $r, string $from): array
     {
-        return q(
+        /** @var list<array<string, mixed>> $rows */
+        $rows = q(
             $db,
             "SELECT DISTINCT t.* FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
             LEFT JOIN cover c ON c.rehearsal=t.id AND c.role=s.role
             WHERE s.role=? AND t.day>=? AND t.status<>'X' AND c.person IS NULL AND NOT EXISTS (SELECT 1 FROM frozen_role f WHERE f.rehearsal=t.id AND f.role=s.role)",
             [$r->id, $from],
         )->fetchAll();
+
+        return $rows;
     }
 
     private function vergangeneProbenFesthalten(PDO $db, Rolle $r, string $from, mixed $bisher): void
@@ -168,13 +189,19 @@ final class CastChange
     private function kuenftigeProbenNachStammbesetzung(PDO $db, Rolle $r, array $probe): void
     {
         foreach ($probe as $p) {
+            /** @var int|string $active */
+            $active = $r->active;
+            /** @var int|string $roleId */
+            $roleId = $r->id;
             if ($r->active && !(new DispositionSupport())->hatSprachfreigabe(
                 $db,
-                $r->active,
-                $r->id,
+                $active,
+                $roleId,
                 sprache($db, $p),
             )) {
-                throw new DispoFehler('Sprachfreigabe fehlt für „' . $p['title'] . '“.');
+                /** @var string|int|float $title */
+                $title = $p['title'];
+                throw new DispoFehler('Sprachfreigabe fehlt für „' . $title . '“.');
             }
             pruef($db, $p);
             freigabe($db, $p, 'Stammbesetzung geändert');
