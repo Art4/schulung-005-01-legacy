@@ -152,3 +152,14 @@ Branch `refactor/75-psr4-casting-board-appfront` delivers the **remaining part**
 **Review:** Spec matches plan slice 6; pin commit precedes the move; no Standards findings to fix. Dismissed: `Rolle` has no dedicated `CoversClass` test — property bag only, exercised via `MiniOrmTest` `UsesClass`.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-casting-board-appfront`. After merge this ticket’s listed domain modules are all under `Theater\`; mark `Status: done` (controllers/templates remain a follow-up outside this ticket’s Where).
+
+<!-- continuous-refactoring:comment -->
+### Rework — request changes (behaviour preservation) — part 4
+
+Branch `refactor/75-psr4-casting-board-appfront` addresses Driver request changes without merging:
+
+1. `Theater\Casting\CastChange::einzelabdeckung` — dropped `(int)` coercion on the Probe id return; `@var int $id` + `return $id` so PHPStan level 10 stays green without changing pre-move failure modes.
+
+**Checks re-run (Docker):** phpunit OK (162 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (948/948 lines).
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/75-psr4-casting-board-appfront`. After merge this ticket’s listed domain modules are all under `Theater\`; mark `Status: done` (controllers/templates remain a follow-up outside this ticket’s Where).
