@@ -59,20 +59,36 @@ final class CastChange
     {
         $from = kalender(val($form, 'day'));
         $bisher = $r->active;
+        $this->stammbesetzungAnwenden($r, $op);
+        $orm->save($r);
+        $this->assertKeineBondVampirKonflikt($db, $r);
+        $probe = $this->stammbesetzungBetroffeneProben($db, $r, $from);
+        $this->vergangeneProbenFesthalten($db, $r, $from, $bisher);
+        $this->kuenftigeProbenNachStammbesetzung($db, $r, $probe);
+
+        return 0;
+    }
+
+    private function stammbesetzungAnwenden(Rolle $r, string $op): void
+    {
         if ($op == 'uebernehmen') {
             if (!$r->alternate) {
                 throw new DispoFehler('Für diese Rolle gibt es keine Zweitbesetzung.');
             }
+            $bisher = $r->active;
             $r->active = $r->alternate;
             $r->alternate = $bisher;
-        } else {
-            if ($r->active && !$r->alternate) {
-                $r->alternate = $r->active;
-            }
-            $r->active = null;
-        }
-        $orm->save($r);
 
+            return;
+        }
+        if ($r->active && !$r->alternate) {
+            $r->alternate = $r->active;
+        }
+        $r->active = null;
+    }
+
+    private function assertKeineBondVampirKonflikt(PDO $db, Rolle $r): void
+    {
         if (one(
             $db,
             "SELECT 1 FROM role a JOIN role b ON a.production=b.production
@@ -81,23 +97,41 @@ final class CastChange
         )) {
             throw new DispoFehler('James Bond und der Vampir dürfen in dieser Produktion nicht gleichzeitig aktiv besetzt sein.');
         }
+    }
 
-        $probe = q(
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function stammbesetzungBetroffeneProben(PDO $db, Rolle $r, string $from): array
+    {
+        return q(
             $db,
             "SELECT DISTINCT t.* FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
             LEFT JOIN cover c ON c.rehearsal=t.id AND c.role=s.role
             WHERE s.role=? AND t.day>=? AND t.status<>'X' AND c.person IS NULL AND NOT EXISTS (SELECT 1 FROM frozen_role f WHERE f.rehearsal=t.id AND f.role=s.role)",
             [$r->id, $from],
         )->fetchAll();
+    }
+
+    private function vergangeneProbenFesthalten(PDO $db, Rolle $r, string $from, mixed $bisher): void
+    {
         // Keep the cast of the already elapsed performances.
         if ($bisher) {
             q($db, 'INSERT OR IGNORE INTO cover SELECT DISTINCT t.id,s.role,? FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
                 WHERE s.role=? AND t.day<? AND NOT EXISTS
                 (SELECT 1 FROM frozen_role f WHERE f.rehearsal=t.id AND f.role=s.role)', [$bisher, $r->id, $from]);
-        } else {
-            q($db, 'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT t.id,s.role FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
-                WHERE s.role=? AND t.day<?', [$r->id, $from]);
+
+            return;
         }
+        q($db, 'INSERT OR IGNORE INTO frozen_role SELECT DISTINCT t.id,s.role FROM rehearsal t JOIN slot s ON s.rehearsal=t.id
+            WHERE s.role=? AND t.day<?', [$r->id, $from]);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $probe
+     */
+    private function kuenftigeProbenNachStammbesetzung(PDO $db, Rolle $r, array $probe): void
+    {
         foreach ($probe as $p) {
             if ($r->active && !one(
                 $db,
@@ -109,7 +143,5 @@ final class CastChange
             pruef($db, $p);
             freigabe($db, $p, 'Stammbesetzung geändert');
         }
-
-        return 0;
     }
 }
