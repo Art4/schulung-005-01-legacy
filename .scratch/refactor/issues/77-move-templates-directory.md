@@ -32,3 +32,10 @@ Plan
 
 <!-- continuous-refactoring:comment -->
 Rework after ticket 76 on main: branch recreated from `841b356`. Require updates target `Theater\Http\DispositionController`, `BesetzungController`, and `AppFront` (`dirname(__DIR__, 3) . '/templates/…'`). Stubs `mvc.php`/`casting.php` untouched.
+
+<!-- continuous-refactoring:comment -->
+Prepared branch (UNMERGED — leave for Driver): `refactor/77-move-templates` at tip below after this docs commit. Recreated on main after ticket 76. Holds: `templates/` with `dispo-view*.php`, `casting-view.php`, `brett.php`; require path updates in `Theater\Http\DispositionController`, `BesetzungController`, `AppFront`, and the dispo-view pin test (`dirname(__DIR__, 3) . '/templates/…'`); CS Fixer finder includes `templates/`. Thin stubs `mvc.php`/`casting.php` unchanged. `src/view.php` unchanged. Browser URLs unchanged.
+
+**Checks (Docker):** phpunit OK (180 tests); phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK; Theater coverage floor 100% (1014/1014 lines).
+
+**One fact:** views are only `require`d via PHP filesystem paths; HTTP document root stays `src/` (`Dockerfile` `-t src`); `compose.yaml` mounts `.:/app` so `templates/` is in the container. Proved by reading those files and green pin + suite.
