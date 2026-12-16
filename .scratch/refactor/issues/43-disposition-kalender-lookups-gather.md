@@ -1,6 +1,6 @@
 # Gather Kalender and Disposition lookups behind one support module
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Where: `src/dispo.php` — `z()`, `datum()`, `kalender()`, `zeitraum()` (from line 3), plus `raum()`, `termin()`, `sprache()`, `personName()` (from line 37). Callers span `index.php` dispatch, `RehearsalScheduler`, `RehearsalGuard`, `DispositionHelpers`, `CastChange`, `DayBoard`, and views.
@@ -49,3 +49,7 @@ Checks (Docker): phpunit OK (29 tests); phpstan analyse OK; php-cs-fixer check z
 
 Merge after Driver approval: `git checkout main && git merge --ff-only refactor/42-44-disposition-gather-deepen`, then set tickets 42–44 `Status: done` and note the merge on each. Housekeeping 29 stays open (due 2026-12-23).
 
+
+### Merged
+
+Branch `refactor/42-44-disposition-gather-deepen` merged into `main` (local ff-only).
