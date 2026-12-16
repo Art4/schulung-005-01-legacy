@@ -113,4 +113,20 @@ final class CastChangeTest extends TestCase
         $cover = one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
         self::assertSame(4, (int) $cover['person']);
     }
+
+    public function testAufhebenClearsActiveAndKeepsAlternate(): void
+    {
+        q($this->db, 'UPDATE role SET alternate=? WHERE id=1', [4]);
+
+        (new CastChange())->apply($this->db, $this->controller->orm, [
+            'op' => 'aufheben',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+
+        $role = one($this->db, 'SELECT active,alternate FROM role WHERE id=?', [1]);
+        self::assertNull($role['active']);
+        self::assertSame(4, (int) $role['alternate']);
+    }
 }

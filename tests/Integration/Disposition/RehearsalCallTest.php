@@ -121,4 +121,53 @@ final class RehearsalCallTest extends TestCase
         $slot = one($this->db, 'SELECT scene FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
         self::assertSame('via', $slot['scene']);
     }
+
+    public function testAufnahmeTogglesRecordedFlag(): void
+    {
+        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,person,recorded) VALUES (10,1,?,?,0)', ['Szene', 2]);
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'aufnahme',
+            'id' => '1',
+            'slot' => '10',
+        ]);
+
+        $slot = one($this->db, 'SELECT recorded FROM slot WHERE id=?', [10]);
+        self::assertSame(1, (int) $slot['recorded']);
+    }
+
+    public function testGruppenAusnahmeWritesExclusion(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (11,1,?,1,0)', ['Chor']);
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'gruppen_ausnahme',
+            'id' => '1',
+            'slot' => '11',
+            'person' => '3',
+        ]);
+
+        $row = one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [11, 3]);
+        self::assertNotNull($row);
+    }
+
+    public function testNachbestellenClearsExclusionWhenNotFrozen(): void
+    {
+        q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (12,1,?,1,0)', ['Chor']);
+        q($this->db, 'INSERT INTO exclusion(slot,person) VALUES (12,3)');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'nachbestellen',
+            'id' => '1',
+            'slot' => '12',
+            'person' => '3',
+        ]);
+
+        $row = one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [12, 3]);
+        self::assertNull($row);
+    }
 }
