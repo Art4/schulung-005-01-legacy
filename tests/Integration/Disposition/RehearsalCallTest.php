@@ -10,9 +10,10 @@ use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
 use PHPUnit\Framework\TestCase;
+use RehearsalCall;
 
 #[Medium]
-#[CoversClass(DispositionController::class)]
+#[CoversClass(RehearsalCall::class)]
 final class RehearsalCallTest extends TestCase
 {
     private string $dbPath;
@@ -28,6 +29,8 @@ final class RehearsalCallTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
+        require_once dirname(__DIR__, 3) . '/src/RehearsalCall.php';
+        require_once dirname(__DIR__, 3) . '/src/DayBoard.php';
         require_once dirname(__DIR__, 3) . '/src/mvc.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
@@ -65,7 +68,7 @@ final class RehearsalCallTest extends TestCase
 
     public function testEinsatzCreatesPersonSlot(): void
     {
-        $id = $this->controller->aufrufAction([
+        $id = (new RehearsalCall())->apply($this->db, [
             'op' => 'einsatz',
             'id' => '1',
             'person' => '2',
@@ -89,7 +92,7 @@ final class RehearsalCallTest extends TestCase
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Die Probe ist abgesagt.');
 
-        $this->controller->aufrufAction([
+        (new RehearsalCall())->apply($this->db, [
             'op' => 'einsatz',
             'id' => '1',
             'person' => '2',
@@ -99,5 +102,22 @@ final class RehearsalCallTest extends TestCase
             'b' => '',
             'scene' => '',
         ]);
+    }
+
+    public function testControllerDelegateMatchesCall(): void
+    {
+        $id = $this->controller->aufrufAction([
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '',
+            'b' => '',
+            'scene' => 'via',
+        ]);
+        self::assertSame(1, $id);
+        $slot = one($this->db, 'SELECT scene FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        self::assertSame('via', $slot['scene']);
     }
 }

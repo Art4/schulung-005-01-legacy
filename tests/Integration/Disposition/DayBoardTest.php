@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
+use DayBoard;
 use DispositionController;
 use PDO;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Medium;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use RehearsalCall;
 
 #[Medium]
-#[CoversClass(DispositionController::class)]
+#[CoversClass(DayBoard::class)]
+#[UsesClass(RehearsalCall::class)]
 final class DayBoardTest extends TestCase
 {
     private string $dbPath;
@@ -27,6 +31,8 @@ final class DayBoardTest extends TestCase
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalScheduler.php';
+        require_once dirname(__DIR__, 3) . '/src/RehearsalCall.php';
+        require_once dirname(__DIR__, 3) . '/src/DayBoard.php';
         require_once dirname(__DIR__, 3) . '/src/mvc.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
@@ -64,7 +70,7 @@ final class DayBoardTest extends TestCase
 
     public function testAushangPublishesConfirmedDay(): void
     {
-        $id = $this->controller->tagAction([
+        $id = (new DayBoard())->apply($this->db, [
             'op' => 'aushang',
             'day' => '2026-11-16',
         ]);
@@ -76,7 +82,7 @@ final class DayBoardTest extends TestCase
 
     public function testMitgliedAddsEnsembleMember(): void
     {
-        $id = $this->controller->tagAction([
+        $id = (new DayBoard())->apply($this->db, [
             'op' => 'mitglied',
             'day' => '2026-11-16',
             'person' => '2',
@@ -84,5 +90,15 @@ final class DayBoardTest extends TestCase
 
         self::assertSame(0, $id);
         self::assertNotNull(one($this->db, 'SELECT 1 FROM member WHERE troupe=1 AND person=?', [2]));
+    }
+
+    public function testControllerDelegateMatchesDayBoard(): void
+    {
+        $id = $this->controller->tagAction([
+            'op' => 'aushang',
+            'day' => '2026-11-16',
+        ]);
+        self::assertSame(0, $id);
+        self::assertNotNull(one($this->db, 'SELECT 1 FROM publication WHERE day=?', ['2026-11-16']));
     }
 }
