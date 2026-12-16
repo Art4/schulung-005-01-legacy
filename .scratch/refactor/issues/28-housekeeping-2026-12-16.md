@@ -1,6 +1,6 @@
 # Housekeeping 2026-12-16
 
-Status: claimed
+Status: done
 Blocked by:
 
 Due: 2026-12-16
@@ -37,3 +37,7 @@ Delivers ticket 28 (first Housekeeping cycle): mechanism setup (template + track
 - gitleaks detect (git history) — no leaks
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/28-housekeeping-setup`, then set ticket 28 `Status: done` and note the merge commit here.
+
+### Merged
+
+Branch `refactor/28-housekeeping-setup` merged into `main` (local ff-only).
