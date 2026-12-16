@@ -8,6 +8,7 @@ require __DIR__ . '/http.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/view.php';
 require __DIR__ . '/dispo.php';
+require __DIR__ . '/RehearsalClash.php';
 require __DIR__ . '/RehearsalGuard.php';
 require __DIR__ . '/RehearsalScheduler.php';
 require __DIR__ . '/RehearsalCall.php';

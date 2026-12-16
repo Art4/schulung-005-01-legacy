@@ -23,6 +23,7 @@ final class RehearsalGuardTest extends TestCase
     {
         require_once dirname(__DIR__, 3) . '/src/db.php';
         require_once dirname(__DIR__, 3) . '/src/dispo.php';
+        require_once dirname(__DIR__, 3) . '/src/RehearsalClash.php';
         require_once dirname(__DIR__, 3) . '/src/RehearsalGuard.php';
 
         $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
