@@ -35,7 +35,7 @@ Prepared branch for merge (no remote forge).
 
 Branch `refactor/69-71-freeze-journal-abdeckung` delivers tickets 69, 70 and 71 together.
 
-Tip: `916eb63977498682a7bc420610c938f221f06f0d`
+Tip: `8e2c3b3b7fc93f82b84ab67a1692e1ca605de021` (use `git rev-parse refactor/69-71-freeze-journal-abdeckung`)
 
 Pin: freeze-when-published via Call + journal notes + clear Einzelabdeckung before structure; Freeze `beiAushangFestschreiben` tests with the gather.
 
