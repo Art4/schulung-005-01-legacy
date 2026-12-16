@@ -39,11 +39,11 @@ Prepared branch for merge (no remote forge).
 
 Branch `refactor/66-68-list-aushang` delivers tickets 66, 67 and 68 together.
 
-Tip: `5178693d82b8bd80d103620e09f3dfa3b3ed5b80` (structure tip; use git rev-parse)
+Tip: `c1be99492e65e22ea63f2ed7873e7522228dd9e8` (rework tip after Driver request-changes; use git rev-parse)
 
 Pin: DispositionListTest publication/troupe names; BesetzungListTest probeLanguage; DayBoardTest aushang — green before structure moved.
 
-Change: DispositionList `published` + `member_names`; BesetzungList `probeLanguage`; DayBoard aushang split into named helpers; templates only render.
+Change: DispositionList `published` + `member_names`; BesetzungList `probeLanguage`; DayBoard aushang split into named helpers; templates only render. Rework: `dispo-view.php` keeps `if ($s['troupe']):` so empty Ensemble aufruf still emits `<br><small></small>` (identical HTML to main).
 
 Checks (Docker): phpunit OK; phpstan analyse OK; php-cs-fixer check zero fixable; phpmd analyze src/Theater OK.
 
