@@ -19,5 +19,13 @@ PHPUnit layout for this repository. Create a folder only when the first test nee
 Run the suite (Docker):
 
 ```bash
-docker compose run --rm app php vendor/bin/phpunit --configuration phpunit.xml.dist
+HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm app php vendor/bin/phpunit --configuration phpunit.xml.dist
 ```
+
+Coverage (Xdebug coverage mode in the app image; Clover under `src/var/coverage/`):
+
+```bash
+HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/phpunit --configuration phpunit.xml.dist --coverage-text --coverage-clover=src/var/coverage/clover.xml
+```
+
+The committed `.coverage-floor` is the ratchet: a fresh coverage run must not report a lower line-coverage percentage than that file.
