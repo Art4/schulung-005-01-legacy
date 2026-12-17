@@ -26,3 +26,20 @@ Plan
 - **Decisions:** one merge unit (small assertion-gap cluster). Default: no Infection ignore-list. Also records ticket 91 Status done after merge on `main` @ `f7e8e01`.
 - **This merge request:** the whole ticket (single part).
 
+### Branch `refactor/92-infection-escaped-clash-helpers-guard`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `0d85b058f4e58ce1a23c45d378fc19d43b96d650`.
+
+Delivers ticket 92 (Clash + Guard dual-person + Transition same-room passage): stronger Integration characterization (non-F `photo_original` subject does not reserve prop; T vs non-T shared setup string keeps Technik buffer; overlapping different people allowed; same-room public passage allows a 4-minute gap); `infection.json5.dist` minMsi/minCoveredMsi raised **92.76 → 93.09** from full local run (escaped **110 → 105**). Also records ticket 91 Status done after merge on `main` @ `f7e8e01`.
+
+**Checks (Docker):**
+- phpunit — OK (338 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 93.09 (measured MSI 93.09 / escaped 105 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/92-infection-escaped-clash-helpers-guard`; after merge, set ticket 92 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
