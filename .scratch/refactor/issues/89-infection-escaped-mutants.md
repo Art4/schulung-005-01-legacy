@@ -54,7 +54,7 @@ Part 1 (RehearsalScheduler) merged on `main` at `e0e5437` (branch tip `294ff7f` 
 ### Branch `refactor/89-infection-escaped-pausen-helpers`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `3177499`.
+Prepared for Driver review (local, unmerged; no forge). Tip `b8a5d20`.
 
 Delivers ticket 89 **part 2** (DispositionPausen + DispositionHelpers): stronger Integration characterization (aufruf/nummern windows, order_fixed boundaries, mask/technik rows, pause gap/message/exact wording, mid-gap aux/mask splits); `infection.json5.dist` minMsi/minCoveredMsi raised **75.77 → 79.99** from full local run (escaped **368 → 304**). Parts 3–4 remain on the ticket. ~19 escapes remain in these two files after honest characterization (equivalents / hard boundaries); left for later parts or Housekeeping, not by lowering minima.
 
