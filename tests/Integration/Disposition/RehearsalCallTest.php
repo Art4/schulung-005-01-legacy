@@ -333,4 +333,232 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
 
         $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [21, 3]));
     }
+
+    public function testApplyWritesJournalFreigabeNote(): void
+    {
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '',
+            'b' => '',
+            'scene' => '1',
+        ]);
+
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=?', [1]);
+        $this->assertNotNull($note);
+        $this->assertSame('Bestellung geändert', $note['note']);
+    }
+
+    public function testApplyRunsGuardAndRejectsRoomClash(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Belegt', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Raumbelegung kollidiert mit „Belegt“.');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '',
+            'b' => '',
+            'scene' => '1',
+        ]);
+    }
+
+    public function testEinsatzTroupeFlagStoresOneNotTwo(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2)');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '',
+            'role' => '',
+            'troupe' => '1',
+            'a' => '',
+            'b' => '',
+            'scene' => 'Chor',
+        ]);
+
+        $slot = (new Db())->one($this->db, 'SELECT troupe FROM slot WHERE rehearsal=? AND troupe IS NOT NULL', [1]);
+        $this->assertNotNull($slot);
+        $this->assertSame(1, (int) $slot['troupe']);
+    }
+
+    public function testEinsatzFensterExactUpperBoundIsAccepted(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET order_fixed=0 WHERE id=1');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '0',
+            'b' => '1439',
+            'scene' => '1',
+        ]);
+
+        $slot = (new Db())->one($this->db, 'SELECT a,b FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        $this->assertNotNull($slot);
+        $this->assertSame(0, (int) $slot['a']);
+        $this->assertSame(1439, (int) $slot['b']);
+    }
+
+    public function testEinsatzFensterAboveUpperBoundIsRejected(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET order_fixed=0 WHERE id=1');
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '0',
+            'b' => '1440',
+            'scene' => '1',
+        ]);
+    }
+
+    public function testEinsatzFensterEqualBoundsAreRejected(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '10',
+            'b' => '10',
+            'scene' => '1',
+        ]);
+    }
+
+    public function testEinsatzFensterOnlyStartIsRejected(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '10',
+            'b' => '',
+            'scene' => '1',
+        ]);
+    }
+
+    public function testEinsatzTrimsSceneAndStoresCostumeRecordedFlags(): void
+    {
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '',
+            'b' => '',
+            'scene' => '  Szene  ',
+            'costume' => '1',
+            'recorded' => '1',
+        ]);
+
+        $slot = (new Db())->one($this->db, 'SELECT scene,costume,recorded FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        $this->assertNotNull($slot);
+        $this->assertSame('Szene', $slot['scene']);
+        $this->assertSame(1, (int) $slot['costume']);
+        $this->assertSame(1, (int) $slot['recorded']);
+    }
+
+    public function testAufnahmeTogglesRecordedFlagBackToZero(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,person,recorded) VALUES (30,1,?,?,1)', ['Szene', 2]);
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'aufnahme',
+            'id' => '1',
+            'slot' => '30',
+        ]);
+
+        $slot = (new Db())->one($this->db, 'SELECT recorded FROM slot WHERE id=?', [30]);
+        $this->assertSame(0, (int) $slot['recorded']);
+    }
+
+    public function testGruppenAusnahmeRemovesCalledRow(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (31,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, 'INSERT INTO called(slot,person) VALUES (31,3)');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'gruppen_ausnahme',
+            'id' => '1',
+            'slot' => '31',
+            'person' => '3',
+        ]);
+
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [31, 3]));
+        $this->assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [31, 3]));
+    }
+
+    public function testNachbestellenWhenFrozenKeepsExclusion(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Ensemble', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member(troupe,person) VALUES (1,2), (1,3)');
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe,recorded) VALUES (32,1,?,1,0)', ['Chor']);
+        (new Db())->q($this->db, 'INSERT INTO exclusion(slot,person) VALUES (32,3)');
+        (new Db())->q($this->db, 'INSERT INTO publication VALUES (?)', ['2026-11-16']);
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='B' WHERE id=1");
+        (new Db())->q($this->db, 'INSERT INTO frozen VALUES (1)');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'nachbestellen',
+            'id' => '1',
+            'slot' => '32',
+            'person' => '3',
+        ]);
+
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM called WHERE slot=? AND person=?', [32, 3]));
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM exclusion WHERE slot=? AND person=?', [32, 3]));
+    }
+
+    public function testEinsatzWithPersonAndTroupeIsRejected(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Eine Rolle, Person oder Ensemble wählen und das Zeitfenster prüfen.');
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '1',
+            'a' => '',
+            'b' => '',
+            'scene' => '',
+        ]);
+    }
 }

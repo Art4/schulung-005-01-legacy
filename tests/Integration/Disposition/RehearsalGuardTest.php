@@ -253,4 +253,175 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
 
         (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
+
+    public function testVormerkungBarefootWithoutFloorOkIsAllowed(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,barefoot) VALUES (1,?,?,?,?,?,?,'V','R',1)",
+            ['Vormerk Barfuß', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testConfirmedBarefootLeseprobeWithoutFloorOkIsAllowed(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,barefoot) VALUES (1,?,?,?,?,?,?,'B','L',1)",
+            ['Barfuß Lesen', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testConfirmedStuntWithoutFullRunIsAllowed(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,stunt) VALUES (1,?,?,?,?,?,?,'B','R',1)",
+            ['Stunt ohne Durchlauf', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testConfirmedFullRunWithoutStuntIsAllowed(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,full_run) VALUES (1,?,?,?,?,?,?,'B','R',1)",
+            ['Durchlauf ohne Stunt', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testConfirmedCuesWithInspIsAllowed(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Insp', 0]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,cues,insp) VALUES (1,?,?,?,?,?,?,'B','R',1,4)",
+            ['Zeichen ok', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testKlausKinskiMondayAtExactlyElevenIsAllowedWithoutApproval(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?)', ['Klaus Kinski', 1]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Montag elf', 1, '2026-11-16', '11:00', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,1)', ['1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testKlausKinskiMondayAtTenFiftyNineNeedsApproval(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?)', ['Klaus Kinski', 1]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Montag vor elf', 1, '2026-11-16', '10:59', '11:30', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,1)', ['1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testNonKlausMondayMorningNeedsNoApproval(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Montag', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,2)', ['1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testOverlappingSameRoleSameKindIsAllowed(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Gleich', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,1)', ['1', '2']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testDefaultOverrideDoesNotSwallowConfirmedClash(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
+            ['Vormerk', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Aktuell', 1, '2026-11-16', '10:30', '11:30', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $this->assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Raumbelegung kollidiert mit „Vormerk“.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testExplicitOverrideReturnsCollidingVormerkung(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'V','L')",
+            ['Vormerk', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Aktuell', 1, '2026-11-16', '10:30', '11:30', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $this->assertNotNull($rehearsal);
+
+        $w = (new RehearsalGuard())->assertAllowed($this->db, $rehearsal, 1);
+
+        $this->assertCount(1, $w);
+        $this->assertSame('Vormerk', $w[0]['title']);
+    }
 }
