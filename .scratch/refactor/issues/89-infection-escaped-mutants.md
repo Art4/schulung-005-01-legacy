@@ -45,3 +45,25 @@ Delivers ticket 89 **part 1** (RehearsalScheduler): characterization cases in `R
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 75.77
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-scheduler`; after merge, leave ticket 89 open (parts remain) and note the part merged here.
+
+### Part 1 merged
+
+<!-- continuous-refactoring:comment -->
+Part 1 (RehearsalScheduler) merged on `main` at `e0e5437` (branch tip `294ff7f` was an ancestor). Ticket stays open for parts 2–4.
+
+### Branch `refactor/89-infection-escaped-pausen-helpers`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `3177499`.
+
+Delivers ticket 89 **part 2** (DispositionPausen + DispositionHelpers): stronger Integration characterization (aufruf/nummern windows, order_fixed boundaries, mask/technik rows, pause gap/message/exact wording, mid-gap aux/mask splits); `infection.json5.dist` minMsi/minCoveredMsi raised **75.77 → 79.99** from full local run (escaped **368 → 304**). Parts 3–4 remain on the ticket. ~19 escapes remain in these two files after honest characterization (equivalents / hard boundaries); left for later parts or Housekeeping, not by lowering minima.
+
+**Checks (Docker):**
+- phpunit — OK (243 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 79.99
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-pausen-helpers`; after merge, leave ticket 89 open (parts 3–4 remain) and note the part merged here.
