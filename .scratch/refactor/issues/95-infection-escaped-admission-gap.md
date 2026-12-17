@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/95-infection-escaped-admission-gap`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `da533104a50b84efe590d31788242f3f29046a97`.
+Prepared for Driver review (local, unmerged; no forge). Tip `316a775ac749ae3980c7ee5dbad8fba1bd10b891`.
 
 Delivers ticket 95 (admission 11-minute reject + +5 window boundaries): stronger Integration characterization so `oeffentlicherDurchgangMinuten` DecrementInteger `12 → 11` and admission-overlap `$a[2] + 5 → +4` / `+6` fail; `infection.json5.dist` minMsi/minCoveredMsi raised **93.35 → 93.55** from full local run (escaped **101 → 98**). Also records ticket 94 Status done after merge on `main` @ `5058d71`.
 
