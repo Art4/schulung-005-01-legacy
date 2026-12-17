@@ -1,6 +1,6 @@
 # Kill Infection escapes in Pausen LogicalAnd and Klaus overnight weekday
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, DispositionPausen, LogicalAnd, RehearsalGuard, Klaus, minuteStamp, overnight
@@ -42,3 +42,8 @@ Delivers ticket 98 (Pausen later-aux LogicalAnd + Klaus overnight weekday): stro
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 94.21 (measured MSI 94.21 / escaped 88 on consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/98-infection-escaped-pausen-or-klaus-overnight`; after merge, set ticket 98 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged on main @ fc4e129
+
+<!-- continuous-refactoring:comment -->
+Merged into `main` at `fc4e129`. Done when met: escaped **90 → 88**, MSI **94.08 → 94.21**, `infection.json5.dist` minima equal measured 94.21, Infection exits 0. Status set to done.
