@@ -302,6 +302,33 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
         );
     }
 
+    public function testLaterNonOverlappingAuxiliaryDoesNotClearShortGapWarn(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:15', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        // After the second block — must not count as filling the 15-minute gap (kills && → ||).
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '12:30', '13:00', 'Maske'],
+        );
+
+        $this->assertSame(
+            ['Akteur hat vor 11:15 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
+    }
+
     public function testMidGapAuxiliaryThatSplitsBelowThirtyWarns(): void
     {
         (new Db())->q(

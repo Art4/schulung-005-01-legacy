@@ -462,6 +462,25 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
 
+    public function testKlausKinskiMondayMorningOvernightStillNeedsApproval(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?)', ['Klaus Kinski', 1]);
+        // end < start → +24h (Geschäftsregel overnight); weekday must use start, not Tuesday end.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Montag über Mitternacht', 1, '2026-11-16', '10:00', '02:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,1)', ['1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für Klaus Kinski fehlt die Dispositionsfreigabe.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
     public function testNonKlausMondayMorningNeedsNoApproval(): void
     {
         (new Db())->q(
