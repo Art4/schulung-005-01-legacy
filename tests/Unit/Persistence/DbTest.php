@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Tests\Unit\Persistence;
 
 use PDO;
+use PDOStatement;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Theater\Persistence\Db;
@@ -52,8 +53,12 @@ final class DbTest extends TestCase
             $this->assertInstanceOf(PDO::class, $pdo);
             $this->assertSame(PDO::ERRMODE_EXCEPTION, $pdo->getAttribute(PDO::ATTR_ERRMODE));
             $this->assertSame(PDO::FETCH_ASSOC, $pdo->getAttribute(PDO::ATTR_DEFAULT_FETCH_MODE));
-            $this->assertSame('1', (string) $pdo->query('PRAGMA foreign_keys')->fetchColumn());
-            $this->assertSame('5000', (string) $pdo->query('PRAGMA busy_timeout')->fetchColumn());
+            $foreignKeys = $pdo->query('PRAGMA foreign_keys');
+            $this->assertInstanceOf(PDOStatement::class, $foreignKeys);
+            $this->assertSame('1', (string) $foreignKeys->fetchColumn());
+            $busyTimeout = $pdo->query('PRAGMA busy_timeout');
+            $this->assertInstanceOf(PDOStatement::class, $busyTimeout);
+            $this->assertSame('5000', (string) $busyTimeout->fetchColumn());
             $this->assertSame(['id' => 7], (new Db())->one($pdo, 'SELECT id FROM marker WHERE id=?', [7]));
             $pdo->exec('CREATE TABLE t (id INTEGER PRIMARY KEY)');
             (new Db())->q($pdo, 'INSERT INTO t(id) VALUES (?)', [1]);
