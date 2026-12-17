@@ -32,7 +32,7 @@ Plan
 ### Branch `refactor/90-infection-escaped-cast-dayboard`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `b888170`.
+Prepared for Driver review (local, unmerged; no forge). Tip `fd7c407`.
 
 Delivers ticket 90 **part 1** (CastChange + DayBoard + DispositionLifecycle): stronger Integration characterization (stammbesetzung return 0, multi-future journal, past cover vs freeze, cues/insp guard on confirmed abdeckung, cancelled probe skips open-Gast guard, Zusatz zeitraum/kind labels, mitglied cues guard, Aushang freeze+journal, raus cover/frozen_role and exact guest_hold band); `infection.json5.dist` minMsi/minCoveredMsi raised **89.34 → 90.92** from full local run (escaped **162 → 138**). Parts 2–4 remain on the ticket. Also records ticket 89 Status done after Driver merge at `d384dc4`.
 
@@ -76,7 +76,7 @@ Part 2 (BesetzungList + DispositionList + DispositionPersonConstraints) merged o
 ### Branch `refactor/90-infection-escaped-prior-hotspots`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `92969d0`.
+Prepared for Driver review (local, unmerged; no forge). Tip `PLACEHOLDER`.
 
 Delivers ticket 90 **part 3** (prior-hotspot leftovers Clash/Transition/Call/Guard/Pausen/Helpers): stronger Integration characterization (Technik nachlauf from earlier probe, continue-after-mismatch pairing, role einsatz + empty fenster nulls, person/role dual-slot allowance, sorted pause role blocks, slash-separated mask keys); `infection.json5.dist` minMsi/minCoveredMsi raised **91.44 → 92.23** from full local run (escaped **130 → 118**). Scheduler/Kalender leftovers and other equivalents skipped. Part 4 remains on the ticket.
 
