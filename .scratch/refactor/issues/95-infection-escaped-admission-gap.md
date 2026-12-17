@@ -1,6 +1,6 @@
 # Kill Infection escapes in public-passage admission 12-minute gap
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, RehearsalTransition, admission, oeffentlicherDurchgangMinuten, public_passage
@@ -42,3 +42,8 @@ Delivers ticket 95 (admission 11-minute reject + +5 window boundaries): stronger
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 93.55 (measured MSI 93.55 / escaped 98 on consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/95-infection-escaped-admission-gap`; after merge, set ticket 95 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged on main @ 03ea9d0
+
+<!-- continuous-refactoring:comment -->
+Merged into `main` at `03ea9d0`. Done when met: escaped **101 → 98**, MSI **93.35 → 93.55**, `infection.json5.dist` minima equal measured 93.55, Infection exits 0. Status set to done.
