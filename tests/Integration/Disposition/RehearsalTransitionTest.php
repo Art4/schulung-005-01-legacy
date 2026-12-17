@@ -743,4 +743,34 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
 
         (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
     }
+
+    public function testEarlierCurrentWithTwelveMinuteBuildingGapAllows(): void
+    {
+        // Current starts earlier so uebergangPaarung takes the <= branch; ReturnRemoval would swap and throw.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Spaeter', 1, '2026-11-16', '11:12', '12:00', 2],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Frueher', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        [$rehearsal, $r0, $other, $xx] = $this->transitionFixture(2, 1);
+
+        (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
+        $this->assertTrue(true);
+    }
+
 }

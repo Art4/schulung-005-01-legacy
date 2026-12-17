@@ -1,6 +1,6 @@
 # Kill Infection escapes in Clash, Guard dual-person, and Transition passage
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, RehearsalClash, RehearsalGuard, RehearsalTransition
@@ -42,4 +42,9 @@ Delivers ticket 92 (Clash + Guard dual-person + Transition same-room passage): s
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 93.09 (measured MSI 93.09 / escaped 105 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/92-infection-escaped-clash-helpers-guard`; after merge, set ticket 92 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged — ticket done
+
+<!-- continuous-refactoring:comment -->
+Branch tip `d5256de` is an ancestor of `main` @ `34a942b` (Driver round; work landed with prepare/docs commits through `34a942b`). Whole-ticket Done when met: escaped **110 → 105**, MSI **92.76 → 93.09**, Infection exits 0, minima equal measured and ≥ 92.76. Status set to done. Remaining ~105 escapes continue under a follow-up ticket.
 
