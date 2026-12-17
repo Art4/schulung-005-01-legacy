@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Theater\Tests\Integration\Casting;
 
 use Theater\DispoFehler;
+use Theater\Disposition\DispositionKalender;
 use Theater\Http\BesetzungController;
 use Theater\Casting\CastChange;
 use Theater\Casting\MiniOrm;
@@ -275,6 +276,140 @@ final class CastChangeTest extends TestCase
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Sprachfreigabe fehlt für „ZukunftOhne“.');
+
+        (new CastChange())->apply($this->db, $this->orm, [
+            'op' => 'uebernehmen',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+    }
+
+    public function testStammbesetzungReturnsZero(): void
+    {
+        (new Db())->q($this->db, 'UPDATE role SET alternate=? WHERE id=1', [4]);
+
+        $id = (new CastChange())->apply($this->db, $this->orm, [
+            'op' => 'aufheben',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+
+        $this->assertSame(0, $id);
+    }
+
+    public function testStammbesetzungJournalsEveryFutureProbeWithoutCover(): void
+    {
+        (new Db())->q($this->db, 'UPDATE role SET active=NULL,alternate=4 WHERE id=1');
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES
+            (5,?,?,?,?,?,?,'V','L'), (6,?,?,?,?,?,?,'V','L')",
+            [
+                'ZukunftA', 1, '2026-11-25', '10:00', '11:00', 1,
+                'ZukunftB', 1, '2026-11-26', '10:00', '11:00', 1,
+            ],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (5,?,1), (6,?,1)', ['1', '1']);
+
+        (new CastChange())->apply($this->db, $this->orm, [
+            'op' => 'uebernehmen',
+            'role' => '1',
+            'day' => '2026-11-20',
+            'person' => '',
+        ]);
+
+        $notes = (new Db())->q(
+            $this->db,
+            "SELECT rehearsal,note FROM journal WHERE note='Stammbesetzung geändert' ORDER BY rehearsal",
+        )->fetchAll();
+        $this->assertCount(2, $notes);
+        $this->assertSame(5, (int) $notes[0]['rehearsal']);
+        $this->assertSame(6, (int) $notes[1]['rehearsal']);
+    }
+
+    public function testAufhebenWithBisherWritesPastCoverNotFrozenRole(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (7,?,?,?,?,?,?,'V','L')",
+            ['Vergangenheit', 1, '2026-11-10', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (7,?,1)', ['1']);
+
+        (new CastChange())->apply($this->db, $this->orm, [
+            'op' => 'aufheben',
+            'role' => '1',
+            'day' => '2026-11-16',
+            'person' => '',
+        ]);
+
+        $cover = (new Db())->one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [7, 1]);
+        $this->assertNotNull($cover);
+        $this->assertSame(2, (int) $cover['person']);
+        $this->assertNull((new Db())->one($this->db, 'SELECT 1 FROM frozen_role WHERE rehearsal=? AND role=?', [7, 1]));
+    }
+
+    public function testAbdeckungWithCuesWithoutInspThrows(): void
+    {
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='B',cues=1,insp=NULL WHERE id=1");
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für die technischen Zeichen fehlt die Inspizienz.');
+
+        (new CastChange())->apply($this->db, $this->orm, [
+            'op' => 'abdeckung',
+            'role' => '1',
+            'id' => '1',
+            'person' => '4',
+            'day' => '2026-11-16',
+        ]);
+    }
+
+    public function testAbdeckungOnCancelledProbeSkipsOpenGastGuardAndJournals(): void
+    {
+        (new Db())->q($this->db, "UPDATE rehearsal SET status='X' WHERE id=1");
+        (new Db())->q($this->db, 'UPDATE person SET guest=1 WHERE id=4');
+        $band = (new DispositionKalender())->band([
+            'day' => '2026-11-16',
+            'start' => '10:00',
+            'end' => '11:00',
+        ]);
+        (new Db())->q($this->db, 'INSERT INTO guest_hold(rehearsal,person,a,b,release) VALUES (1,4,?,?,NULL)', [
+            $band[0],
+            $band[1],
+        ]);
+
+        $id = (new CastChange())->apply($this->db, $this->orm, [
+            'op' => 'abdeckung',
+            'role' => '1',
+            'id' => '1',
+            'person' => '4',
+            'day' => '2026-11-16',
+        ]);
+
+        $this->assertSame(1, $id);
+        $cover = (new Db())->one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
+        $this->assertSame(4, (int) $cover['person']);
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $this->assertSame('Einzelabdeckung geändert', $note['note']);
+    }
+
+    public function testStammbesetzungFutureWithCuesWithoutInspThrows(): void
+    {
+        (new Db())->q($this->db, 'UPDATE role SET active=NULL,alternate=4 WHERE id=1');
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,cues) VALUES (8,?,?,?,?,?,?,'B','L',1)",
+            ['ZukunftCues', 1, '2026-11-25', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (8,?,1)', ['1']);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für die technischen Zeichen fehlt die Inspizienz.');
 
         (new CastChange())->apply($this->db, $this->orm, [
             'op' => 'uebernehmen',

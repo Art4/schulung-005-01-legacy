@@ -273,4 +273,82 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-day-');
             'day' => '2026-11-16',
         ]);
     }
+
+    public function testZusatzEqualStartEndThrows(): void
+    {
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Datum und Uhrzeiten prüfen. Beginn und Ende müssen verschieden sein.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '12:00',
+            'end' => '12:00',
+            'kind' => 'Maske',
+        ]);
+    }
+
+    public function testZusatzStoresExactKindLabels(): void
+    {
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '12:00',
+            'end' => '12:30',
+            'kind' => 'Maske',
+        ]);
+        (new DayBoard())->apply($this->db, [
+            'op' => 'zusatz',
+            'day' => '2026-11-16',
+            'person' => '2',
+            'start' => '13:00',
+            'end' => '13:30',
+            'kind' => 'Kostüm',
+        ]);
+
+        $maske = (new Db())->one(
+            $this->db,
+            'SELECT kind FROM auxiliary WHERE person=? AND day=? AND start=?',
+            [2, '2026-11-16', '12:00'],
+        );
+        $kostuem = (new Db())->one(
+            $this->db,
+            'SELECT kind FROM auxiliary WHERE person=? AND day=? AND start=?',
+            [2, '2026-11-16', '13:00'],
+        );
+        $this->assertSame('Maske', $maske['kind']);
+        $this->assertSame('Kostümanprobe', $kostuem['kind']);
+    }
+
+    public function testMitgliedWithCuesWithoutInspThrows(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET cues=1,insp=NULL WHERE id=1');
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,recorded) VALUES (1,?,1,0)', ['1']);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Für die technischen Zeichen fehlt die Inspizienz.');
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'mitglied',
+            'day' => '2026-11-16',
+            'person' => '2',
+        ]);
+    }
+
+    public function testAushangWritesJournalAndFreezesConfirmedProbe(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,troupe,recorded) VALUES (1,?,1,0)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+
+        (new DayBoard())->apply($this->db, [
+            'op' => 'aushang',
+            'day' => '2026-11-16',
+        ]);
+
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM frozen WHERE rehearsal=?', [1]));
+        $note = (new Db())->one($this->db, 'SELECT note FROM journal WHERE rehearsal=? ORDER BY id DESC', [1]);
+        $this->assertSame('Im Tagesplan veröffentlicht', $note['note']);
+    }
 }

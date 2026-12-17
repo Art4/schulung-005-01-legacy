@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Theater\Tests\Integration\Disposition;
 
+use Theater\Disposition\DispositionKalender;
 use Theater\Disposition\DispositionLifecycle;
 use Theater\Disposition\DispositionLookups;
 use PDO;
@@ -104,5 +105,41 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-life-cls-');
 
         $this->assertNull((new Db())->one($this->db, 'SELECT 1 AS ok FROM guest_hold WHERE rehearsal=?', [1]));
         $this->assertSame('X', (new DispositionLookups())->termin($this->db, 1)['status']);
+    }
+
+    public function testRausFreezesCoverAndRolesForActiveCast(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?)', ['Akteur', 0]);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        $r = (new DispositionLookups())->termin($this->db, 1);
+
+        (new DispositionLifecycle())->raus($this->db, $r, 'Freeze-Absage');
+
+        $cover = (new Db())->one($this->db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
+        $this->assertNotNull($cover);
+        $this->assertSame(2, (int) $cover['person']);
+        $this->assertNotNull((new Db())->one($this->db, 'SELECT 1 FROM frozen_role WHERE rehearsal=? AND role=?', [1, 1]));
+    }
+
+    public function testRausGuestHoldStoresExactNummernBand(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 3],
+        );
+        $r = (new DispositionLookups())->termin($this->db, 1);
+        $band = (new DispositionKalender())->band($r);
+
+        (new DispositionLifecycle())->raus($this->db, $r, 'Band-Absage');
+
+        $hold = (new Db())->one($this->db, 'SELECT person,a,b,release FROM guest_hold WHERE rehearsal=?', [1]);
+        $this->assertNotNull($hold);
+        $this->assertSame(3, (int) $hold['person']);
+        $this->assertSame($band[0], (int) $hold['a']);
+        $this->assertSame($band[1], (int) $hold['b']);
+        $this->assertNull($hold['release']);
     }
 }
