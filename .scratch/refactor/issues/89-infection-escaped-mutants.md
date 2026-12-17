@@ -76,7 +76,7 @@ Part 2 (DispositionPausen + DispositionHelpers) merged on `main` at `54f799c` (p
 ### Branch `refactor/89-infection-escaped-clash-guard`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `5f84524e765b5b2cd5a296dbfc03834dc6af5148`.
+Prepared for Driver review (local, unmerged; no forge). Tip `fc81395`.
 
 Delivers ticket 89 **part 3** (RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard): stronger Integration characterization (Technik vorlauf 20-min boundaries, shared-setup production/empty/fog-30, override continue + multi-Vormerkung, Originalrequisite negatives; building/costume/public-passage/Klaus transition gaps; Guard confirmation/stunt/Klaus-11:00/override default; Call journal/guard/troupe/fenster/trim/flags/called); `infection.json5.dist` minMsi/minCoveredMsi raised **79.99 → 85.32** from full local run (escaped **304 → 223**). Part 4 remains on the ticket. ~60 escapes remain in these four files after honest characterization (equivalents / hard boundaries); left for part 4 or Housekeeping, not by lowering minima.
 
