@@ -1,6 +1,6 @@
 # Continue killing Infection escaped mutants
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing
@@ -111,3 +111,8 @@ Delivers ticket 90 **part 4** (Response / Db / BrettBoard leftovers + ratchet): 
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 92.43 (measured MSI 92.43 / escaped 115 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-response-db-brett`; after merge, set ticket 90 `Status: done` (all four parts delivered; whole Done when met) and note the part merged here.
+
+### Part 4 merged — ticket done
+
+<!-- continuous-refactoring:comment -->
+Part 4 (Response / Db / BrettBoard leftovers + ratchet) is on `main` at `9570830` (prepared tip `4d51f31` was an ancestor). Whole-ticket Done when met: escaped **162 → 115**, MSI **89.34 → 92.43**, Infection exits 0, minima equal measured and ≥ 89.34. Status set to done. Remaining ~115 escapes (prior-hotspot equivalents, CLI-invisible Response `header()`, BrettBoard/Db leftovers) continue under a follow-up ticket.
