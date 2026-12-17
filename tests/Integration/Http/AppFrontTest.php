@@ -141,7 +141,11 @@ final class AppFrontTest extends TestCase
         $response = $this->front->dispatch(new Request('/raumplan', 'GET', ['day' => '2026-11-16'], []));
 
         $this->assertSame(200, $this->statusOf($response));
-        $this->assertStringContainsString('Raumplan', $this->bodyOf($response));
+        $body = $this->bodyOf($response);
+        $this->assertStringContainsString('Raumplan', $body);
+        $this->assertStringContainsString('Bestätigte Proben am 2026-11-16', $body);
+        $this->assertStringContainsString('action="/raumplan"', $body);
+        $this->assertStringContainsString('Front-Probe', $body);
     }
 
     public function testAenderungenRendersPage(): void

@@ -87,4 +87,11 @@ final class DispositionLookupsTest extends TestCase
         $r['language'] = 'en';
         $this->assertSame('en', (new DispositionLookups())->sprache($this->db, $r));
     }
+
+    public function testSpracheFallsBackToProductionLanguage(): void
+    {
+        $r = (new DispositionLookups())->termin($this->db, 1);
+        $this->assertSame('', (string) $r['language']);
+        $this->assertSame('de', (new DispositionLookups())->sprache($this->db, $r));
+    }
 }

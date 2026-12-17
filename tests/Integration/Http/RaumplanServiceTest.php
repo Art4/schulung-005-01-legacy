@@ -92,4 +92,27 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-raum-svc-');
 
         $this->assertSame([], $this->service->belegungAm('2026-11-16'));
     }
+
+    public function testBelegungAmReturnsEveryConfirmedSameDayRow(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (2,?,?,?,?,?)', [
+            'Probe 2', 1, 0, 1, 0,
+        ]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '12:00', '13:00', 2],
+        );
+
+        $rows = $this->service->belegungAm('2026-11-16');
+
+        $this->assertCount(2, $rows);
+        $titles = array_column($rows, 'title');
+        $this->assertSame(['Erste', 'Zweite'], $titles);
+    }
 }

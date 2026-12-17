@@ -181,6 +181,39 @@ final class FormPostHandlerTest extends TestCase
         $this->assertSame(400, $this->statusOf($response));
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testBesetzungAbdeckungRedirectsViaWechselAction(): void
+    {
+        $_SESSION = ['token' => 'tok'];
+        $db = $this->sqliteWithProbe();
+        (new Db())->q($db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',2,NULL)");
+        (new Db())->q($db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['1']);
+        (new Db())->q($db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        $response = (new FormPostHandler())->handle(
+            new Request('/besetzung', 'POST', [], [
+                'token' => 'tok',
+                'op' => 'abdeckung',
+                'role' => '1',
+                'id' => '1',
+                'person' => '2',
+                'day' => '2026-11-16',
+                'return_day' => '2026-11-10',
+            ]),
+            $db,
+            new BesetzungController($db),
+            'indexAction',
+            '/besetzung',
+        );
+
+        $this->assertSame(303, $this->statusOf($response));
+        $this->assertStringContainsString('/besetzung?', $this->headersOf($response)['Location'] ?? '');
+        $this->assertStringContainsString('day=2026-11-10', $this->headersOf($response)['Location'] ?? '');
+        $cover = (new Db())->one($db, 'SELECT person FROM cover WHERE rehearsal=? AND role=?', [1, 1]);
+        $this->assertNotNull($cover);
+        $this->assertSame(2, (int) $cover['person']);
+    }
+
     private function sqlite(): PDO
     {
         $path = tempnam(sys_get_temp_dir(), 'theater-form-');
