@@ -674,4 +674,43 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
 
         (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
     }
+
+    public function testContinueSkipsMismatchedCurrentSlotBeforeMatchingPerson(): void
+    {
+        // xx order: other person first, then Akteur. break-on-mismatch would skip Akteur and miss the clash.
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Andere', 0]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:05', '12:00', 2],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['x', null, 3, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (3,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        [$rehearsal, $r0, $other, $xx] = $this->transitionFixture(2, 1);
+        $this->assertSame(3, (int) $xx[0][0]);
+        $this->assertSame(2, (int) $xx[1][0]);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
+
+        (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
+    }
 }

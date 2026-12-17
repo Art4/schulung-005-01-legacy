@@ -383,6 +383,24 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
     }
 
+    public function testOverlappingPersonAndRoleSlotsForSamePersonAreAllowed(): void
+    {
+        // Both-roles AND is required: OR would treat person-only vs role as dual Einsatz.
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0)', ['de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Gemischt', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,2)', ['P']);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1)', ['R']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
     public function testDefaultOverrideDoesNotSwallowConfirmedClash(): void
     {
         (new Db())->q(

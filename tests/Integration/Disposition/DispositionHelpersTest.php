@@ -447,6 +447,45 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         $this->assertSame(3, (int) $slots[0][0]);
     }
 
+    public function testMaskKeysKeepSlashSoPersonRolePairsDoNotCollide(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET order_fixed=1 WHERE id=1');
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?), (12,?,?)', [
+            'Eins', 0, 'Zwölf', 0,
+        ]);
+        // Stammbesetzung via role.active: person 12 on role 3, person 1 on role 23.
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (3,1,'Drei','',12)");
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (23,1,'Dreiundzwanzig','',1)");
+        // Without the slash, keys "12"+"3" and "1"+"23" both become "123" and collapse to one mask.
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (3,12,?,20)', ['de']);
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (23,1,?,5)', ['de']);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['a', 3, 40, 50],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['b', 23, 10, 20],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+        $probeStart = (new DispositionKalender())->band($rehearsal)[0];
+
+        $maskRows = array_values(array_filter(
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
+            static fn(array $row): bool => $row[6] === 'M',
+        ));
+        usort($maskRows, static fn(array $a, array $b): int => ((int) $a[0]) <=> ((int) $b[0]));
+
+        $this->assertCount(2, $maskRows);
+        $this->assertSame(1, (int) $maskRows[0][0]);
+        $this->assertSame([$probeStart + 10 - 5, $probeStart + 10], [(int) $maskRows[0][1], (int) $maskRows[0][2]]);
+        $this->assertSame(12, (int) $maskRows[1][0]);
+        $this->assertSame([$probeStart + 40 - 20, $probeStart + 40], [(int) $maskRows[1][1], (int) $maskRows[1][2]]);
+    }
+
     public function testRoleWithoutQualProducesNoMaskWindow(): void
     {
         (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");

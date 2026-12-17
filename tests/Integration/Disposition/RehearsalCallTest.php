@@ -561,4 +561,49 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-call-');
             'scene' => '',
         ]);
     }
+
+    public function testEinsatzRoleInProductionCreatesSlot(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (5,1,'Hamlet','',2)");
+
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '',
+            'role' => '5',
+            'troupe' => '',
+            'a' => '',
+            'b' => '',
+            'scene' => 'Rolle',
+        ]);
+
+        $slot = (new Db())->one($this->db, 'SELECT role,person,troupe,a,b FROM slot WHERE rehearsal=? AND role=?', [1, 5]);
+        $this->assertNotNull($slot);
+        $this->assertSame(5, (int) $slot['role']);
+        $this->assertNull($slot['person']);
+        $this->assertNull($slot['troupe']);
+        $this->assertNull($slot['a']);
+        $this->assertNull($slot['b']);
+    }
+
+    public function testEinsatzFensterStoresIntegerOffsets(): void
+    {
+        (new RehearsalCall())->apply($this->db, [
+            'op' => 'einsatz',
+            'id' => '1',
+            'person' => '2',
+            'role' => '',
+            'troupe' => '',
+            'a' => '10',
+            'b' => '40',
+            'scene' => '',
+        ]);
+
+        $slot = (new Db())->one($this->db, 'SELECT a,b FROM slot WHERE rehearsal=? AND person=?', [1, 2]);
+        $this->assertNotNull($slot);
+        $this->assertSame(10, (int) $slot['a']);
+        $this->assertSame(40, (int) $slot['b']);
+        $this->assertNotSame('', $slot['a']);
+        $this->assertNotSame('', $slot['b']);
+    }
 }

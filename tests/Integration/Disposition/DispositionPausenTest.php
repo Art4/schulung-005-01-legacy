@@ -420,4 +420,23 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
             (new DispositionPausen())->pausen($this->db, '2026-11-16'),
         );
     }
+
+    public function testRoleBlocksAreSortedBeforeGapCheck(): void
+    {
+        // Later block gets the lower rehearsal id so unsorted p would reverse chronological order.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '12:00', '13:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+
+        $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
+    }
 }

@@ -530,4 +530,60 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
 
         $this->assertSame([], (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0));
     }
+
+    public function testTechnikNachlaufOfCurrentBlocksLaterProbeAtTenMinutes(): void
+    {
+        // Current earlier Technik: nachlauf x=15 must extend past end; +x→−x would free the 11:10 start.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Danach', 1, '2026-11-16', '11:10', '12:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','T')",
+            ['Technik', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(2);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Raumbelegung kollidiert mit „Danach“.');
+
+        (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
+    }
+
+    public function testTechnikNachlaufOfCurrentAllowsLaterProbeAtExactlyFifteenMinutes(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Danach', 1, '2026-11-16', '11:15', '12:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','T')",
+            ['Technik', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(2);
+
+        $this->assertSame([], (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0));
+    }
+
+    public function testOriginalrequisiteTouchingAtEndpointDoesNotClash(): void
+    {
+        // Adjacent bands (11:00==11:00) must stay free; schnitt(z0,z0,…) or schnitt(z0,z1,p1,p1) would false-positive.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,photo_original) VALUES (1,?,?,?,?,?,?,'B','F',1)",
+            ['Foto A', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,photo_original) VALUES (2,?,?,?,?,?,?,'B','F',1)",
+            ['Foto B', 1, '2026-11-16', '11:00', '12:00', 2],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(2);
+
+        $this->assertSame([], (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0));
+    }
 }
