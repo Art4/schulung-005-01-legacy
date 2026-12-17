@@ -76,16 +76,18 @@ Part 2 (DispositionPausen + DispositionHelpers) merged on `main` at `54f799c` (p
 ### Branch `refactor/89-infection-escaped-clash-guard`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `fc81395`.
+Prepared for Driver review (local, unmerged; no forge). Tip pending tip-pointer commit.
 
-Delivers ticket 89 **part 3** (RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard): stronger Integration characterization (Technik vorlauf 20-min boundaries, shared-setup production/empty/fog-30, override continue + multi-Vormerkung, Originalrequisite negatives; building/costume/public-passage/Klaus transition gaps; Guard confirmation/stunt/Klaus-11:00/override default; Call journal/guard/troupe/fenster/trim/flags/called); `infection.json5.dist` minMsi/minCoveredMsi raised **79.99 → 85.32** from full local run (escaped **304 → 223**). Part 4 remains on the ticket. ~60 escapes remain in these four files after honest characterization (equivalents / hard boundaries); left for part 4 or Housekeeping, not by lowering minima.
+Delivers ticket 89 **part 3** (RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard): stronger Integration characterization (Technik vorlauf 20-min boundaries, shared-setup production/empty/fog-30, override continue + multi-Vormerkung, Originalrequisite negatives; building/costume/public-passage/Klaus transition gaps; Guard confirmation/stunt/Klaus-11:00/override default; Call journal/guard/troupe/fenster/trim/flags/called); `infection.json5.dist` minMsi/minCoveredMsi raised **79.99 → 85.25**. Part 4 remains on the ticket. ~60 escapes remain in these four files after honest characterization (equivalents / hard boundaries); left for part 4 or Housekeeping.
+
+**Rework after Driver request-changes:** a prior tip had set minima/claim to **85.32 / escaped 223** above a full-run measurement of **MSI 85.25 / escaped 224**. Corrected minima to the measured floor **85.25** (not a weakening for equivalents — Infection can vary by ~1 mutant between runs). Re-verify Infection exit 0 at min 85.25 (that re-verify measured MSI 85.32 / escaped 223; minima stay at 85.25 so the lower observed score cannot fail the gate).
 
 **Checks (Docker):**
 - phpunit — OK (292 tests)
 - phpstan analyse -c phpstan.neon — OK
 - php-cs-fixer check — zero fixable files
 - phpmd analyze src/Theater — OK
-- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
-- infection (XDEBUG_MODE=coverage) — exit 0 at min 85.32
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 85.25
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-clash-guard`; after merge, leave ticket 89 open (part 4 remains) and note the part merged here.
