@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/94-infection-escaped-klaus-costume-gaps`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `22a1d34c269e56b929a46ce69d32f9c71ea13824`.
+Prepared for Driver review (local, unmerged; no forge). Tip `9597125077b894da7de5e9579f1b395a43d4229d`.
 
 Delivers ticket 94 (Klaus 29-minute reject + costume-on-later-slot 24-minute reject): stronger Integration characterization so `uebergangsMinuten` DecrementInteger `30 → 29` and building-gap costume `$b[3] → $b[4]` fail; `infection.json5.dist` minMsi/minCoveredMsi raised **93.22 → 93.35** from full local run (escaped **103 → 101**). Also records ticket 93 Status done after merge on `main` @ `4e98ff1`.
 
