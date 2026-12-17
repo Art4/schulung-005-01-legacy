@@ -54,7 +54,7 @@ Part 1 (CastChange + DayBoard + DispositionLifecycle) merged on `main` at `2b63b
 ### Branch `refactor/90-infection-escaped-list-constraints`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `0371dad`.
+Prepared for Driver review (local, unmerged; no forge). Tip `53a2ee6`.
 
 Delivers ticket 90 **part 2** (BesetzungList + DispositionList + DispositionPersonConstraints): stronger Integration characterization (multi-abdeckung and multi-dayProbe counts, production-scoped roles, day-scoped holds, multi-slot returns, partial auxiliary overlap, except-rehearsal GastAbsage still seeing other holds, morning window free for probe-title overlap); `infection.json5.dist` minMsi/minCoveredMsi raised **90.92 → 91.44** from full local run (escaped **138 → 130**). CastString on `DispositionPersonConstraints::overlappingProbeTitle` left as SQLite string-equivalent. Parts 3–4 remain on the ticket.
 
