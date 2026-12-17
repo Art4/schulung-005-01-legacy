@@ -244,6 +244,26 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
 
+    public function testEarlierNonOverlappingAuxiliaryIsAllowed(): void
+    {
+        // Window start must stay $aa[1]; $aa[0] (person id) still "overlaps" any earlier band with b > personId.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Später', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (1,?,2)', ['1']);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '08:00', '09:00', 'Maske'],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
     public function testOpenGastAbsageIsBlocked(): void
     {
         (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
@@ -269,6 +289,54 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Beim Gast Gast ist eine Absage noch offen.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testEarlierNonOverlappingOpenGastAbsageIsAllowed(): void
+    {
+        // guest_hold from must stay $aa[1]; $aa[0] makes b > personId match any earlier open hold.
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Gast', 1]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früher', 1, '2026-11-16', '08:00', '09:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Später', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        $hold = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '08:00', 'end' => '09:00']);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,3,?,?)',
+            [$hold[0], $hold[1]],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person) VALUES (2,?,3)', ['1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [2]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
+    public function testOverlappingDualEinsatzSameSceneIsBlocked(): void
+    {
+        // Role compare must stay $bb[4]; $bb[5] (scene) makes role 1 loosely equal scene '1' and miss the clash.
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (2,1,'Geist','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (2,2,?,0)', ['de', 'de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['DoppelSameScene', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,2)', ['1', '1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Ensemble hat zwei gleichzeitige Einsätze in dieser Probe.');
 
         (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
