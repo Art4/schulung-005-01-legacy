@@ -25,3 +25,20 @@ Plan
 - **Done when (whole ticket):** escaped count reduced vs the ticket-93 baseline (103 at MSI 93.22) for the targeted mutants; `docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/infection --configuration=infection.json5.dist` exits 0; minima in `infection.json5.dist` equal the latest measured MSI/covered MSI and are ≥ 93.22.
 - **Decisions:** one merge unit (two related assertion gaps in the same Transition minutes helper). Default: no Infection ignore-list. Also records ticket 93 Status done after merge on `main` @ `4e98ff1`.
 - **This merge request:** the whole ticket (single part).
+
+### Branch `refactor/94-infection-escaped-klaus-costume-gaps`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `9f7faf6bddda08b7291e96b9db039f83af37d0ab`.
+
+Delivers ticket 94 (Klaus 29-minute reject + costume-on-later-slot 24-minute reject): stronger Integration characterization so `uebergangsMinuten` DecrementInteger `30 → 29` and building-gap costume `$b[3] → $b[4]` fail; `infection.json5.dist` minMsi/minCoveredMsi raised **93.22 → 93.35** from full local run (escaped **103 → 101**). Also records ticket 93 Status done after merge on `main` @ `4e98ff1`.
+
+**Checks (Docker):**
+- phpunit — OK (341 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 93.35 (measured MSI 93.35 / escaped 101)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/94-infection-escaped-klaus-costume-gaps`; after merge, set ticket 94 `Status: done` (single-part ticket; Done when met) and note the merge here.
