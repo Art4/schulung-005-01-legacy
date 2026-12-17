@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/99-infection-escaped-pausen-overlap-end-index`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `996130636eec08e88ab0706e27919f3e164cc5b7`.
+Prepared for Driver review (local, unmerged; no forge). Tip `af81387e0c72d1dbbdc9e3f9abb9fb75fa50d89c`.
 
 Delivers ticket 99 (Pausen full-cover and before-gap overlap end-index): stronger Integration characterization so DispositionPausen DecrementInteger `$t[1] → $t[0]` on the overlap predicate fails; `infection.json5.dist` minMsi/minCoveredMsi raised **94.21 → 94.27** from full local run (escaped **88 → 87**). Also records ticket 98 Status done after merge on `main` @ `fc4e129`.
 
