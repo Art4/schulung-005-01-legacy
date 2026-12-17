@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/98-infection-escaped-pausen-or-klaus-overnight`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `8bfbb8c67cb2773db02a8dcde74a2806c9c2805e`.
+Prepared for Driver review (local, unmerged; no forge). Tip `825ed4ecb752da2aa4a675dc183a404e12e8acf0`.
 
 Delivers ticket 98 (Pausen later-aux LogicalAnd + Klaus overnight weekday): stronger Integration characterization so DispositionPausen LogicalAnd `&&` → `||` and Guard Klaus `$minuteStamp = $aa[1] * 60 → $aa[2] * 60` fail; `infection.json5.dist` minMsi/minCoveredMsi raised **94.08 → 94.21** from full local run (escaped **90 → 88**). Also records ticket 97 Status done after merge on `main` @ `8b81599`.
 
