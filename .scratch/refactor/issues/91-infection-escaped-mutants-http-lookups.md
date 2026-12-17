@@ -30,7 +30,7 @@ Plan
 ### Branch `refactor/91-infection-escaped-http-lookups`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `f459f5c6191ebc95e597ee5de7e1da2beff2a087`.
+Prepared for Driver review (local, unmerged; no forge). Tip `9178455bc69b7b167b93d15b11b6225c69a2469c`.
 
 Delivers ticket 91 (HTTP raumplan/formpost + Lookups sprache): stronger Integration characterization (multi-row `belegungAm`, RaumplanController `dayPicker` action `/raumplan`, AppFront body `Bestätigte Proben` + Front-Probe row, FormPostHandler `abdeckung` → `wechselAction` with cover row, production-language sprache fallback `de`); `infection.json5.dist` minMsi/minCoveredMsi raised **92.43 → 92.76** from full local run (escaped **115 → 110**). Also records ticket 90 Status done after part 4 on `main` @ `9570830`.
 
