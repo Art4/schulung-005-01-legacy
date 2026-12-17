@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/97-infection-escaped-guard-window-indices`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `98830ebb8131656ba7abda87e1dded595780ce7b`.
+Prepared for Driver review (local, unmerged; no forge). Tip `058151b6c673591b513cc5ebf8bf38ce9014c767`.
 
 Delivers ticket 97 (Guard earlier-window allow + same-scene / empty-scene dual role): stronger Integration characterization so overlappingAuxiliary / hasOpenGastAbsage `$aa[1] → $aa[0]` and DoppelEinsatz `$bb[4] → $bb[5]` / `$aa[4] → $aa[5]` fail; `infection.json5.dist` minMsi/minCoveredMsi raised **93.81 → 94.08** from full local run (escaped **94 → 90**). Also records ticket 96 Status done after merge on `main` @ `0623ee4`.
 
