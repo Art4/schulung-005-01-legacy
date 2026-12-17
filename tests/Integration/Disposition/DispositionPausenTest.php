@@ -329,6 +329,62 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
         );
     }
 
+    public function testFullGapCoveringAuxiliaryStartingAtGapStillWarns(): void
+    {
+        // Aux starts at gap start and covers it entirely → 0 free minutes must warn.
+        // Kills overlap `$t[1] > $a` → `$t[0] > $a` (skips aux when t[0] == a, treats 60 min as free).
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '12:00', '13:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '11:00', '12:00', 'Maske'],
+        );
+
+        $this->assertSame(
+            ['Akteur hat vor 12:00 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
+    }
+
+    public function testAuxiliaryStartingBeforeGapLeavingUnderThirtyWarns(): void
+    {
+        // Aux starts before gap end-of-block and leaves only 25 free minutes → must warn.
+        // Same `$t[1] → $t[0]` mutant: t[0] < a so `$t[0] > $a` skips the aux.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:45', '12:45', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '10:50', '11:20', 'Maske'],
+        );
+
+        $this->assertSame(
+            ['Akteur hat vor 11:45 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
+    }
+
     public function testMidGapAuxiliaryThatSplitsBelowThirtyWarns(): void
     {
         (new Db())->q(
