@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/93-infection-escaped-transition-pairing`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `92de6d603942219b1051534951bded03b099462d`.
+Prepared for Driver review (local, unmerged; no forge). Tip `0f6e3a1e501472afabfc5b4c1e5f56a51b035e20`.
 
 Delivers ticket 93 (Transition earlier-current building-gap allow): stronger Integration characterization so `uebergangPaarung` ReturnRemoval (and the building-gap `12` minute IncrementInteger) fail when the current rehearsal starts earlier and a 12-minute cross-building gap must allow; `infection.json5.dist` minMsi/minCoveredMsi raised **93.09 → 93.22** from full local run (escaped **105 → 103**). Also records ticket 92 Status done after merge on `main` @ `34a942b`.
 
