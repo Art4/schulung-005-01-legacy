@@ -1,6 +1,6 @@
 # Kill Infection escapes in Clash earlier-current fog and Originalrequisite
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, RehearsalClash, fog, Originalrequisite, gemeinsamerAufbauPuffer
@@ -42,3 +42,8 @@ Delivers ticket 96 (earlier-current fog 30-minute keep + earlier-current Origina
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 93.81 (measured MSI 93.81 / escaped 94 on consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/96-infection-escaped-clash-earlier-current`; after merge, set ticket 96 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged on main @ 0623ee4
+
+<!-- continuous-refactoring:comment -->
+Merged into `main` at `0623ee4`. Done when met: escaped **98 → 94**, MSI **93.55 → 93.81**, `infection.json5.dist` minima equal measured 93.81, Infection exits 0. Status set to done.
