@@ -38,12 +38,23 @@ final class DbTest extends TestCase
     public function testTheaterDbReturnsConfiguredSqlitePdo(): void
     {
         $path = sys_get_temp_dir() . '/theater-db-unit-' . uniqid('', true) . '.sqlite';
+        // Seed the file path before theaterDb opens it — kills DSN path ConcatOperandRemoval
+        // (a bare "sqlite:" DSN would not see this marker table).
+        $seed = new PDO('sqlite:' . $path);
+        $seed->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $seed->exec('CREATE TABLE marker (id INTEGER PRIMARY KEY)');
+        $seed->exec('INSERT INTO marker(id) VALUES (7)');
+        $seed = null;
+
         putenv('THEATER_DB=' . $path);
         try {
             $pdo = (new Db())->theaterDb();
             $this->assertInstanceOf(PDO::class, $pdo);
             $this->assertSame(PDO::ERRMODE_EXCEPTION, $pdo->getAttribute(PDO::ATTR_ERRMODE));
             $this->assertSame(PDO::FETCH_ASSOC, $pdo->getAttribute(PDO::ATTR_DEFAULT_FETCH_MODE));
+            $this->assertSame('1', (string) $pdo->query('PRAGMA foreign_keys')->fetchColumn());
+            $this->assertSame('5000', (string) $pdo->query('PRAGMA busy_timeout')->fetchColumn());
+            $this->assertSame(['id' => 7], (new Db())->one($pdo, 'SELECT id FROM marker WHERE id=?', [7]));
             $pdo->exec('CREATE TABLE t (id INTEGER PRIMARY KEY)');
             (new Db())->q($pdo, 'INSERT INTO t(id) VALUES (?)', [1]);
             $this->assertSame(['id' => 1], (new Db())->one($pdo, 'SELECT id FROM t WHERE id=?', [1]));
