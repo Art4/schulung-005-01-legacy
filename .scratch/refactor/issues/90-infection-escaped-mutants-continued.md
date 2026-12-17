@@ -45,3 +45,8 @@ Delivers ticket 90 **part 1** (CastChange + DayBoard + DispositionLifecycle): st
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 90.92 (measured MSI 90.92 / escaped 138 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-cast-dayboard`; after merge, leave ticket 90 open (parts remain) and note the part merged here.
+
+### Part 1 merged
+
+<!-- continuous-refactoring:comment -->
+Part 1 (CastChange + DayBoard + DispositionLifecycle) merged on `main` at `fd7c407` (prepared tip `fd7c407` was an ancestor). Ticket stays open for parts 2–4.
