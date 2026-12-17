@@ -1,6 +1,6 @@
 # Strengthen tests against Infection escaped mutants
 
-Status: ready-for-agent
+Status: done
 Blocked by: 88
 
 Search words: Infection, escaped mutants, mutation testing
@@ -113,3 +113,8 @@ Delivers ticket 89 **part 4** (DispositionKalender + ViewHelpers + Response + Se
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 89.34 (measured MSI 89.34 / escaped 162 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-remaining`; after merge, set ticket 89 `Status: done` (all four parts delivered; whole Done when met) and note the part merged here.
+
+### Part 4 merged
+
+<!-- continuous-refactoring:comment -->
+Part 4 (DispositionKalender + ViewHelpers + Response + SessionBootstrap + BrettBoard + ratchet) ff-merged into `main` at `d384dc4` (prepared tip `7542532` was an ancestor). Whole-ticket Done when met: escaped **411 → 162**, MSI **72.94 → 89.34**, minima equal measured. Status set to done. Remaining ~162 escapes (prior-part equivalents plus CastChange/DayBoard/Lifecycle/Response leftovers) continue under a follow-up ticket.

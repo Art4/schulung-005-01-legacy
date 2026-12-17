@@ -1,0 +1,47 @@
+# Continue killing Infection escaped mutants
+
+Status: ready-for-agent
+Blocked by:
+
+Search words: Infection, escaped mutants, mutation testing
+
+Follow-up to ticket 89 (done at MSI 89.34 / 162 escaped after four parts). Strengthen characterization tests so more of the remaining escaped mutants fail, without changing business rules or URLs; then raise `minMsi` / `minCoveredMsi` in `infection.json5.dist` only to scores a fresh full local Infection run measures. Prefer killing real weak assertions over chasing equivalent mutants; do not lower minima.
+
+Highest remaining escape counts (from `var/infection/infection.log` after ticket 89): RehearsalClash (18), RehearsalTransition (17), RehearsalCall (14), DispositionPausen (12), RehearsalScheduler (11), RehearsalGuard (11), Response (10), CastChange (10), DispositionLifecycle (9), DayBoard (9), DispositionKalender (8), DispositionHelpers (7), BrettBoard (6). Reproduce with the Docker command in `tests/README.md`.
+
+**Where / Problem / Signal:** Coverage is complete, but many planted faults still pass the suite — especially CastChange / DayBoard / Lifecycle (less characterized in ticket 89) and leftovers in prior hotspots that may still be weak assertions rather than true equivalents. Observable behaviour stays the same.
+
+## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+- **What changes and where:** strengthen Integration characterization tests (and add cases) for remaining Infection escape hotspots so planted faults fail those tests; raise `minMsi` / `minCoveredMsi` in `infection.json5.dist` only to scores a fresh full local Infection run measures after each delivered part. No production business-rule or URL changes. Pin: existing Integration suites for the touched classes (already green on current behaviour).
+- **Deepened module / seam / interface / locality:** not a structural reshape — public seams stay (`CastChange::apply`, `DayBoard::apply`, `DispositionLifecycle::raus`/`freigabe`, list loaders, prior Rehearsal/Disposition modules). Locality is tests under `tests/Integration/` plus the Infection ratchet config. Prefer killing real weak assertions; leave true equivalents for later parts or Housekeeping, never by lowering minima.
+- **Slices (parts — reviewable clusters; one merge unit per part):**
+  1. **CastChange + DayBoard + DispositionLifecycle** (~28 escapes): return/cover/frozen/guard/journal/kind/zeitraum/festschreiben characterization.
+  2. **BesetzungList + DispositionList + DispositionPersonConstraints** (~9) and other small list escapes still killable by count/binding assertions.
+  3. **Prior-hotspot leftovers** (Clash/Transition/Call/Guard/Pausen/Scheduler/Helpers/Kalender) where a weak assertion remains — skip true equivalents.
+  4. **Response / Db / BrettBoard leftovers** + final ratchet if still above minima (CLI-invisible `header()` mutants may stay).
+- **Done when (whole ticket):** escaped count materially reduced vs the ticket-89 baseline (162 at MSI 89.34); `docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/infection --configuration=infection.json5.dist` exits 0; minima in `infection.json5.dist` equal the latest measured MSI/covered MSI and are ≥ 89.34.
+- **Decisions:** cut by file clusters so each merge unit stays one kind of change (stronger characterization) and agent-reviewable. Default: no Infection ignore-list for equivalents in this ticket. Size: ~162 escapes → four parts as above.
+- **This merge request:** part 1 only (CastChange + DayBoard + DispositionLifecycle + ratchet raise from that run). Parts 2–4 stay on the ticket.
+
+### Branch `refactor/90-infection-escaped-cast-dayboard`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `f5bdfb3`.
+
+Delivers ticket 90 **part 1** (CastChange + DayBoard + DispositionLifecycle): stronger Integration characterization (stammbesetzung return 0, multi-future journal, past cover vs freeze, cues/insp guard on confirmed abdeckung, cancelled probe skips open-Gast guard, Zusatz zeitraum/kind labels, mitglied cues guard, Aushang freeze+journal, raus cover/frozen_role and exact guest_hold band); `infection.json5.dist` minMsi/minCoveredMsi raised **89.34 → 90.92** from full local run (escaped **162 → 138**). Parts 2–4 remain on the ticket. Also records ticket 89 Status done after Driver merge at `d384dc4`.
+
+**Checks (Docker):**
+- phpunit — OK (319 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 90.92 (measured MSI 90.92 / escaped 138 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-cast-dayboard`; after merge, leave ticket 90 open (parts remain) and note the part merged here.
