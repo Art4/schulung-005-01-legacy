@@ -32,7 +32,7 @@ Plan
 ### Branch `refactor/89-infection-escaped-scheduler`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `dba71b6`.
+Prepared for Driver review (local, unmerged; no forge). Tip `294ff7f`.
 
 Delivers ticket 89 **part 1** (RehearsalScheduler): characterization cases in `RehearsalSchedulerTest` (zeitraum, trim/length, kind/lang/room/production, flags, wieder/guest_hold, override and termin-change journal wording, aushang freeze); `infection.json5.dist` minMsi/minCoveredMsi raised **72.94 → 75.77** from full local run (escaped **411 → 368**). Parts 2–4 remain on the ticket. Also records ticket 88 Status done after Driver merge at `c1e7b8d`.
 
