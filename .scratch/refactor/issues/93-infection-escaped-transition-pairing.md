@@ -1,6 +1,6 @@
 # Kill Infection escape in Transition pairing ReturnRemoval
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, RehearsalTransition, uebergangPaarung
@@ -42,3 +42,8 @@ Delivers ticket 93 (Transition earlier-current building-gap allow): stronger Int
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 93.22 (measured MSI 93.22 / escaped 103 on consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/93-infection-escaped-transition-pairing`; after merge, set ticket 93 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged on main @ 4e98ff1
+
+<!-- continuous-refactoring:comment -->
+Merged into `main` at `4e98ff1`. Done when met: escaped **105 → 103**, MSI **93.09 → 93.22**, `infection.json5.dist` minima equal measured 93.22, Infection exits 0. Status set to done.
