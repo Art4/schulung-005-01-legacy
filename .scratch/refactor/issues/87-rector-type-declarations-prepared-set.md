@@ -1,6 +1,6 @@
 # Switch Rector type coverage to the prepared typeDeclarations set
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Rector typeDeclarations, withPreparedSets typeDeclarations, withTypeCoverageLevel, type coverage
@@ -69,3 +69,9 @@ Holds:
 Browser URLs and observable behaviour unchanged.
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/87-rector-type-declarations-prepared-set`; set Status done on ticket 87 and note merge here.
+
+### Merged (Driver)
+
+<!-- continuous-refactoring:comment -->
+
+Branch `refactor/87-rector-type-declarations-prepared-set` ff-merged into `main` at `7d7853a` (Driver review: mergeable). Feature branch deleted. `rector.php` has `withPreparedSets(..., typeDeclarations: true)` and no `withTypeCoverageLevel`. Status set to done.
