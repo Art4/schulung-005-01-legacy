@@ -86,4 +86,31 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-besetzung-');
         $this->assertSame('Besetzungs-Probe', $data['dayProbes'][0]['title']);
         $this->assertSame('de', $data['probeLanguage']);
     }
+
+    public function testLoadKeepsEveryAbdeckungAndDayProbe(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (2,1,'Ophelia','',3,NULL)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (2,3,?,0)', ['de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES
+            (1,?,?,?,?,?,?,'B','L'), (2,?,?,?,?,?,?,'B','L')",
+            [
+                'Probe A', 1, '2026-11-16', '10:00', '11:00', 1,
+                'Probe B', 1, '2026-11-16', '12:00', '13:00', 1,
+            ],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,2), (2,?,1)', ['1', '1', '1']);
+        (new Db())->q($this->db, 'INSERT INTO cover(rehearsal,role,person) VALUES (1,1,3), (1,2,2)');
+
+        $data = (new BesetzungList())->load($this->db, '2026-11-16', 1);
+
+        $this->assertCount(2, $data['abdeckungen']);
+        $names = array_column($data['abdeckungen'], 'name');
+        sort($names);
+        $this->assertSame(['Hamlet', 'Ophelia'], $names);
+        $this->assertCount(2, $data['dayProbes']);
+        $titles = array_column($data['dayProbes'], 'title');
+        $this->assertSame(['Probe A', 'Probe B'], $titles);
+    }
 }

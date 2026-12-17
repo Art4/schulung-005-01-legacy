@@ -136,4 +136,38 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-list-');
         $this->assertCount(1, $data['slots']);
         $this->assertSame([], $data['slots'][0]['member_names']);
     }
+
+    public function testLoadScopesRolesToSelectedProductionAndHoldsToDay(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO production(id,name,language) VALUES (2,?,?)', ['Faust', 'de']);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active,alternate) VALUES (1,1,'Hamlet','',NULL,NULL), (2,2,'Faust','',NULL,NULL)");
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (2,?,?), (3,?,?)', [
+            'Gast A', 1, 'Gast B', 1,
+        ]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES
+            (1,?,?,?,?,?,?,'B','L'), (2,?,?,?,?,?,?,'B','L'), (3,?,?,?,?,?,?,'B','L')",
+            [
+                'Listen-Probe', 1, '2026-11-16', '10:00', '11:00', 1,
+                'Andere Produktion', 2, '2026-11-16', '12:00', '13:00', 1,
+                'Anderer Tag', 1, '2026-11-17', '10:00', '11:00', 1,
+            ],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,1)', ['1', '2']);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,2,100,200), (3,3,300,400)',
+        );
+
+        $data = (new DispositionList())->load($this->db, '2026-11-16', 1);
+
+        $this->assertCount(1, $data['roles']);
+        $this->assertSame('Hamlet', $data['roles'][0]['name']);
+        $this->assertCount(1, $data['holds']);
+        $this->assertSame(2, (int) $data['holds'][0]['person']);
+        $this->assertSame('Listen-Probe', $data['holds'][0]['title']);
+        $this->assertCount(2, $data['slots']);
+        $this->assertSame(['1', '2'], array_column($data['slots'], 'scene'));
+    }
 }

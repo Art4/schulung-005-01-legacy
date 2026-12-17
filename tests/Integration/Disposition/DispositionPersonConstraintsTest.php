@@ -61,7 +61,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
             'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
             [2, '2026-11-16', '10:00', '10:30', 'Maske'],
         );
-        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:15', 'end' => '10:45']);
+        // Overlaps aux start but ends before aux end — kills schnitt($from,$to,$b[1],$b[1]).
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '10:15']);
 
         $row = (new DispositionPersonConstraints())->overlappingAuxiliary(
             $this->db,
@@ -107,6 +108,25 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         $this->assertFalse($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1], 1));
     }
 
+    public function testHasOpenGastAbsageStillSeesHoldOnOtherRehearsal(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite Probe', 1, '2026-11-16', '12:00', '13:00', 1],
+        );
+        $fenster = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '10:00', 'end' => '11:00']);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO guest_hold(rehearsal,person,a,b) VALUES (1,2,?,?), (2,2,?,?)',
+            [$fenster[0], $fenster[1], $fenster[0], $fenster[1]],
+        );
+        $c = new DispositionPersonConstraints();
+
+        // Excepting rehearsal 1 must still see the open hold on rehearsal 2 (kills dropped except bind).
+        $this->assertTrue($c->hasOpenGastAbsage($this->db, 2, $fenster[0], $fenster[1], 1));
+    }
+
     public function testOverlappingProbeTitleFindsPersonSlot(): void
     {
         (new Db())->q(
@@ -120,5 +140,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-person-');
         $this->assertSame('Andere Probe', $c->overlappingProbeTitle($this->db, '2026-11-16', 2, $fenster[0], $fenster[1]));
         $frei = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '12:00', 'end' => '12:30']);
         $this->assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $frei[0], $frei[1]));
+        // Morning window must stay free — kills schnitt($x[0], $x[2], …) using person id as start.
+        $morgen = (new DispositionKalender())->band(['day' => '2026-11-16', 'start' => '08:00', 'end' => '08:30']);
+        $this->assertNull($c->overlappingProbeTitle($this->db, '2026-11-16', 2, $morgen[0], $morgen[1]));
     }
 }
