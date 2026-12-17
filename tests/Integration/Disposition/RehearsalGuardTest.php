@@ -322,7 +322,8 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
 
     public function testOverlappingDualEinsatzSameSceneIsBlocked(): void
     {
-        // Role compare must stay $bb[4]; $bb[5] (scene) makes role 1 loosely equal scene '1' and miss the clash.
+        // Role compare must stay $bb[4]; $bb[5] (scene) makes role 1 loosely equal scene '1'.
+        // Geist slot first so the later Hamlet row is aa: original 1!=2 throws; mutant 1!='1' does not.
         (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
         (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (2,1,'Geist','',2)");
         (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (2,2,?,0)', ['de', 'de']);
@@ -331,7 +332,28 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
             "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
             ['DoppelSameScene', 1, '2026-11-16', '10:00', '11:00', 1],
         );
-        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,2)', ['1', '1']);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,2), (1,?,1)', ['1', '1']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Ensemble hat zwei gleichzeitige Einsätze in dieser Probe.');
+
+        (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
+    }
+
+    public function testOverlappingDualEinsatzEmptySceneIsBlocked(): void
+    {
+        // Role truthiness must stay $aa[4]; $aa[5] (empty scene) is falsy and drops the role-clash branch.
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (2,1,'Geist','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (2,2,?,0)', ['de', 'de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['DoppelEmptyScene', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, "INSERT INTO slot(rehearsal,scene,role) VALUES (1,'',1), (1,'',2)");
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         $this->assertNotNull($rehearsal);
 
