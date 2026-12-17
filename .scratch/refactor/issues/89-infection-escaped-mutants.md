@@ -12,3 +12,19 @@ Highest escape counts by file (from the adoption run’s text log): RehearsalSch
 **Where / Problem / Signal:** Tests reach the code (coverage complete) but do not notice many planted faults — the gap Infection measures. Prefer characterization tests that pin observable outcomes; do not weaken Infection minima to make the run green.
 
 ## Comments
+
+### Plan
+
+<!-- continuous-refactoring:comment -->
+Plan
+
+- **What changes and where:** strengthen Integration characterization tests (and add cases) for classes that dominate the Infection escape log so planted faults fail those tests; raise `minMsi` / `minCoveredMsi` in `infection.json5.dist` only to scores a fresh full local Infection run measures after each delivered part. No production business-rule or URL changes. Pin: existing Integration suites for the touched classes (already green on current behaviour).
+- **Deepened module / seam / interface / locality:** not a structural reshape — the public seams stay (`RehearsalScheduler::apply`, Disposition helpers/Pausen, clash/transition/guard/call, etc.). Locality is tests under `tests/Integration/` plus the Infection ratchet config. Surviving tests: all existing; new assertions characterize outcomes (journal notes, persisted columns, rejection messages, boundary lengths) without mocks of the SUT.
+- **Slices (parts — reviewable clusters; one merge unit per part):**
+  1. **RehearsalScheduler** (54 escapes): extend `tests/Integration/Disposition/RehearsalSchedulerTest.php` — invalid zeitraum, title trim/length 160, kind/lang/room/production rejection branches, flag columns (`fog`, `order_fixed`, `cues`, `barefoot`, `stunt`, `full_run`, `approved`), wieder status/`previous_status`, override journal exact wording, termin-change journal exact wording, guest_hold release on wieder. Then full Infection run; raise minima to measured scores.
+  2. **DispositionPausen + DispositionHelpers** (83): boundary/window and aufruf/nummern characterization.
+  3. **RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard** (141).
+  4. **Remaining files** (DispositionKalender, ViewHelpers, Response, SessionBootstrap, BrettBoard, …) + final ratchet if still above minima.
+- **Done when (whole ticket):** escaped count materially reduced vs the adoption baseline (411 at MSI 72.94); `docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/infection --configuration=infection.json5.dist` exits 0; minima in `infection.json5.dist` equal the latest measured MSI/covered MSI and are ≥ 72.94.
+- **Decisions:** cut by hotspot file clusters so each merge unit stays one kind of change (stronger characterization) and agent-reviewable (principle: merge request a person can review; AGENTS.md allows larger agent-reviewable units). Default: no Infection ignore-list for equivalent mutants in this ticket — prefer tests; equivalents that remain after honest characterization stay for a later part or Housekeeping, never by lowering minima. Size: 411 escapes → four parts as above.
+- **This merge request:** part 1 only (RehearsalScheduler + ratchet raise from that run). Parts 2–4 stay on the ticket.

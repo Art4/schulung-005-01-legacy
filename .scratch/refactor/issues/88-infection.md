@@ -1,6 +1,6 @@
 # Introduce Infection
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, infection
@@ -37,3 +37,8 @@ Delivers ticket 88 (Introduce Infection): `infection/infection` ^0.35, `infectio
 - coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/88-introduce-infection`; set Status done on ticket 88 and note merge here.
+
+### Merged
+
+<!-- continuous-refactoring:comment -->
+Branch `refactor/88-introduce-infection` ff-merged into `main` at `c1e7b8d` (Driver reviewed mergeable). Feature branch deleted. Infection on main: `infection/infection` ^0.35, `infection.json5.dist` minMsi/minCoveredMsi 72.94. Status set to done; ticket 89 unblocked.
