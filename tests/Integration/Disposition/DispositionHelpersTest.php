@@ -91,18 +91,43 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
 
     public function testAufrufUsesCalledWhenFrozen(): void
     {
-        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['NurMitglied', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [3]);
         (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
         (new Db())->q($this->db, 'INSERT INTO frozen VALUES (1)');
         (new Db())->q($this->db, 'INSERT INTO called VALUES (1,2)');
+        (new Db())->q($this->db, 'INSERT INTO called VALUES (1,3)');
 
-        $ids = (new DispositionHelpers())->aufruf($this->db, [
+        $ids = array_map(intval(...), (new DispositionHelpers())->aufruf($this->db, [
             'id' => 1,
             'rehearsal' => 1,
             'troupe' => 1,
-        ]);
+        ]));
+        sort($ids);
 
-        $this->assertSame([2], array_map(intval(...), $ids));
+        $this->assertSame([2, 3], $ids);
+    }
+
+    public function testAufrufFrozenRequiresMatchingRehearsal(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Andere', 1, '2026-11-16', '12:00', '13:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['NurMitglied', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [3]);
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
+        (new Db())->q($this->db, 'INSERT INTO frozen VALUES (2)');
+        (new Db())->q($this->db, 'INSERT INTO called VALUES (1,2)');
+
+        $ids = array_map(intval(...), (new DispositionHelpers())->aufruf($this->db, [
+            'id' => 1,
+            'rehearsal' => 1,
+            'troupe' => 1,
+        ]));
+
+        $this->assertSame([3], $ids);
     }
 
     public function testAufrufReadsMembersRespectingExclusion(): void
@@ -122,6 +147,23 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         $this->assertSame([2], array_map(intval(...), $ids));
     }
 
+    public function testAufrufReturnsAllMembersWithoutExclusion(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Andere', 0]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [2]);
+        (new Db())->q($this->db, 'INSERT INTO member VALUES (1,?)', [3]);
+        (new Db())->q($this->db, 'INSERT INTO slot(id,rehearsal,scene,troupe) VALUES (1,1,?,1)', ['1']);
+
+        $ids = array_map(intval(...), (new DispositionHelpers())->aufruf($this->db, [
+            'id' => 1,
+            'rehearsal' => 1,
+            'troupe' => 1,
+        ]));
+        sort($ids);
+
+        $this->assertSame([2, 3], $ids);
+    }
+
     public function testNummernSkipsRecordedAndAddsMaskAndTechnik(): void
     {
         (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Insp', 0]);
@@ -134,25 +176,75 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         );
         (new Db())->q(
             $this->db,
-            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
-            ['1', 1, 0, 30],
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,1)',
+            ['rec', 2],
         );
         (new Db())->q(
             $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['1', 1, 0, 30],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+        [$probeStart, $probeEnd] = (new DispositionKalender())->band($rehearsal);
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+
+        $roleRows = array_values(array_filter(
+            $slots,
+            static fn(array $row): bool => $row[6] === 'R' && (int) $row[0] === 2,
+        ));
+        $this->assertCount(1, $roleRows);
+        $this->assertSame([$probeStart, $probeStart + 30], [(int) $roleRows[0][1], (int) $roleRows[0][2]]);
+        $this->assertSame(0, (int) $roleRows[0][3]);
+        $this->assertSame(1, (int) $roleRows[0][4]);
+        $this->assertSame('1', $roleRows[0][5]);
+
+        $maskRows = array_values(array_filter($slots, static fn(array $row): bool => $row[6] === 'M'));
+        $this->assertCount(1, $maskRows);
+        $this->assertSame(
+            [2, $probeStart - 15, $probeStart, 0, null, '', 'M'],
+            [$maskRows[0][0], (int) $maskRows[0][1], (int) $maskRows[0][2], (int) $maskRows[0][3], $maskRows[0][4], $maskRows[0][5], $maskRows[0][6]],
+        );
+
+        $techRows = array_values(array_filter(
+            $slots,
+            static fn(array $row): bool => $row[6] === 'R' && in_array((int) $row[0], [3, 4], true),
+        ));
+        $this->assertCount(2, $techRows);
+        foreach ($techRows as $row) {
+            $this->assertSame([$probeStart, $probeEnd, 0, null, '', 'R'], [
+                (int) $row[1],
+                (int) $row[2],
+                (int) $row[3],
+                $row[4],
+                $row[5],
+                $row[6],
+            ]);
+        }
+    }
+
+    public function testNummernContinuesAfterRecordedSlot(): void
+    {
+        (new Db())->q(
+            $this->db,
             'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,1)',
-            ['2', 2],
+            ['rec', 2],
+        );
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Spaeter', 0]);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['live', 3],
         );
         $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
         $this->assertNotNull($rehearsal);
 
         $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
-        $kinds = array_column($slots, 6);
-        $this->assertContains('R', $kinds);
-        $this->assertContains('M', $kinds);
-        $people = array_map(intval(...), array_column($slots, 0));
-        $this->assertContains(2, $people);
-        $this->assertContains(3, $people);
-        $this->assertContains(4, $people);
+
+        $this->assertCount(1, $slots);
+        $this->assertSame(3, (int) $slots[0][0]);
+        $this->assertSame('R', $slots[0][6]);
     }
 
     public function testBestellFensterOutsideProbeThrows(): void
@@ -169,6 +261,168 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-helpers-');
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Ein Bestellfenster liegt außerhalb der Probe.');
         (new DispositionHelpers())->nummern($this->db, $rehearsal);
+    }
+
+    public function testBestellFensterEqualEndpointsThrows(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['1', 1, 10, 10],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Ein Bestellfenster liegt außerhalb der Probe.');
+        (new DispositionHelpers())->nummern($this->db, $rehearsal);
+    }
+
+    public function testBestellFensterEndingExactlyAtProbeEndIsAccepted(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['1', 1, 0, 60],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+        [$probeStart, $probeEnd] = (new DispositionKalender())->band($rehearsal);
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+
+        $this->assertCount(1, $slots);
+        $this->assertSame([$probeStart, $probeEnd], [(int) $slots[0][1], (int) $slots[0][2]]);
+    }
+
+    public function testOrderFixedOffIgnoresSlotOffsets(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET order_fixed=0 WHERE id=1');
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['1', 1, 10, 20],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+        [$probeStart, $probeEnd] = (new DispositionKalender())->band($rehearsal);
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+
+        $this->assertCount(1, $slots);
+        $this->assertSame([$probeStart, $probeEnd], [(int) $slots[0][1], (int) $slots[0][2]]);
+    }
+
+    public function testOrderFixedWithNullOffsetsUsesFullProbe(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET order_fixed=1 WHERE id=1');
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+        [$probeStart, $probeEnd] = (new DispositionKalender())->band($rehearsal);
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+
+        $this->assertCount(1, $slots);
+        $this->assertSame([$probeStart, $probeEnd], [(int) $slots[0][1], (int) $slots[0][2]]);
+    }
+
+    public function testMaskUsesEarliestWindowForSamePersonRole(): void
+    {
+        (new Db())->q($this->db, 'UPDATE rehearsal SET order_fixed=1 WHERE id=1');
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,20)', ['de']);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['late', 1, 30, 50],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,a,b,costume,recorded) VALUES (1,?,?,?,?,0,0)',
+            ['early', 1, 10, 25],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+        $probeStart = (new DispositionKalender())->band($rehearsal)[0];
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+        $maskRows = array_values(array_filter($slots, static fn(array $row): bool => $row[6] === 'M'));
+
+        $this->assertCount(1, $maskRows);
+        $this->assertSame($probeStart + 10 - 20, (int) $maskRows[0][1]);
+        $this->assertSame($probeStart + 10, (int) $maskRows[0][2]);
+    }
+
+    public function testRoleWithoutQualProducesNoMaskWindow(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,role,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 1],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $slots = (new DispositionHelpers())->nummern($this->db, $rehearsal);
+
+        $this->assertCount(1, $slots);
+        $this->assertSame('R', $slots[0][6]);
+        $this->assertSame([], array_filter($slots, static fn(array $row): bool => $row[6] === 'M'));
+    }
+
+    public function testStuntCoordRequiresFullRun(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Insp', 0]);
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (4,?,?)', ['Stunt', 0]);
+        (new Db())->q(
+            $this->db,
+            'UPDATE rehearsal SET cues=1,insp=3,stunt=1,full_run=0,stunt_coord=4 WHERE id=1',
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 2],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $people = array_map(intval(...), array_column((new DispositionHelpers())->nummern($this->db, $rehearsal), 0));
+
+        $this->assertContains(3, $people);
+        $this->assertNotContains(4, $people);
+    }
+
+    public function testTechnikDedupesIdenticalInspAndStuntCoord(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Beide', 0]);
+        (new Db())->q(
+            $this->db,
+            'UPDATE rehearsal SET cues=1,insp=3,stunt=1,full_run=1,stunt_coord=3 WHERE id=1',
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)',
+            ['1', 2],
+        );
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $techRows = array_values(array_filter(
+            (new DispositionHelpers())->nummern($this->db, $rehearsal),
+            static fn(array $row): bool => (int) $row[0] === 3,
+        ));
+
+        $this->assertCount(1, $techRows);
     }
 
     public function testNpForTechnikWithFogStudio(): void

@@ -70,9 +70,92 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
 
         $warn = (new DispositionPausen())->pausen($this->db, '2026-11-16');
 
-        $this->assertNotSame([], $warn);
-        $this->assertStringContainsString('Akteur', $warn[0]);
-        $this->assertStringContainsString('keine durchgehende Pause von 30 Minuten', $warn[0]);
+        $this->assertSame(
+            ['Akteur hat vor 11:15 keine durchgehende Pause von 30 Minuten.'],
+            $warn,
+        );
+    }
+
+    public function testGapOfExactlyThirtyMinutesDoesNotWarn(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:30', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+
+        $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
+    }
+
+    public function testGapOfTwentyNineMinutesWarns(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:29', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+
+        $this->assertSame(
+            ['Akteur hat vor 11:29 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
+    }
+
+    public function testAuxiliaryAloneWidensPauseAcrossGap(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '12:00', '13:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [2, '2026-11-16', '11:00', '11:30', 'Maske'],
+        );
+
+        $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
+    }
+
+    public function testMaskWindowAloneWidensPauseAcrossGap(): void
+    {
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,60)', ['de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '12:30', '13:30', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role,costume,recorded) VALUES (2,?,?,0,0)', ['1', 1]);
+
+        $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
     }
 
     public function testMaskWindowAndAuxiliaryWidenPause(): void
@@ -112,5 +195,110 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pausen-');
         (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
 
         $this->assertSame([], (new DispositionPausen())->pausen($this->db, '2026-11-16'));
+    }
+
+    public function testIncludesOvernightWindowCrossingIntoDay(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Nacht', 1, '2026-11-15', '23:30', '00:30', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Morgen', 1, '2026-11-16', '00:40', '01:10', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+
+        $this->assertSame(
+            ['Akteur hat vor 00:40 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
+    }
+
+    public function testContinuesAfterSkippingOutOfDayWindow(): void
+    {
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Vortag', 1, '2026-11-15', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (3,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:10', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (3,?,?,0,0)', ['1', 2]);
+
+        $this->assertSame(
+            ['Akteur hat vor 11:10 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
+    }
+
+    public function testWarnsForEachPersonWithTightGap(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Zweite', 0]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:15', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['2', 3]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['2', 3]);
+
+        $warn = (new DispositionPausen())->pausen($this->db, '2026-11-16');
+        sort($warn);
+
+        $this->assertSame(
+            [
+                'Akteur hat vor 11:15 keine durchgehende Pause von 30 Minuten.',
+                'Zweite hat vor 11:15 keine durchgehende Pause von 30 Minuten.',
+            ],
+            $warn,
+        );
+    }
+
+    public function testAuxiliaryForOtherPersonDoesNotWiden(): void
+    {
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Andere', 0]);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Früh', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Spät', 1, '2026-11-16', '11:15', '12:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (1,?,?,0,0)', ['1', 2]);
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,person,costume,recorded) VALUES (2,?,?,0,0)', ['1', 2]);
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO auxiliary(person,day,start,end,kind) VALUES (?,?,?,?,?)',
+            [3, '2026-11-16', '11:00', '11:20', 'Maske'],
+        );
+
+        $this->assertSame(
+            ['Akteur hat vor 11:15 keine durchgehende Pause von 30 Minuten.'],
+            (new DispositionPausen())->pausen($this->db, '2026-11-16'),
+        );
     }
 }
