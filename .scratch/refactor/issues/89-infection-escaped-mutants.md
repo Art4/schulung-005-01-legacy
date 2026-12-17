@@ -67,3 +67,25 @@ Delivers ticket 89 **part 2** (DispositionPausen + DispositionHelpers): stronger
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 79.99
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-pausen-helpers`; after merge, leave ticket 89 open (parts 3–4 remain) and note the part merged here.
+
+### Part 2 merged
+
+<!-- continuous-refactoring:comment -->
+Part 2 (DispositionPausen + DispositionHelpers) merged on `main` at `54f799c` (prepared tip `b8a5d20` was an ancestor). Ticket stays open for parts 3–4.
+
+### Branch `refactor/89-infection-escaped-clash-guard`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `5f84524e765b5b2cd5a296dbfc03834dc6af5148`.
+
+Delivers ticket 89 **part 3** (RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard): stronger Integration characterization (Technik vorlauf 20-min boundaries, shared-setup production/empty/fog-30, override continue + multi-Vormerkung, Originalrequisite negatives; building/costume/public-passage/Klaus transition gaps; Guard confirmation/stunt/Klaus-11:00/override default; Call journal/guard/troupe/fenster/trim/flags/called); `infection.json5.dist` minMsi/minCoveredMsi raised **79.99 → 85.32** from full local run (escaped **304 → 223**). Part 4 remains on the ticket. ~60 escapes remain in these four files after honest characterization (equivalents / hard boundaries); left for part 4 or Housekeeping, not by lowering minima.
+
+**Checks (Docker):**
+- phpunit — OK (292 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 85.32
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-clash-guard`; after merge, leave ticket 89 open (part 4 remains) and note the part merged here.
