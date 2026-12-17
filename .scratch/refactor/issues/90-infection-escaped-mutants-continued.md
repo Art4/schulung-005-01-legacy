@@ -98,7 +98,7 @@ Part 3 (prior-hotspot leftovers Clash/Transition/Call/Guard/Pausen/Helpers) merg
 ### Branch `refactor/90-infection-escaped-response-db-brett`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `b848010d02efe0832600541d431ffdcfa656a5ae`.
+Prepared for Driver review (local, unmerged; no forge). Tip `2010b27de3817cb2417e01b8f87a1b8e6f41252e`.
 
 Delivers ticket 90 **part 4** (Response / Db / BrettBoard leftovers + ratchet): stronger Unit characterization for `Db::theaterDb` (pre-seeded marker table pins DSN path; `PRAGMA foreign_keys` / `busy_timeout=5000`); Response `header()` mutants left as CLI-invisible; BrettBoard `busyTimeout`/`finalize`/`close` left as equivalents (no observable getter / short-lived handles); ERRMODE `setAttribute` left as PDO-default equivalent. `infection.json5.dist` minMsi/minCoveredMsi raised **92.23 → 92.43** from full local run (escaped **118 → 115**). Whole-ticket Done when is met (material reduction from 162 @ 89.34; Infection exit 0; minima = measured). After Driver merge, set Status done; ~115 leftovers remain as equivalents / CLI-invisible, not by lowering minima.
 
