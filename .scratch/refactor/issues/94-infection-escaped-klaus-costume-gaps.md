@@ -1,6 +1,6 @@
 # Kill Infection escapes in Klaus 30-minute and costume-on-later-slot gaps
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, RehearsalTransition, Klaus, costume, uebergangsMinuten
@@ -42,3 +42,8 @@ Delivers ticket 94 (Klaus 29-minute reject + costume-on-later-slot 24-minute rej
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 93.35 (measured MSI 93.35 / escaped 101)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/94-infection-escaped-klaus-costume-gaps`; after merge, set ticket 94 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged on main @ 5058d71
+
+<!-- continuous-refactoring:comment -->
+Merged into `main` at `5058d71`. Done when met: escaped **103 → 101**, MSI **93.22 → 93.35**, `infection.json5.dist` minima equal measured 93.35, Infection exits 0. Status set to done.
