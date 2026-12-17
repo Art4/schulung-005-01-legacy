@@ -50,3 +50,20 @@ Delivers ticket 90 **part 1** (CastChange + DayBoard + DispositionLifecycle): st
 
 <!-- continuous-refactoring:comment -->
 Part 1 (CastChange + DayBoard + DispositionLifecycle) merged on `main` at `2b63bd3` (prepared tip `fd7c407` was an ancestor). Ticket stays open for parts 2–4.
+
+### Branch `refactor/90-infection-escaped-list-constraints`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `0371dad`.
+
+Delivers ticket 90 **part 2** (BesetzungList + DispositionList + DispositionPersonConstraints): stronger Integration characterization (multi-abdeckung and multi-dayProbe counts, production-scoped roles, day-scoped holds, multi-slot returns, partial auxiliary overlap, except-rehearsal GastAbsage still seeing other holds, morning window free for probe-title overlap); `infection.json5.dist` minMsi/minCoveredMsi raised **90.92 → 91.44** from full local run (escaped **138 → 130**). CastString on `DispositionPersonConstraints::overlappingProbeTitle` left as SQLite string-equivalent. Parts 3–4 remain on the ticket.
+
+**Checks (Docker):**
+- phpunit — OK (322 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 91.44 (measured MSI 91.44 / escaped 130 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-list-constraints`; after merge, leave ticket 90 open (parts remain) and note the part merged here.
