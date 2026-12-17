@@ -1,6 +1,6 @@
 # Kill Infection escapes in Guard window and role-index swaps
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, RehearsalGuard, auxiliary, guest_hold, DoppelEinsatz, overlappingAuxiliary, hasOpenGastAbsage
@@ -42,3 +42,8 @@ Delivers ticket 97 (Guard earlier-window allow + same-scene / empty-scene dual r
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 94.08 (measured MSI 94.08 / escaped 90 on consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/97-infection-escaped-guard-window-indices`; after merge, set ticket 97 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged on main @ 8b81599
+
+<!-- continuous-refactoring:comment -->
+Merged into `main` at `8b81599`. Done when met: escaped **94 → 90**, MSI **93.81 → 94.08**, `infection.json5.dist` minima equal measured 94.08, Infection exits 0. Status set to done.
