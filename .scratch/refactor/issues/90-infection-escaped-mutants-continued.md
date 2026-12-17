@@ -32,7 +32,7 @@ Plan
 ### Branch `refactor/90-infection-escaped-cast-dayboard`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `f5bdfb3`.
+Prepared for Driver review (local, unmerged; no forge). Tip `9bd9a71`.
 
 Delivers ticket 90 **part 1** (CastChange + DayBoard + DispositionLifecycle): stronger Integration characterization (stammbesetzung return 0, multi-future journal, past cover vs freeze, cues/insp guard on confirmed abdeckung, cancelled probe skips open-Gast guard, Zusatz zeitraum/kind labels, mitglied cues guard, Aushang freeze+journal, raus cover/frozen_role and exact guest_hold band); `infection.json5.dist` minMsi/minCoveredMsi raised **89.34 → 90.92** from full local run (escaped **162 → 138**). Parts 2–4 remain on the ticket. Also records ticket 89 Status done after Driver merge at `d384dc4`.
 
