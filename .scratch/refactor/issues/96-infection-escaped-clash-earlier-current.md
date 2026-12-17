@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/96-infection-escaped-clash-earlier-current`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `a209c396ffe5e6f53ff2f4364a9c79ea42fc6382`.
+Prepared for Driver review (local, unmerged; no forge). Tip `b7b6f8aeb38d772f51dcea89ebdbd3b6319d939f`.
 
 Delivers ticket 96 (earlier-current fog 30-minute keep + earlier-current Originalrequisite overlap): stronger Integration characterization so `$x !== 30` Decrement/IncrementInteger to 29/31 and Originalrequisite `schnitt` zero-width `$z[1]→$z[0]` / `$p[0]→$p[1]` fail when the earlier rehearsal is current; `infection.json5.dist` minMsi/minCoveredMsi raised **93.55 → 93.81** from full local run (escaped **98 → 94**). Also records ticket 95 Status done after merge on `main` @ `03ea9d0`.
 
