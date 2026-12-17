@@ -188,6 +188,27 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
         (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
     }
 
+    public function testFogStudioEarlierCurrentKeepsThirtyMinuteNachlaufDespiteSharedSetup(): void
+    {
+        // Current earlier fog Technik: shared setup must keep x=30; $x !== 30 → 29/31 would drop nachlauf and free 11:20.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,setup) VALUES (1,?,?,?,?,?,?,'B','T',?)",
+            ['Nebel B', 1, '2026-11-16', '11:20', '12:00', 2, 'Wald'],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,setup,fog) VALUES (2,?,?,?,?,?,?,'B','T',?,1)",
+            ['Nebel A', 1, '2026-11-16', '10:00', '11:00', 2, 'Wald'],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(2);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Raumbelegung kollidiert mit „Nebel B“.');
+
+        (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
+    }
+
     public function testOriginalrequisiteClashThrows(): void
     {
         (new Db())->q(
@@ -204,6 +225,27 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
 
         $this->expectException(DispoFehler::class);
         $this->expectExceptionMessage('Die Originalrequisite ist für „Foto A“ reserviert.');
+
+        (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
+    }
+
+    public function testOriginalrequisiteClashThrowsWithEarlierCurrent(): void
+    {
+        // Earlier Foto as current: zero-width schnitt($z[0],$z[0],…) / $p[1],$p[1] miss the overlap that full windows catch.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,photo_original) VALUES (1,?,?,?,?,?,?,'B','F',1)",
+            ['Foto B', 1, '2026-11-16', '10:30', '11:30', 2],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,photo_original) VALUES (2,?,?,?,?,?,?,'B','F',1)",
+            ['Foto A', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(2);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Die Originalrequisite ist für „Foto B“ reserviert.');
 
         (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
     }
