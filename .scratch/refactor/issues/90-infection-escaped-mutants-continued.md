@@ -67,3 +67,25 @@ Delivers ticket 90 **part 2** (BesetzungList + DispositionList + DispositionPers
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 91.44 (measured MSI 91.44 / escaped 130 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-list-constraints`; after merge, leave ticket 90 open (parts remain) and note the part merged here.
+
+### Part 2 merged
+
+<!-- continuous-refactoring:comment -->
+Part 2 (BesetzungList + DispositionList + DispositionPersonConstraints) merged on `main` at `6635e5e` (prepared tip `ade6ae3` was an ancestor). Ticket stays open for parts 3–4.
+
+### Branch `refactor/90-infection-escaped-prior-hotspots`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `92969d0`.
+
+Delivers ticket 90 **part 3** (prior-hotspot leftovers Clash/Transition/Call/Guard/Pausen/Helpers): stronger Integration characterization (Technik nachlauf from earlier probe, continue-after-mismatch pairing, role einsatz + empty fenster nulls, person/role dual-slot allowance, sorted pause role blocks, slash-separated mask keys); `infection.json5.dist` minMsi/minCoveredMsi raised **91.44 → 92.23** from full local run (escaped **130 → 118**). Scheduler/Kalender leftovers and other equivalents skipped. Part 4 remains on the ticket.
+
+**Checks (Docker):**
+- phpunit — OK (331 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 92.23 (measured MSI 92.23 / escaped 118 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-prior-hotspots`; after merge, leave ticket 90 open (part 4 remains) and note the part merged here.
