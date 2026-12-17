@@ -1,6 +1,6 @@
 # Kill Infection escapes in HTTP raumplan/formpost and Lookups
 
-Status: ready-for-agent
+Status: done
 Blocked by:
 
 Search words: Infection, escaped mutants, mutation testing, Raumplan, FormPostHandler, DispositionLookups
@@ -43,3 +43,8 @@ Delivers ticket 91 (HTTP raumplan/formpost + Lookups sprache): stronger Integrat
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 92.76 (measured MSI 92.76 / escaped 110 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/91-infection-escaped-http-lookups`; after merge, set ticket 91 `Status: done` (single-part ticket; Done when met) and note the merge here.
+
+### Merged — ticket done
+
+<!-- continuous-refactoring:comment -->
+Branch tip `d02661b` is an ancestor of `main` @ `f7e8e01` (Driver round; work landed with prepare/docs commits through `f7e8e01`). Whole-ticket Done when met: escaped **115 → 110**, MSI **92.43 → 92.76**, Infection exits 0, minima equal measured and ≥ 92.43. Status set to done. Remaining ~110 escapes continue under a follow-up ticket.

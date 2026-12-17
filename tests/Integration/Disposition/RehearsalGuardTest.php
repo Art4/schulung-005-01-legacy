@@ -203,6 +203,25 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-pruef-');
         (new RehearsalGuard())->assertAllowed($this->db, $rehearsal);
     }
 
+    public function testOverlappingDifferentPeopleInSameProbeAreAllowed(): void
+    {
+        // Person match must stay AND-ed with time overlap; OR would block two cast members who share a fenster.
+        (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (3,?,?)', ['Partner', 0]);
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (1,1,'Hamlet','',2)");
+        (new Db())->q($this->db, "INSERT INTO role(id,production,name,tag,active) VALUES (2,1,'Geist','',3)");
+        (new Db())->q($this->db, 'INSERT INTO qual(role,person,lang,mask) VALUES (1,2,?,0), (2,3,?,0)', ['de', 'de']);
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Duo', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q($this->db, 'INSERT INTO slot(rehearsal,scene,role) VALUES (1,?,1), (1,?,2)', ['1', '2']);
+        $rehearsal = (new Db())->one($this->db, 'SELECT * FROM rehearsal WHERE id=?', [1]);
+        $this->assertNotNull($rehearsal);
+
+        $this->assertSame([], (new RehearsalGuard())->assertAllowed($this->db, $rehearsal));
+    }
+
     public function testAuxiliaryCollisionIsBlocked(): void
     {
         (new Db())->q(

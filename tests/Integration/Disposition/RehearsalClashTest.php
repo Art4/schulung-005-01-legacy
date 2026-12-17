@@ -586,4 +586,43 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-clash-');
 
         $this->assertSame([], (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0));
     }
+
+    public function testOriginalrequisiteNonFotoSubjectDoesNotReserveProp(): void
+    {
+        // Subject is Lese with photo_original set: only kind F reserves the prop. A (kind==F || photo) fold would throw.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,photo_original) VALUES (1,?,?,?,?,?,?,'B','L',1)",
+            ['Lese', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,photo_original) VALUES (2,?,?,?,?,?,?,'B','F',1)",
+            ['Foto', 1, '2026-11-16', '10:30', '11:30', 2],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(1);
+
+        $this->assertSame([], (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0));
+    }
+
+    public function testSharedSetupStringOnNonTechnikKeepsTechnikBuffer(): void
+    {
+        // Matching setup text must not drop the 20-minute Technik nachlauf when the neighbour is not kind T.
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,setup) VALUES (1,?,?,?,?,?,?,'B','T',?)",
+            ['Technik', 1, '2026-11-16', '10:00', '11:00', 1, 'Wald'],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind,setup) VALUES (2,?,?,?,?,?,?,'B','L',?)",
+            ['Lese', 1, '2026-11-16', '11:10', '12:00', 1, 'Wald'],
+        );
+        [$rehearsal, $r0, $z, $xx] = $this->collectArgs(1);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Raumbelegung kollidiert mit „Lese“.');
+
+        (new RehearsalClash())->collectRaumUndUebergaenge($this->db, $rehearsal, $r0, $z, $xx, true, 0);
+    }
 }

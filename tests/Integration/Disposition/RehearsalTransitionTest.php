@@ -462,6 +462,36 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         $this->assertTrue(true);
     }
 
+    public function testSameRoomPublicPassageGapOfFourMinutesAllows(): void
+    {
+        // Same room must not take the public-passage branch; (room!= || public_passage) would demand 5 minutes and block.
+        (new Db())->q($this->db, 'UPDATE room SET building=1, public_passage=1 WHERE id=1');
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:04', '12:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        [$rehearsal, $r0, $other, $xx] = $this->transitionFixture(2, 1);
+
+        (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
+        $this->assertTrue(true);
+    }
+
     public function testPublicPassageGapOfFourMinutesBlocksWithoutAdmission(): void
     {
         (new Db())->q($this->db, 'UPDATE room SET building=1, public_passage=1 WHERE id IN (1,2)');
