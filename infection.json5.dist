@@ -15,6 +15,6 @@
     "phpUnit": {
         "configDir": "."
     },
-    "minMsi": 72.94,
-    "minCoveredMsi": 72.94
+    "minMsi": 75.77,
+    "minCoveredMsi": 75.77
 }
