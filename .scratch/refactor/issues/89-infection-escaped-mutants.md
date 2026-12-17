@@ -28,3 +28,20 @@ Plan
 - **Done when (whole ticket):** escaped count materially reduced vs the adoption baseline (411 at MSI 72.94); `docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/infection --configuration=infection.json5.dist` exits 0; minima in `infection.json5.dist` equal the latest measured MSI/covered MSI and are ≥ 72.94.
 - **Decisions:** cut by hotspot file clusters so each merge unit stays one kind of change (stronger characterization) and agent-reviewable (principle: merge request a person can review; AGENTS.md allows larger agent-reviewable units). Default: no Infection ignore-list for equivalent mutants in this ticket — prefer tests; equivalents that remain after honest characterization stay for a later part or Housekeeping, never by lowering minima. Size: 411 escapes → four parts as above.
 - **This merge request:** part 1 only (RehearsalScheduler + ratchet raise from that run). Parts 2–4 stay on the ticket.
+
+### Branch `refactor/89-infection-escaped-scheduler`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `dba71b6`.
+
+Delivers ticket 89 **part 1** (RehearsalScheduler): characterization cases in `RehearsalSchedulerTest` (zeitraum, trim/length, kind/lang/room/production, flags, wieder/guest_hold, override and termin-change journal wording, aushang freeze); `infection.json5.dist` minMsi/minCoveredMsi raised **72.94 → 75.77** from full local run (escaped **411 → 368**). Parts 2–4 remain on the ticket. Also records ticket 88 Status done after Driver merge at `c1e7b8d`.
+
+**Checks (Docker):**
+- phpunit — OK (216 tests)
+- phpstan analyse — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100%, .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 75.77
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-scheduler`; after merge, leave ticket 89 open (parts remain) and note the part merged here.
