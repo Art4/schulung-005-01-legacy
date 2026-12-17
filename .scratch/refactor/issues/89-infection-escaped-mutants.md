@@ -91,3 +91,25 @@ Delivers ticket 89 **part 3** (RehearsalClash + RehearsalTransition + RehearsalC
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 85.25
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-clash-guard`; after merge, leave ticket 89 open (part 4 remains) and note the part merged here.
+
+### Part 3 merged
+
+<!-- continuous-refactoring:comment -->
+Part 3 (RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard) merged on `main` at `a82430a` (prepared tip `b599064` was an ancestor). Ticket stayed open for part 4.
+
+### Branch `refactor/89-infection-escaped-remaining`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `98be654`.
+
+Delivers ticket 89 **part 4** (DispositionKalender + ViewHelpers + Response + SessionBootstrap + BrettBoard + ratchet): stronger characterization (exact UTC `z` minutes, datum/zeitraum format edges including newline/`D` flag and caret/dollar, overnight band + strict schnitt; `h` quote flags and exact `postTo`/`options` markup; Response status via `http_response_code`; Session token length 48, coalesce preserve, `0700` dir, session ini options, save path; BrettBoard Nachtrag end/room change + unchanged); `infection.json5.dist` minMsi/minCoveredMsi raised **85.25 → 89.34** from full local run (escaped **223 → 162**). Whole-ticket Done when is met (material reduction from 411 @ 72.94; Infection exit 0; minima = measured). ~162 leftovers remain after honest characterization (mostly prior-part Clash/Transition/Call/Guard/Pausen/Scheduler equivalents, plus CLI-invisible Response `header()` mutants and CastChange/DayBoard/Lifecycle); leave for Housekeeping, not by lowering minima.
+
+**Checks (Docker):**
+- phpunit — OK (307 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 89.34 (measured MSI 89.34 / escaped 162 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/89-infection-escaped-remaining`; after merge, set ticket 89 `Status: done` (all four parts delivered; whole Done when met) and note the part merged here.
