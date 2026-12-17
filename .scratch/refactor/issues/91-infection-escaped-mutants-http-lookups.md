@@ -26,3 +26,20 @@ Plan
 - **Decisions:** one merge unit (small assertion-gap cluster). Default: no Infection ignore-list. Also records ticket 90 Status done after part 4 on `main` @ `9570830`.
 - **This merge request:** the whole ticket (single part).
 
+
+### Branch `refactor/91-infection-escaped-http-lookups`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `f459f5c6191ebc95e597ee5de7e1da2beff2a087`.
+
+Delivers ticket 91 (HTTP raumplan/formpost + Lookups sprache): stronger Integration characterization (multi-row `belegungAm`, RaumplanController `dayPicker` action `/raumplan`, AppFront body `Bestätigte Proben` + Front-Probe row, FormPostHandler `abdeckung` → `wechselAction` with cover row, production-language sprache fallback `de`); `infection.json5.dist` minMsi/minCoveredMsi raised **92.43 → 92.76** from full local run (escaped **115 → 110**). Also records ticket 90 Status done after part 4 on `main` @ `9570830`.
+
+**Checks (Docker):**
+- phpunit — OK (334 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 92.76 (measured MSI 92.76 / escaped 110 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/91-infection-escaped-http-lookups`; after merge, set ticket 91 `Status: done` (single-part ticket; Done when met) and note the merge here.
