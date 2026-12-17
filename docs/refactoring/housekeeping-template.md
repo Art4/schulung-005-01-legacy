@@ -21,4 +21,5 @@ below. Ideas for a refactoring are left on it as comments. A new task goes above
   peak and update the comment (config only). After `composer update`, run PHPMD and handle rules a new
   version added to the sets in use.
 - After any dependency update, re-run PHPStan and fix newly surfaced deprecation warnings in scope.
+- Run Infection over the whole code (`docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/infection --configuration=infection.json5.dist`). Where both MSI scores lie above the minima in `infection.json5.dist`, raise `minMsi` and `minCoveredMsi` to the measured values (config only).
 - Create the next Housekeeping ticket from this file, due one week from today.

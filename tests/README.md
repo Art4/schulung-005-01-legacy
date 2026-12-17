@@ -31,3 +31,9 @@ HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm -e XDEBUG_MODE=cover
 ```
 
 The committed `.coverage-floor` is the ratchet: a fresh coverage run must not report a lower line-coverage percentage than that file.
+
+Mutation testing (Infection; same Xdebug coverage driver). Logs under `var/infection/` (gitignored). `minMsi` / `minCoveredMsi` in `infection.json5.dist` are the ratchet from the first full local run and only rise through reviewed commits:
+
+```bash
+HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose run --rm -e XDEBUG_MODE=coverage app php vendor/bin/infection --configuration=infection.json5.dist
+```
