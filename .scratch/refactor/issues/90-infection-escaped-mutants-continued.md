@@ -89,3 +89,25 @@ Delivers ticket 90 **part 3** (prior-hotspot leftovers Clash/Transition/Call/Gua
 - infection (XDEBUG_MODE=coverage) — exit 0 at min 92.23 (measured MSI 92.23 / escaped 118 on two consecutive runs)
 
 **Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-prior-hotspots`; after merge, leave ticket 90 open (part 4 remains) and note the part merged here.
+
+### Part 3 merged
+
+<!-- continuous-refactoring:comment -->
+Part 3 (prior-hotspot leftovers Clash/Transition/Call/Guard/Pausen/Helpers) merged on `main` at `8fd9111` (prepared tip `6c0c057` was an ancestor). Ticket stays open for part 4.
+
+### Branch `refactor/90-infection-escaped-response-db-brett`
+
+<!-- continuous-refactoring:comment -->
+Prepared for Driver review (local, unmerged; no forge). Tip `TIP_PLACEHOLDER`.
+
+Delivers ticket 90 **part 4** (Response / Db / BrettBoard leftovers + ratchet): stronger Unit characterization for `Db::theaterDb` (pre-seeded marker table pins DSN path; `PRAGMA foreign_keys` / `busy_timeout=5000`); Response `header()` mutants left as CLI-invisible; BrettBoard `busyTimeout`/`finalize`/`close` left as equivalents (no observable getter / short-lived handles); ERRMODE `setAttribute` left as PDO-default equivalent. `infection.json5.dist` minMsi/minCoveredMsi raised **92.23 → 92.43** from full local run (escaped **118 → 115**). Whole-ticket Done when is met (material reduction from 162 @ 89.34; Infection exit 0; minima = measured). After Driver merge, set Status done; ~115 leftovers remain as equivalents / CLI-invisible, not by lowering minima.
+
+**Checks (Docker):**
+- phpunit — OK (331 tests)
+- phpstan analyse -c phpstan.neon — OK
+- php-cs-fixer check — zero fixable files
+- phpmd analyze src/Theater --ruleset phpmd.xml.dist — OK
+- coverage with XDEBUG_MODE=coverage — Lines 100% (1059/1059), .coverage-floor = 100
+- infection (XDEBUG_MODE=coverage) — exit 0 at min 92.43 (measured MSI 92.43 / escaped 115 on two consecutive runs)
+
+**Merge (after Driver approval):** `git checkout main && git merge --ff-only refactor/90-infection-escaped-response-db-brett`; after merge, set ticket 90 `Status: done` (all four parts delivered; whole Done when met) and note the part merged here.
