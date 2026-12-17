@@ -100,7 +100,7 @@ Part 3 (RehearsalClash + RehearsalTransition + RehearsalCall + RehearsalGuard) m
 ### Branch `refactor/89-infection-escaped-remaining`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `98be654`.
+Prepared for Driver review (local, unmerged; no forge). Tip `7542532`.
 
 Delivers ticket 89 **part 4** (DispositionKalender + ViewHelpers + Response + SessionBootstrap + BrettBoard + ratchet): stronger characterization (exact UTC `z` minutes, datum/zeitraum format edges including newline/`D` flag and caret/dollar, overnight band + strict schnitt; `h` quote flags and exact `postTo`/`options` markup; Response status via `http_response_code`; Session token length 48, coalesce preserve, `0700` dir, session ini options, save path; BrettBoard Nachtrag end/room change + unchanged); `infection.json5.dist` minMsi/minCoveredMsi raised **85.25 → 89.34** from full local run (escaped **223 → 162**). Whole-ticket Done when is met (material reduction from 411 @ 72.94; Infection exit 0; minima = measured). ~162 leftovers remain after honest characterization (mostly prior-part Clash/Transition/Call/Guard/Pausen/Scheduler equivalents, plus CLI-invisible Response `header()` mutants and CastChange/DayBoard/Lifecycle); leave for Housekeeping, not by lowering minima.
 
