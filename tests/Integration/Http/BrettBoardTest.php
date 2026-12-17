@@ -18,7 +18,7 @@ final class BrettBoardTest extends TestCase
 
     protected function setUp(): void
     {
-$this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
+        $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
         $this->assertNotFalse($this->dbPath);
         $schema = file_get_contents(dirname(__DIR__, 3) . '/database/schema.sql');
         $this->assertNotFalse($schema);
@@ -82,6 +82,42 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-brett-');
         $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
 
         $this->assertSame('Nachtrag · Geändert', $board['rows'][0]['state']);
+    }
+
+    public function testLoadPublishedEndChangeMarksNachtragGeaendert(): void
+    {
+        $db = new PDO('sqlite:' . $this->dbPath);
+        $db->exec("INSERT INTO publication VALUES ('2026-11-16')");
+        $db->exec("INSERT INTO published VALUES ('2026-11-16',1,'10:00','11:00',1,'B')");
+        $db->exec("UPDATE rehearsal SET end='12:00' WHERE id=1");
+
+        $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
+
+        $this->assertSame('Nachtrag · Geändert', $board['rows'][0]['state']);
+    }
+
+    public function testLoadPublishedRoomChangeMarksNachtragGeaendert(): void
+    {
+        $db = new PDO('sqlite:' . $this->dbPath);
+        $db->exec("INSERT INTO room(id,name,building,public_passage,floor_ok,studio) VALUES (2,'Probe 2',1,0,1,0)");
+        $db->exec("INSERT INTO publication VALUES ('2026-11-16')");
+        $db->exec("INSERT INTO published VALUES ('2026-11-16',1,'10:00','11:00',1,'B')");
+        $db->exec("UPDATE rehearsal SET room=2 WHERE id=1");
+
+        $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
+
+        $this->assertSame('Nachtrag · Geändert', $board['rows'][0]['state']);
+    }
+
+    public function testLoadPublishedUnchangedKeepsConfirmedLabel(): void
+    {
+        $db = new PDO('sqlite:' . $this->dbPath);
+        $db->exec("INSERT INTO publication VALUES ('2026-11-16')");
+        $db->exec("INSERT INTO published VALUES ('2026-11-16',1,'10:00','11:00',1,'B')");
+
+        $board = (new BrettBoard())->load($this->dbPath, '2026-11-16');
+
+        $this->assertSame('Bestätigt', $board['rows'][0]['state']);
     }
 
     public function testLoadIncludesBestellungNames(): void

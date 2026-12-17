@@ -20,8 +20,11 @@ final class ViewHelpersTest extends TestCase
 
     public function testHEscapesHtml(): void
     {
-        $this->assertSame('a&amp;b', (new ViewHelpers())->h('a&b'));
-        $this->assertSame('&lt;tag&gt;', (new ViewHelpers())->h('<tag>'));
+        $helpers = new ViewHelpers();
+        $this->assertSame('a&amp;b', $helpers->h('a&b'));
+        $this->assertSame('&lt;tag&gt;', $helpers->h('<tag>'));
+        $this->assertSame('&#039;', $helpers->h("'"));
+        $this->assertSame('&quot;', $helpers->h('"'));
     }
 
     public function testLinkToBuildsQuery(): void
@@ -41,24 +44,43 @@ final class ViewHelpersTest extends TestCase
     public function testPostToOptionsAndDayPickerEchoMarkup(): void
     {
         $_SESSION['token'] = 'tok';
+        $helpers = new ViewHelpers();
+
         ob_start();
-        (new ViewHelpers())->postTo('/disposition', '2026-11-16', 7);
+        $helpers->postTo('/disposition', '2026-11-16', 7);
         $post = ob_get_clean();
-        $this->assertIsString($post);
-        $this->assertStringContainsString('method="post"', $post);
-        $this->assertStringContainsString('name="token" value="tok"', $post);
-        $this->assertStringContainsString('name="id" value="7"', $post);
+        $this->assertSame(
+            '<form method="post" action="/disposition"><input type="hidden" name="token" value="tok">'
+            . '<input type="hidden" name="return_day" value="2026-11-16">'
+            . '<input type="hidden" name="id" value="7">',
+            $post
+        );
 
         ob_start();
-        (new ViewHelpers())->options([['id' => 1, 'name' => 'A']], 1, 'Leer');
+        $helpers->postTo('/disposition', '2026-11-16');
+        $postWithoutId = ob_get_clean();
+        $this->assertSame(
+            '<form method="post" action="/disposition"><input type="hidden" name="token" value="tok">'
+            . '<input type="hidden" name="return_day" value="2026-11-16">',
+            $postWithoutId
+        );
+        $this->assertStringNotContainsString('name="id"', $postWithoutId);
+
+        ob_start();
+        $helpers->options([['id' => 1, 'name' => 'A']], 1, 'Leer');
         $opts = ob_get_clean();
-        $this->assertIsString($opts);
-        $this->assertStringContainsString('<option value="">Leer</option>', $opts);
-        $this->assertStringContainsString('selected', $opts);
-        $this->assertStringContainsString('>A</option>', $opts);
+        $this->assertSame(
+            '<option value="">Leer</option><option value="1" selected>A</option>',
+            $opts
+        );
 
         ob_start();
-        (new ViewHelpers())->dayPicker('/brett', '2026-11-16');
+        $helpers->options([['id' => 2, 'name' => 'B']], 1);
+        $optsUnselected = ob_get_clean();
+        $this->assertSame('<option value="2">B</option>', $optsUnselected);
+
+        ob_start();
+        $helpers->dayPicker('/brett', '2026-11-16');
         $picker = ob_get_clean();
         $this->assertIsString($picker);
         $this->assertStringContainsString('action="/brett"', $picker);

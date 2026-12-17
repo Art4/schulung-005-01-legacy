@@ -55,12 +55,39 @@ final class SessionBootstrapTest extends TestCase
     public function testEnsureStartsSessionAndToken(): void
     {
         $this->pointDbAtTemp();
+        $previousUmask = umask(0);
 
         (new SessionBootstrap())->ensure();
+        umask($previousUmask);
 
+        $sessions = $this->dbPath . '.sessions';
         $this->assertSame(PHP_SESSION_ACTIVE, session_status());
-        $this->assertNotEmpty($_SESSION['token'] ?? null);
-        $this->assertDirectoryExists($this->dbPath . '.sessions');
+        $this->assertDirectoryExists($sessions);
+        $this->assertSame($sessions, session_save_path());
+        $this->assertSame(0700, fileperms($sessions) & 0777);
+
+        $token = $_SESSION['token'] ?? null;
+        $this->assertIsString($token);
+        $this->assertSame(48, strlen($token));
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{48}$/', $token);
+
+        $this->assertSame('1', (string) ini_get('session.use_strict_mode'));
+        $this->assertSame('1', (string) ini_get('session.use_only_cookies'));
+        $this->assertSame('1', (string) ini_get('session.cookie_httponly'));
+        $this->assertSame('Strict', (string) ini_get('session.cookie_samesite'));
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testEnsurePreservesExistingToken(): void
+    {
+        $this->pointDbAtTemp();
+        (new SessionBootstrap())->ensure();
+        $first = $_SESSION['token'];
+        $this->assertIsString($first);
+
+        (new SessionBootstrap())->ensure();
+        $this->assertSame($first, $_SESSION['token']);
     }
 
     #[RunInSeparateProcess]

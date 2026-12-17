@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Theater\Tests\Unit\Http;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Theater\Http\Response;
@@ -36,6 +38,13 @@ final class ResponseTest extends TestCase
         $this->assertSame('ok', $body->getValue($response));
     }
 
+    public function testConstructorDefaultStatusIs200(): void
+    {
+        $response = new Response('ok');
+        $status = new ReflectionProperty(Response::class, 'status');
+        $this->assertSame(200, $status->getValue($response));
+    }
+
     public function testSendWritesBody(): void
     {
         ob_start();
@@ -43,5 +52,18 @@ final class ResponseTest extends TestCase
         $out = ob_get_clean();
 
         $this->assertSame('hallo', $out);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testSendSetsHttpResponseCode(): void
+    {
+        ob_start();
+        (new Response('hallo', 201, ['X-Unit' => 'yes', 'Location' => '/brett']))->send();
+        $out = ob_get_clean();
+
+        $this->assertSame('hallo', $out);
+        // CLI SAPI does not expose header() via headers_list(); status code still is.
+        $this->assertSame(201, http_response_code());
     }
 }
