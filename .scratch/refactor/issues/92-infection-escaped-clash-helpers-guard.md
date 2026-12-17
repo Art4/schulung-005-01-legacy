@@ -29,7 +29,7 @@ Plan
 ### Branch `refactor/92-infection-escaped-clash-helpers-guard`
 
 <!-- continuous-refactoring:comment -->
-Prepared for Driver review (local, unmerged; no forge). Tip `4cc4edef74c94cf1a1295ccc2c2abb4db51daa9c`.
+Prepared for Driver review (local, unmerged; no forge). Tip `b57b6e74b8d01de17ed09c3a2e6994eb5a7addb0`.
 
 Delivers ticket 92 (Clash + Guard dual-person + Transition same-room passage): stronger Integration characterization (non-F `photo_original` subject does not reserve prop; T vs non-T shared setup string keeps Technik buffer; overlapping different people allowed; same-room public passage allows a 4-minute gap); `infection.json5.dist` minMsi/minCoveredMsi raised **92.76 → 93.09** from full local run (escaped **110 → 105**). Also records ticket 91 Status done after merge on `main` @ `f7e8e01`.
 
