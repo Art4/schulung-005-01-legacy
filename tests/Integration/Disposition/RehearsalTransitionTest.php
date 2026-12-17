@@ -613,6 +613,103 @@ $this->dbPath = tempnam(sys_get_temp_dir(), 'theater-trans-');
         $this->assertTrue(true);
     }
 
+    public function testPublicPassageAdmissionElevenMinutesStillBlocks(): void
+    {
+        // Discriminates admission n=12 from n=11: allow-at-12 and reject-at-5 both pass with 11.
+        (new Db())->q($this->db, 'UPDATE room SET building=1, public_passage=1 WHERE id IN (1,2)');
+        (new Db())->q($this->db, "INSERT INTO admission(day,start,end) VALUES ('2026-11-16','10:55','11:10')");
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:11', '12:00', 2],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        [$rehearsal, $r0, $other, $xx] = $this->transitionFixture(2, 1);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
+
+        (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
+    }
+
+    public function testPublicPassageAdmissionStartingFourMinutesAfterEndStillRaisesTwelve(): void
+    {
+        // Discriminates schnitt($a[2], $a[2]+5) from +4: admission at end+4 overlaps only the 5-minute window.
+        (new Db())->q($this->db, 'UPDATE room SET building=1, public_passage=1 WHERE id IN (1,2)');
+        (new Db())->q($this->db, "INSERT INTO admission(day,start,end) VALUES ('2026-11-16','11:04','11:10')");
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:11', '12:00', 2],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        [$rehearsal, $r0, $other, $xx] = $this->transitionFixture(2, 1);
+
+        $this->expectException(DispoFehler::class);
+        $this->expectExceptionMessage('Akteur kollidiert mit „Erste“.');
+
+        (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
+    }
+
+    public function testPublicPassageAdmissionStartingFiveMinutesAfterEndKeepsFiveMinuteAllow(): void
+    {
+        // Discriminates schnitt($a[2], $a[2]+5) from +6: admission at end+5 must not raise the gap to 12.
+        (new Db())->q($this->db, 'UPDATE room SET building=1, public_passage=1 WHERE id IN (1,2)');
+        (new Db())->q($this->db, "INSERT INTO admission(day,start,end) VALUES ('2026-11-16','11:05','11:20')");
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (1,?,?,?,?,?,?,'B','L')",
+            ['Erste', 1, '2026-11-16', '10:00', '11:00', 1],
+        );
+        (new Db())->q(
+            $this->db,
+            "INSERT INTO rehearsal(id,title,production,day,start,end,room,status,kind) VALUES (2,?,?,?,?,?,?,'B','L')",
+            ['Zweite', 1, '2026-11-16', '11:05', '12:00', 2],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (1,1,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        (new Db())->q(
+            $this->db,
+            'INSERT INTO slot(id,rehearsal,scene,role,person,troupe,a,b,costume,recorded) VALUES (2,2,?,?,?,?,?,?,?,?)',
+            ['1', null, 2, null, null, null, 0, 0],
+        );
+        [$rehearsal, $r0, $other, $xx] = $this->transitionFixture(2, 1);
+
+        (new RehearsalTransition())->assertPersonenUebergaenge($this->db, $rehearsal, $r0, $xx, $other);
+        $this->assertTrue(true);
+    }
+
     public function testKlausAllowsExactlyThirtyMinutesAfterScenicProbe(): void
     {
         (new Db())->q($this->db, 'INSERT INTO person(id,name,guest) VALUES (1,?,?)', ['Klaus Kinski', 1]);
